@@ -1,22 +1,37 @@
-=== Video Share VOD - Turnkey Video Site Builder ===
-Contributors: videowhisper, VideoWhisper.com
+=== Video Share VOD - Turnkey Video Site Builder Script ===
+Contributors: videowhisper
 Author: VideoWhisper.com
 Author URI: https://videowhisper.com
-Plugin Name: Video Share VOD - Turnkey Video Site Builder
+Plugin Name: Video Share VOD - Turnkey Video Site Builder Script
 Plugin URI: https://videosharevod.com
-Donate link: https://videowhisper.com/?p=Invest
-Tags: video, VOD, BuddyPress, HTML5, RTMP, HLS, MP4, mbr, Strobe, player, video on demand, media, snapshot, thumbnail, FFMPEG, playlist, netflix, hulu, SVOD, membership, paid, subscription, mobile, upload, stream, turnkey, shortcode, page, Post, posts, admin, VAST, AVOD, pre-roll, ads, over-the-top, OTT, on-demand, HD, 4K, widget, IMA, GAN, DFP, DoubleClick, AdSense, recorder
-Requires at least: 2.7
-Tested up to: 5.8
-Stable tag: 2.5.17
+Donate link: https://videowhisper.com/hosting/
+Tags: video, share, VOD, player, FFmpeg
+License: GPLv2
+License URI: https://www.gnu.org/licenses/gpl-2.0.html
+Requires at least: 5.1
+Tested up to: 6.7
+Stable tag: 2.7
 
-Video Share / Video on Demand (VOD) plugin powers a video site where WordPress users and admins can share videos and others to watch from various HTML5 devices. Integrates for publishing videos with live streaming, videochat solutions.
+Build your own VOD platform with Video Share VOD, featuring extensive video management, monetization, and HTML5 support.
 
 == Description ==
 
+Launch a fully featured video on demand (VOD) platform with the Video Share VOD plugin. This turnkey solution for WordPress allows users to upload, manage, and publish videos effortlessly. From live streaming integration to advanced video management with FFmpeg support, this plugin offers everything needed to create a modern VOD service like Netflix or Hulu. Enhance your site with capabilities for playlists, ads, and video monetization, ensuring a rich viewing experience on any device.
+
 [Live Video Site Demo](https://demo.videosharevod.com/)
 
-Requirements: This plugin requires FFmpeg access on the web host. Main features including generating video snapshots, preview clips, video watermarks, custom HTML5 video conversions are not possible without FFmpeg.
+= Benefits = 
+*  Comprehensive Video Management: Upload, import, and manage videos with powerful tools and user-friendly interfaces.
+*  HTML5 and HLS Support: Ensures compatibility across all devices and browsers, including mobile platforms.
+* Ad Integration: Monetize your videos through HTML5 VAST support for ads, including Google DoubleClick and AdSense.
+* Custom Playlists and Taxonomies: Organize videos into playlists and categories, enhancing discoverability and user engagement.
+* Interactive Video Features: Allow viewers to rate and review videos, integrating with the Rate Star Review plugin for community feedback.
+* Monetization Options: Set up creator subscription models, pay-per-view, and ad-supported structures to generate revenue from your video content.
+* Advanced Video Processing: Utilize FFmpeg for video conversions, thumbnail generation, and video previews, ensuring high performance outputs.
+* Seamless Integration: Works with BuddyPress for social media capabilities, and other plugins like MicroPayments/FansPaysite for advanced monetization.
+* Customizable Access Control: Define who can view or upload content based on user roles or subscription levels, with detailed access lists.
+
+Special Requirements: This plugin requires FFmpeg access on the web host. Main features including generating video snapshots, preview clips, video watermarks, custom HTML5 video conversions, HLS segmentation are not possible without FFmpeg.
 
 = Key Features =
 * adds video post type to WordPress site
@@ -58,8 +73,7 @@ Requirements: This plugin requires FFmpeg access on the web host. Main features 
 
 = Players =
 * HTML5 video conversion and playback support
-* RTMP playback support (fast skip, no direct access to video files)
-* HLS playback support (rtmp alternative for iOS)
+* HLS playback support
 * HD video support (player adapts to video size)
 * HTML5 native tag player
 * Video.js player with VAST support
@@ -103,12 +117,12 @@ Google Interactive Media Ads libraries are required to load from Google domains 
 Service terms: https://developers.google.com/interactive-media-ads/docs/sdks/html5/client-side/terms
 
 = Special Hosting Requirements =
-* FFmpeg and HTML5 codecs are required to generate snapshots, preview clips and convert videos to HTML5 formats.
-* Conversions require important resources like CPU time, memory, long process time (not available on budget shared hosting).
-* High upload and script timeout limits on web host to allow uploading bigger files. Importing videos (uploaded with FTP or other tools) is recommended for very big files.
-* CloudFlare or similar services are not recommend due to upload limitations.
-* Optionally, to use RTMP playback, RTMP hosting is required.
-* Optionally, for live HLS playback, a server with HLS support like Wowza SE is required. Plugin can also generate static HLS segments, using extra disk space.
+* FFmpeg and HTML5 codecs are required to generate snapshots, preview clips and convert videos to HTML5 formats. Latest FFmpeg is recommended with video & audio codecs for HTML5 & video types you plan to upload.
+* Conversions require important resources like CPU time, memory, long process time (not available on budget shared hosting). These must be available and enabled for the account processes.
+* High upload size and script timeout limits on web host to allow uploading bigger files. Importing videos (uploaded with FTP or other tools) is recommended for very big files.
+* CloudFlare or similar services are not recommend due to upload limitations. Will usually break bigger uploads.
+* Optionally, to deliver videos as live streaming a server like Wowza SE is required that will provide access at a HLS address from video path.
+* Optionally, plugin can also generate static HLS segments, using extra disk space and initial processing resources. 
 * read more about [Video Share VOD Hosting](https://videosharevod.com/hosting/ "Video Share VOD Hosting") ...
 Security Warning: Hosts that include FFmpeg access should also have specific security configuration in place. That can include CageFS and other restriction/isolation tools. 
 
@@ -126,7 +140,7 @@ Security Warning: Hosts that include FFmpeg access should also have specific sec
 == Documentation ==
 * [Video Site Plugin Homepage](https://videosharevod.com)
 * [Turnkey Video Site Installation Tutorial](https://videosharevod.com/features/quick-start-tutorial/)
-* [Developer Contact](https://videowhisper.com/tickets_submit.php)
+* [Developer Contact](https://consult.videowhisper.com)
 * [Recommended Hosting](https://videosharevod.com/hosting/)
 
 = Shortcodes =
@@ -164,9 +178,13 @@ A: By selling access to individual videos, subscriptions / membership to access 
 
 == Changelog ==
 
+= 2.6 =
+* PHP 8 compatibility
+
 = 2.5 =
 * Plupload integration for more reliable uploads
 * Uploaded videos and conversions can be imported to Media Library to quickly include as content in posts, pages
+* Menu in listings with categories, order 
 
 = 2.4 =
 * BuddyPress activity support: add new videos as activities

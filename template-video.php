@@ -1,32 +1,17 @@
 <?php
 /*
-Template Name: VideoWhisper Full
+Template Name: Video Share VOD Full Page template
 */
 ?>
+<!-- VideoShareVOD/template-video.php -->
 <?php get_header(); ?>
-<style type="text/css">
-.post-title
-{
-	color: #DDDDDD;
-	background: #000000;
-	text-indent: 10px;
-}
-.post-content-videowhisper
-{
-color: #DDDDDD;
-background: #000000;
-margin: 0;
-text-indent: 10px;
-}
-</style>
-
-			<?php
+	<?php
 			if ( have_posts() ) :
 				while ( have_posts() ) :
 					the_post();
 					?>
 
-				<div class="post">
+				<div class="post post-videosharevod">
 
 					<div class="post-header">
 
@@ -50,7 +35,7 @@ text-indent: 10px;
 
 			<?php endwhile; else : ?>
 
-				<p><?php _e( "We couldn't find any posts that matched your query. Please try again.", 'live_webcams' ); ?></p>
+				<p><?php _e( "We couldn't find any video that matched your query. Please try again.", 'video-share-vod' ); ?></p>
 
 			<?php endif; ?>
 

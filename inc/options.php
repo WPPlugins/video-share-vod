@@ -6,7 +6,6 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit; // Exit if accessed directly
 }
 
-// ini_set('display_errors', 1); //debug only
 
 trait Options {
 
@@ -82,8 +81,11 @@ static function setupPages() {
 
 	// create pages if not created or existant
 	foreach ( $pages as $key => $value ) {
-			$pid  = $options[ 'p_' . $key ];
-			$page = get_post( $pid );
+			$pid  = $options[ 'p_' . $key ] ?? 0; 
+			
+			if ($pid) $page = get_post( $pid );
+			else $page = null;
+			
 		if ( ! $page ) {
 			$pid = 0;
 		}
@@ -184,7 +186,7 @@ static function setupPages() {
 
 // menus
 
-function admin_bar_menu( $wp_admin_bar ) {
+static function admin_bar_menu( $wp_admin_bar ) {
 	if ( ! is_user_logged_in() ) {
 		return;
 	}
@@ -194,46 +196,57 @@ function admin_bar_menu( $wp_admin_bar ) {
 	if ( current_user_can( 'editor' ) || current_user_can( 'administrator' ) ) {
 
 		// find VideoWhisper menu
-		$nodes = $wp_admin_bar->get_nodes();
-		if ( ! $nodes ) {
-			$nodes = array();
-		}
-		$found = 0;
-		foreach ( $nodes as $node ) {
-			if ( $node->title == 'VideoWhisper' ) {
-				$found = 1;
+			$nodes = $wp_admin_bar->get_nodes();
+			if ( ! $nodes )
+			{
+				$nodes = array();
 			}
-		}
+			$found = 0;
+			foreach ( $nodes as $node )
+			{
+				if ( $node->title == 'VideoWhisper' )
+				{
+					$found = 1;
+				}
+			}
+			if ( ! $found )
+			{
+				$wp_admin_bar->add_node(
+					array(
+						'id'    => 'videowhisper',
+						'title' => '👁 VideoWhisper',
+						'href'  => admin_url( 'plugin-install.php?s=videowhisper&tab=search&type=term' ),
+					)
+				);
 
-		if ( ! $found ) {
-			$wp_admin_bar->add_node(
-				array(
-					'id'    => 'videowhisper',
-					'title' => 'VideoWhisper',
-					'href'  => admin_url( 'plugin-install.php?s=videowhisper&tab=search&type=term' ),
-				)
-			);
+				// more VideoWhisper menus
 
-			// more VideoWhisper menus
+				$wp_admin_bar->add_node(
+					array(
+						'parent' => 'videowhisper',
+						'id'     => 'videowhisper-add',
+						'title'  => __( 'Add Plugins', 'video-share-vod' ),
+						'href'   => admin_url( 'plugin-install.php?s=videowhisper&tab=search&type=term' ),
+					)
+				);
+				
+				$wp_admin_bar->add_node(
+					array(
+						'parent' => 'videowhisper',
+						'id'     => 'videowhisper-consult',
+						'title'  => __( 'Consult Developers', 'video-share-vod' ),
+						'href'   => 'https://consult.videowhisper.com/'),
+					);
 
-			$wp_admin_bar->add_node(
-				array(
-					'parent' => 'videowhisper',
-					'id'     => 'videowhisper-add',
-					'title'  => __( 'Add Plugins', 'paid-membership' ),
-					'href'   => admin_url( 'plugin-install.php?s=videowhisper&tab=search&type=term' ),
-				)
-			);
-
-			$wp_admin_bar->add_node(
-				array(
-					'parent' => 'videowhisper',
-					'id'     => 'videowhisper-contact',
-					'title'  => __( 'Contact Support', 'paid-membership' ),
-					'href'   => 'https://videowhisper.com/tickets_submit.php?WordPress+Plugins+' . urlencode( esc_url( $_SERVER['HTTP_HOST'] ) ),
-				)
-			);
-		}
+				$wp_admin_bar->add_node(
+					array(
+						'parent' => 'videowhisper',
+						'id'     => 'videowhisper-contact',
+						'title'  => __( 'Contact Support', 'video-share-vod' ),
+						'href'   => 'https://videowhisper.com/tickets_submit.php?topic=WordPress+Plugins+' . urlencode( $_SERVER['HTTP_HOST'] ),
+					)
+				);
+			}
 
 		$menu_id = 'video-share-vod';
 
@@ -241,7 +254,7 @@ function admin_bar_menu( $wp_admin_bar ) {
 			array(
 				'parent' => 'videowhisper',
 				'id'     => $menu_id,
-				'title'  => 'VideoShareVOD',
+				'title'  => '🎞 VideoShareVOD',
 				'href'   => admin_url( 'admin.php?page=video-share' ),
 			)
 		);
@@ -335,16 +348,44 @@ function admin_bar_menu( $wp_admin_bar ) {
 				'href'   => admin_url( 'admin.php?page=video-share-docs' ),
 			)
 		);
+		
+				$wp_admin_bar->add_node(
+					array(
+						'parent' => $menu_id,
+						'id'     => $menu_id . '-wpdiscuss',
+						'title'  => __( 'Discuss WP Plugin', 'video-share-vod' ),
+						'href'   => 'https://wordpress.org/support/plugin/video-share-vod/',
+					)
+				);
+
+				$wp_admin_bar->add_node(
+					array(
+						'parent' => $menu_id,
+						'id'     => $menu_id . '-wpreview',
+						'title'  => __( 'Review WP Plugin', 'video-share-vod' ),
+						'href'   => 'https://wordpress.org/support/plugin/video-share-vod/reviews/#new-post',
+					)
+				);
+
+				$wp_admin_bar->add_node(
+					array(
+						'parent' => $menu_id,
+						'id'     => $menu_id . '-vsv',
+						'title'  => __( 'Video Hosting', 'video-share-vod' ),
+						'href'   => 'https://videosharevod.com/hosting/',
+					)
+				);
+				
 	}
 
 	$user_id = get_current_user_id();
 
 	if ( ! $options['disableSetupPages'] ) {
-		if ( $options['p_videowhisper_videos'] ) {
+		if ( $options['p_videowhisper_videos'] ?? false ) {
 			if ( self::hasPriviledge( $options['watchList'] || current_user_can( 'editor' ) || current_user_can( 'administrator' ) ) ) {
 				$wp_admin_bar->add_node(
 					array(
-						'parent' => 'my-account-with-avatar',
+						'parent' => 'my-account',
 						'id'     => 'videowhisper_videos',
 						'title'  => __( 'Browse Videos', 'video-share-vod' ),
 						'href'   => get_permalink( $options['p_videowhisper_videos'] ),
@@ -353,11 +394,11 @@ function admin_bar_menu( $wp_admin_bar ) {
 			}
 		}
 
-		if ( $options['p_videowhisper_plupload'] ) {
+		if ( $options['p_videowhisper_plupload'] ?? false ) {
 			if ( self::hasPriviledge( $options['publishList'] || current_user_can( 'editor' ) || current_user_can( 'administrator' ) ) ) {
 				$wp_admin_bar->add_node(
 					array(
-						'parent' => 'my-account-with-avatar',
+						'parent' => 'my-account',
 						'id'     => 'videowhisper_plupload',
 						'title'  => __( 'Upload Videos', 'video-share-vod' ),
 						'href'   => get_permalink( $options['p_videowhisper_plupload'] ),
@@ -371,7 +412,7 @@ function admin_bar_menu( $wp_admin_bar ) {
 
 
 
-function admin_menu() {
+static function admin_menu() {
 	$options = get_option( 'VWvideoShareOptions' );
 
 	add_menu_page( 'Video Share VOD', 'Video Share VOD', 'manage_options', 'video-share', array( 'VWvideoShare', 'adminOptions' ), 'dashicons-video-alt3', 81 );
@@ -393,7 +434,7 @@ function admin_menu() {
 
 
 		// ! Admin Videos
-function columns_head_video( $defaults ) {
+static function columns_head_video( $defaults ) {
 	$defaults['featured_image'] = 'Thumbnail';
 	$defaults['duration']       = 'Duration &amp; Info';
 
@@ -401,14 +442,14 @@ function columns_head_video( $defaults ) {
 }
 
 
-function columns_register_sortable( $columns ) {
+static function columns_register_sortable( $columns ) {
 	$columns['duration'] = 'duration';
 
 	return $columns;
 }
 
 
-function admin_head() {
+static function admin_head() {
 
 	echo '<!-- admin_head --><style type="text/css">
         .column-featured_image 
@@ -444,7 +485,7 @@ function admin_head() {
 }
 
 
-function columns_content_video( $column_name, $post_id ) {
+static function columns_content_video( $column_name, $post_id ) {
 
 	if ( $column_name == 'featured_image' ) {
 
@@ -510,13 +551,13 @@ function columns_content_video( $column_name, $post_id ) {
 			$videoPath = get_post_meta( $post_id, 'video-source-file', true );
 		}
 		if ( file_exists( $videoPath ) ) {
-			echo '<a href="' . self::path2url( $videoPath ) . '">source file</a> ';
-			echo '<br>Source Size: ' . self::humanFilesize( filesize( $videoPath ) );
+			echo '<a href="' . esc_url( self::path2url( $videoPath ) ) . '">source file</a> ';
+			echo '<br>Source Size: ' . esc_html( self::humanFilesize( filesize( $videoPath ) ) );
 		}
 
 				$videoDuration = get_post_meta( $post_id, 'video-duration', true );
 		if ( $videoDuration ) {
-			echo '<br>Duration: ' . self::humanDuration( $videoDuration );
+			echo '<br>Duration: ' . esc_html( self::humanDuration( $videoDuration ) );
 			echo '<br>Resolution: ' . esc_html( get_post_meta( $post_id, 'video-width', true ) ) . 'x' . esc_html( get_post_meta( $post_id, 'video-height', true ) );
 			echo '<br>Rotate: ' . esc_html( get_post_meta( $post_id, 'video-rotate', true ) ) . '';
 			echo '<br>Total Space: ' . self::humanFilesize( self::spaceVideo( $post_id ) );
@@ -587,7 +628,7 @@ public static function parse_query( $query ) {
 }
 
 
-function duration_column_orderby( $vars ) {
+static function duration_column_orderby( $vars ) {
 	if ( isset( $vars['orderby'] ) && 'duration' == $vars['orderby'] ) {
 		$vars = array_merge(
 			$vars,
@@ -602,7 +643,7 @@ function duration_column_orderby( $vars ) {
 }
 
 
-function adminConversion() {
+static function adminConversion() {
 
 	$options = get_option( 'VWvideoShareOptions' );
 
@@ -612,11 +653,10 @@ function adminConversion() {
 	}
 	?>
 				<div class="wrap">
-	<?php screen_icon(); ?>
 		<h2>Conversions - Video Share / Video on Demand (VOD)</h2>
 
 <h4><?php _e( 'Conversion Queue', 'video-share-vod' ); ?></h4>
-Queued conversions takes some time to process. Queuing processes videos progressively, one conversion at a time, without affecting regular site usage by resource overload. This also reduces failures due to resource limitations.
+Queued conversions take some time to process. Queuing processes videos sequencially, one conversion at a time, without affecting regular site usage by resource overload. This also reduces failures due to resource limitations. Configure conversions from <a href="<?php echo esc_url( admin_url( 'admin.php?page=video-share&tab=convert' ) ); ?>">Convert Settings</a>.
 
 <br><textarea name="convertQueue_" id="convertQueue" readonly="readonly" cols="120" rows="12"><?php echo esc_textarea( $options['convertQueue'] ); ?></textarea>
 <BR>
@@ -641,8 +681,8 @@ Queued conversions takes some time to process. Queuing processes videos progress
 	}
 
 	?>
-<h3><?php _e( 'Troubleshooting' ); ?></h3>
-<h4><?php _e( 'Last Conversion' ); ?></h4>
+<h3><?php _e( 'Troubleshooting', 'video-share-vod' ); ?></h3>
+<h4><?php _e( 'Last Conversion', 'video-share-vod' ); ?></h4>
 
 	<?php
 	$uploadsPath = $options['uploadsPath'];
@@ -658,7 +698,7 @@ Queued conversions takes some time to process. Queuing processes videos progress
 	}
 
 	?>
-<h4><?php _e( 'Hosting' ); ?></h4>
+<h4><?php _e( 'Hosting', 'video-share-vod' ); ?></h4>
 
 <br>For a quick, hassle free setup, see <a href="https://videosharevod.com/hosting/" target="_vsvhost">VideoShareVOD turnkey managed hosting plans</a> for business video hosting, from $20/mo, including plugin installation, configuration.</p>
 
@@ -724,13 +764,13 @@ This section should aid in troubleshooting conversion issues.
 
 			<?php
 		}
-	}
+	} else echo '<H5>Running FFmpeg requires enabling Server Command Execution setting.</H5>';
 	?>
-<h4><?php _e( 'CloudLinux Shared Hosting Requirements' ); ?></h4>
+<h4><?php _e( 'CloudLinux Shared Hosting Requirements', 'video-share-vod' ); ?></h4>
 CPU Speed: FFMPEG will be called with "-threads 1" to use just 1 thread (meaning 100% of 1 cpu core). That means on cloud limited environments account will need at least 100% CPU speed (to use at least 1 full core) to run conversions.
 <BR>Memory: Depending on settings, conversions can fail with "x264 [error]: malloc" error if memory limit does not permit doing conversion. While "mobile" conversion can usually be done with 512Mb memory limit, for "high" quality settings (HD) 768Mb or more would be needed.
 
-<h4><?php _e( 'System Process Limitations' ); ?></h4>
+<h4><?php __( 'System Process Limitations', 'video-share-vod' ); ?></h4>
 User limits can prevent conversions. Setting cpu limit to 7200 to prevent early termination:<br>
 	<?php
 
@@ -745,16 +785,14 @@ User limits can prevent conversions. Setting cpu limit to 7200 to prevent early 
 		} else {
 			echo 'Not functional without exec.';
 		}
-	} else {
-		echo 'Execution disabled from settings.';
-	}
+	} else echo '<H5>Running FFmpeg requires enabling Server Command Execution setting.</H5>';
+	
 }
 
 
-function adminUpload() {
+static function adminUpload() {
 	?>
 		<div class="wrap">
-	<?php screen_icon(); ?>
 		<h2>Video Share / Video on Demand (VOD)</h2>
 	<?php
 			echo do_shortcode( '[videowhisper_plupload]' );
@@ -778,12 +816,11 @@ PHP Limitations (for a request, script call):
 }
 
 
-function adminStats() {
+static function adminStats() {
 	$options = get_option( 'VWvideoShareOptions' );
 
 	?>
 		<div class="wrap">
-	<?php screen_icon(); ?>
 		<h2>Video Statistics</h2>
 	<?php
 
@@ -872,7 +909,7 @@ function adminStats() {
 }
 
 
-function sizeTree( $dir ) {
+static function sizeTree( $dir ) {
 
 	if ( ! file_exists( $dir ) ) {
 		return 0;
@@ -888,7 +925,7 @@ function sizeTree( $dir ) {
 }
 
 
-function spaceVideo( $post_id ) {
+static function spaceVideo( $post_id ) {
 	// calculate statistics for video
 
 	if ( ! $post_id ) {
@@ -932,7 +969,7 @@ function spaceVideo( $post_id ) {
 		}
 
 		if ( file_exists( $alt['file'] ) ) {     // hls space
-			if ( $alt['hls'] ) {
+			if ( isset($alt['hls']) ) {
 				if ( strstr( $alt['hls'], $options['uploadsPath'] ) ) {
 					if ( file_exists( $alt['hls'] ) ) {
 						if ( is_dir( $alt['hls'] ) ) {
@@ -959,7 +996,7 @@ function spaceVideo( $post_id ) {
 }
 
 
-function troubleshootVideo( $post_id ) {
+static function troubleshootVideo( $post_id ) {
 	$post = get_post( $post_id );
 	echo '<H4>Troubleshooting: ' . esc_html( $post->post_title ) . '</H4>';
 
@@ -1005,17 +1042,16 @@ function troubleshootVideo( $post_id ) {
 }
 
 
-function adminManage() {
+static function adminManage() {
 
 	$options = get_option( 'VWvideoShareOptions' );
 
 	?>
 		<div class="wrap">
-	<?php screen_icon(); ?>
 		<h2>Manage Videos</h2>
 	<?php
 
-	if ( $clean = sanitize_file_name( $_GET['clean'] ) ) {
+	if ( $clean = sanitize_text_field( $_GET['clean'] ?? '' ) ) {
 
 		echo 'Cleaning video files. Finding posts older than 3 days (to avoid processing of unconverted posts) ...';
 
@@ -1024,7 +1060,7 @@ function adminManage() {
 
 		echo '<BR>Videos to clean for: ' . count( $ids );
 
-		$confirm = sanitize_text_field( $_GET['confirm'] );
+		$confirm = sanitize_text_field( $_GET['confirm'] ?? '' );
 
 		echo '<BR>' . esc_html( $confirm );
 		foreach ( $ids as $post_id ) {
@@ -1041,7 +1077,7 @@ function adminManage() {
 		}
 	}
 
-	if ( $_GET['updateSpace'] ) {
+	if ( $_GET['updateSpace'] ?? false ) {
 		echo '<BR>Calculating space usage for all videos...';
 		global $wpdb;
 		$ids = $wpdb->get_col( $wpdb->prepare( "SELECT ID FROM  {$wpdb->posts} WHERE post_type = '%s'", sanitize_file_name( $options['custom_post'] ) ) );
@@ -1056,7 +1092,7 @@ function adminManage() {
 		echo '<BR>See current <a href="admin.php?page=video-stats">Full Space Usage Statistics</a>';
 	}
 
-	if ( $update_id = intval( $_GET['updateInfo'] ) ) {
+	if ( $update_id = intval( $_GET['updateInfo'] ?? 0 ) ) {
 		echo '<BR>Updating Video #' . intval( $update_id ) . '... <br>';
 		self::updateVideo( $update_id, true, true );
 		unset( $_GET['updateInfo'] );
@@ -1064,14 +1100,14 @@ function adminManage() {
 
 	}
 
-	if ( $update_id = intval( $_GET['updateThumb'] ) ) {
+	if ( $update_id = intval( $_GET['updateThumb'] ?? 0 ) ) {
 		echo '<BR>Updating Thumbnail for Video #' . intval( $update_id ) . '... <br>';
 		self::updatePostThumbnail( $update_id, true, true );
 		unset( $_GET['updateThumb'] );
 	}
 
-	if ( $update_id = intval( $_GET['convert'] ) ) {
-		$format = sanitize_file_name( $_GET['format'] );
+	if ( $update_id = intval( $_GET['convert'] ?? 0 ) ) {
+		$format = sanitize_file_name( $_GET['format'] ?? '' );
 		echo '<BR>Converting Video #' . intval( $update_id ) . ' - overwriting previous conversions. Also update info. Queued conversions takes some time to start and process. <br>';
 		self::updateVideo( $update_id, true, true );
 		self::convertVideo( $update_id, true, true, $format );
@@ -1081,7 +1117,7 @@ function adminManage() {
 		unset( $_GET['convert'] );
 	}
 
-	if ( $troubleshoot_id = intval( $_GET['troubleshoot'] ) ) {
+	if ( $troubleshoot_id = intval( $_GET['troubleshoot'] ?? 0 ) ) {
 		echo '<h3>Troubleshooting Video #' . intval( $troubleshoot_id ) . ' </h3>';
 
 		$post_id       = $troubleshoot_id;
@@ -1169,13 +1205,12 @@ function adminManage() {
 
 
 		// ! Documentation
-function adminDocs() {
+static function adminDocs() {
 
 	$options = get_option( 'VWvideoShareOptions' );
 
 	?>
 		<div class="wrap">
-	<?php screen_icon(); ?>
 		<h2>Video Share / Video on Demand (VOD)</h2>
 		<h3>External Documentation</h3>
 			   + <a href="https://videosharevod.com/features/quick-start-tutorial/">Setup Tutorial</a>
@@ -1297,7 +1332,7 @@ https://videosharevod.com/turnkey-site/
 	<?php
 }
 
-function adminImport() {
+static function adminImport() {
 	$options        = self::setupOptions();
 	$optionsDefault = self::adminOptionsDefault();
 
@@ -1319,7 +1354,6 @@ function adminImport() {
 		}
 	}
 
-	screen_icon();
 	?>
 <h2>Import Videos from Folder</h2>
 	Use this to mass import any number of videos already existent on server.
@@ -1402,6 +1436,20 @@ function adminImport() {
 </select>
 <br>Requires keeping originals (do not remove or clean).
 
+<h4>BuddyPress/BuddyBoss Activity Post</h4>
+<select name="bpActivityPost" id="bpActivityPost">
+  <option value="1" <?php echo $options['bpActivityPost'] ? 'selected' : ''; ?>>Yes</option>
+  <option value="0" <?php echo $options['bpActivityPost'] ? '' : 'selected'; ?>>No</option>
+</select>
+<br>Integrate post with BP/BB activity.
+
+<h4>BuddyPress/BuddyBoss Activity Insert</h4>
+<select name="bpActivityInsert" id="bpActivityInsert">
+  <option value="1" <?php echo $options['bpActivityInsert'] ? 'selected' : ''; ?>>Yes</option>
+  <option value="0" <?php echo $options['bpActivityInsert'] ? '' : 'selected'; ?>>No</option>
+</select>
+<br>Insert BP/BB activity after creating video snapshot (so it includes thumbnail).
+
 	<?php submit_button(); ?>
 </form>
 	<?php
@@ -1413,18 +1461,25 @@ function adminImport() {
 
 		// ! Settings
 
-function adminOptionsDefault() {
+static function adminOptionsDefault() {
 	$root_url   = get_bloginfo( 'url' ) . '/';
 	$upload_dir = wp_upload_dir();
 
 	return array(
-
+		
+		'bpActivityPost' => 1,
+		'bpActivityInsert' => 1,
+	
+		'listingsMenu'                    => 1, //show menu section for listings
+		
 		'enable_exec'              => 0, // disabled by default for security confirmation
 
 		'attachHigh'               => 1,
 		'attachPreview'            => 0,
 
+		'themeMode' => '',
 		'interfaceClass'           => '',
+
 		'userName'                 => 'user_nicename',
 
 		'rateStarReview'           => '1',
@@ -1518,22 +1573,21 @@ function adminOptionsDefault() {
 		'rtmpServer'               => 'rtmp://your-site.com/videowhisper-x2',
 		'streamsPath'              => '/home/youraccount/public_html/streams/',
 		'hlsServer'                => 'http://your-site.com:1935/videowhisper-x2/',
-		'containerCSS'             => '<style type="text/css">
+		'containerCSS'             => '
+
 .videowhisperPlayerContainer
 {
-background-color: #000000;
 -webkit-align-content: center;
 align-content: center;
 text-align: center;
 margin-left: auto;
 margin-right: auto;
 display: block;
+padding: 1px;
 }
-</style>',
+',
 
 		'customCSS'                => <<<HTMLCODE
-<style type="text/css">
-
 .videowhisperVideoEdit
 {
 position: absolute;
@@ -1675,9 +1729,6 @@ text-shadow:1px 1px 1px #333;
 z-index: 10;
 }
 
-
-
-</style>
 HTMLCODE
 				,
 		'disableXOrigin'           => '0',
@@ -1692,8 +1743,16 @@ HTMLCODE
 
 }
 
+static function getOptions() {
+	$options = get_option( 'VWvideoShareOptions' );
+	if ( ! empty( $options ) ) {
+		return $options;
+	} else {
+		return self::adminOptionsDefault();
+	}
+}	
 
-function setupOptions() {
+static function setupOptions() {
 
 	$adminOptions = self::adminOptionsDefault();
 
@@ -1710,7 +1769,7 @@ function setupOptions() {
 
 
 
-function adminOptions() {
+static function adminOptions() {
 			$options = self::setupOptions();
 
 			// if ($options['convertQueue']) $options['convertQueue'] = trim($options['convertQueue']);
@@ -1729,6 +1788,18 @@ function adminOptions() {
 					$options[ $key ] = trim( sanitize_textarea_field( $_POST[ $key ] ) );
 				}
 			}
+			
+				// sanitize html options	
+				foreach (['listingTemplate' ] as $optionName) if ( isset( $_POST[$optionName] ) )
+				$options[$optionName] = wp_kses_post( $_POST[$optionName] );
+
+				
+				//sanitize xml
+				foreach ([ 'crossdomain_xml' ] as $optionName) if ( isset( $_POST[$optionName] ) )
+				$options[$optionName] =  htmlspecialchars_decode( sanitize_textarea_field( htmlspecialchars( $_POST[$optionName] ) ) ) ;
+
+
+
 						update_option( 'VWvideoShareOptions', $options );
 		}
 	}
@@ -1742,7 +1813,6 @@ function adminOptions() {
 
 
 <div class="wrap">
-	<?php screen_icon(); ?>
 <h2>Video Share / Video on Demand (VOD)</h2>
 <h2 class="nav-tab-wrapper">
 	<a href="admin.php?page=video-share&tab=server" class="nav-tab <?php echo $active_tab == 'server' ? 'nav-tab-active' : ''; ?>"><?php _e( 'Server', 'video-share-vod' ); ?></a>
@@ -1765,25 +1835,16 @@ function adminOptions() {
 	switch ( $active_tab ) {
 
 		case 'pages';
-
-			/*
-			'videowhisper_webcams' => __('Webcams', 'ppv-live-webcams'),
-				'videowhisper_webcams_performer' => __('Performer Dashboard', 'ppv-live-webcams'),
-				'videowhisper_webcams_studio' => __('Studio Dashboard', 'ppv-live-webcams'),
-				'videowhisper_webcams_logout' => __('Chat Logout', 'ppv-live-webcams'),
-				'videowhisper_cam_random' =>  __('Random Cam', 'ppv-live-webcams'),
-				'videowhisper_webcams_client' => __('Client Dashboard', 'ppv-live-webcams'),
-				*/
 			?>
 <h3>Setup Frontend Pages</h3>
 
 			<?php
-			if ( $_POST['submit'] ) {
+			if ( $_POST['submit'] ?? false ) {
 				echo '<p>Saving pages setup.</p>';
 				self::setupPages();
 			}
 
-			submit_button( __( 'Update Pages', 'ppv-live-webcams' ) );
+			submit_button( __( 'Update Pages', 'video-share-vod' ) );
 			?>
 Use this to setup pages on your site. Pages with main feature shortcodes are required to access main functionality. After setting up these pages you should add the feature pages to site menus for users to access.
 A sample VideoWhisper menu will also be added when adding pages: can be configured to show in a menu section depending on theme.
@@ -1811,11 +1872,12 @@ These pages are required for specific turnkey site solution functionality. If yo
 				'sort_column'  => 'post_title',
 				'hierarchical' => 1,
 				'post_type'    => 'page',
+				'numberposts' => 100,
 			);
-			$sPages = get_pages( $args );
+			$sPages = get_posts( $args );
 
 			foreach ( $pages as $shortcode => $title ) {
-				$pid = sanitize_text_field( $options[ 'p_' . $shortcode ] );
+				$pid = intval( $options[ 'p_' . $shortcode ] ?? 0 );
 				if ( $pid != '' ) {
 
 					echo '<h4>' . esc_html( $title ) . '</h4>';
@@ -1842,7 +1904,7 @@ These pages are required for specific turnkey site solution functionality. If yo
 
 			foreach ( $pages as $shortcode => $title ) {
 				if ( ! in_array( $shortcode, $noMenu ) ) {
-								$pid = sanitize_text_field( $options[ 'p_' . $shortcode ] );
+								$pid = intval( $options[ 'p_' . $shortcode ] ?? 0 );
 					if ( $pid ) {
 						$url = get_permalink( $pid );
 						echo '<p> - ' . esc_html( $title ) . ':<br>';
@@ -1900,15 +1962,10 @@ Here are some plugins that work in combination with VideShareVOD:
 
 <h3>Contact and Feedback</h3>
 <a href="https://videowhisper.com/tickets_submit.php">Sumit a Ticket</a> with your questions, inquiries and VideoWhisper support staff will try to address these as soon as possible.
-<br>Although the free license does not include any services (as installation and troubleshooting), VideoWhisper staff can clarify requirements, features, installation steps or suggest paid services like installations, customisations, hosting you may need for your project.
+<br>Although the free solution does not include any services (as installation and troubleshooting), VideoWhisper staff can clarify requirements, features, installation steps or suggest paid services like installations, customisations, hosting you may need for your project.
 
 <h3>Review and Discuss</h3>
-You can publicly <a href="https://wordpress.org/support/plugin/video-share-vod/reviews/#new-post">review this WP plugin</a> on the official WordPress site (after <a href="https://wordpress.org/support/register.php">registering</a>). You can describe how you use it and mention your site for visibility. You can also post on the <a href="https://wordpress.org/support/plugin/video-share-vod">WP support forums</a> - these are not monitored by support so use a <a href="https://videowhisper.com/tickets_submit.php">ticket</a> if you want to contact VideoWhisper.
-<BR>If you like this plugin and decide to order a commercial license for VideoWhisper applications (Video Recorder, Live Streaming) or other services from <a href="http://videowhisper.com/">VideoWhisper</a>, use this coupon code for 5% discount: giveme5
-
-<h3>News and Updates</h3>
-You can also get connected with VideoWhisper and follow updates using <a href="https://twitter.com/videowhisper"> Twitter </a>, <a href="https://www.facebook.com/pages/VideoWhisper/121234178858"> Facebook </a>.
-
+You can publicly <a href="https://wordpress.org/support/plugin/video-share-vod/reviews/#new-post">review this WP plugin</a> on the official WordPress site (after <a href="https://wordpress.org/support/register.php">registering</a>). You can describe how you use it and mention your site for visibility. You can also post on the <a href="https://wordpress.org/support/plugin/video-share-vod">WP support forums</a> - these are not monitored by support so <a href="https://consult.videowhisper.com/">Open a Conversation</a> if you want to contact VideoWhisper.
 
 				<?php
 			break;
@@ -1932,7 +1989,7 @@ This resets some options to defaults. Useful when upgrading plugin and new defau
 			foreach ( $resetOptions as $opt ) {
 				echo '<BR> - ' . esc_html( $opt );
 				if ( $confirm ) {
-					$options[ $opt ] = sanitize_textarea_field( $optionsDefault[ $opt ] );
+					$options[ $opt ] = $optionsDefault[ $opt ] ;
 				}
 			}
 
@@ -1946,7 +2003,49 @@ This resets some options to defaults. Useful when upgrading plugin and new defau
 			// ! convert options
 			?>
 <h3><?php _e( 'Video Conversions', 'video-share-vod' ); ?></h3>
-Configure video conversions. See current progress on <a href="admin.php?page=video-share-conversion">Conversions Page</a>.
+Uploaded videos are converted to formats and bitrates that can play on most devices, including a small preview to show in listings. Video conversion also optimizes bitrate usage and may include a custom watermark logo. See current progress queue on <a href="admin.php?page=video-share-conversion">Conversions Page</a>. Conversions require <a href="https://videosharevod.com/hosting/">web hosting with FFmpeg</a> and high resources (CPU & memory). 
+
+<h4>Server Command Execution</h4>
+<select name="enable_exec" id="enable_exec">
+  <option value="0" <?php echo $options['enable_exec'] ? '' : 'selected'; ?>>Disabled</option>
+  <option value="1" <?php echo $options['enable_exec'] ? 'selected' : ''; ?>>Enabled</option>
+</select>
+<BR>By default, all features that require executing server commands are disabled, for security reasons. Enable only after making sure your server is configured to safely execute server commands like FFmpeg. If you have own server, isolation is recommended with <a href="https://docs.cloudlinux.com/cloudlinux_os_components/#cagefs">CageFS</a> or similar tools.
+
+	<?php
+		
+		if ( $options['enable_exec'] )
+		{
+			$fexec = 0;
+
+			echo '<BR>exec: ';
+			if ( function_exists( 'exec' ) ) {
+				echo 'function is enabled';
+
+				if ( exec( 'echo EXEC' ) == 'EXEC' ) {
+					echo ' and works';
+					$fexec = 1;
+				} else {
+					echo ' <b>but does not work</b>';
+				}
+			} else {
+				echo '<b>function is not enabled</b><BR>PHP function "exec" is required to run FFmpeg. Current hosting settings are not compatible with this functionality.';
+			}
+
+			if ( $fexec ) {
+
+				echo '<BR>FFMPEG: ';
+				$cmd = sanitize_text_field( $options['ffmpegPath'] ) . ' -version';
+				exec( escapeshellcmd( $cmd ), $output, $returnvalue );
+				if ( $returnvalue == 127 ) {
+					echo '<b>Warning: not detected: ' . esc_html( $cmd ) . '</b>'; } else {
+							echo 'detected';
+							echo '<BR>' . esc_html( $output[0] );
+							echo '<BR>' . esc_html( $output[1] );
+					}
+			}
+		} else echo '<H5>Running FFmpeg requires enabling Server Command Execution setting.</H5>';		
+?>
 
 <h4>Conversion Watermark</h4>
 <input name="convertWatermark" type="text" id="convertWatermark" size="100" maxlength="256" value="<?php echo esc_attr( $options['convertWatermark'] ); ?>"/>
@@ -2102,12 +2201,16 @@ It's best to stream live sources trough streaming server (stream is packetized o
 <br>Warning: Enabling this on shared hosting often results in conversion failure due to resource limitations.
 -->
 
-<h3><?php _e( 'Troubleshooting' ); ?></h3>
+<h3><?php _e( 'Troubleshooting', 'video-share-vod' ); ?></h3>
 <br>For a quick, hassle free setup, see <a href="https://videosharevod.com/hosting/" target="_vsvhost">VideoShareVOD turnkey managed hosting plans</a> for business video hosting, from $20/mo, including plugin installation, configuration.</p>
 
 
 This section should aid in troubleshooting conversion issues.
 			<?php
+				
+			if ( $options['enable_exec'] )
+			{
+				
 			$fexec = 0;
 
 			echo '<BR>exec: ';
@@ -2166,12 +2269,13 @@ This section should aid in troubleshooting conversion issues.
 
 				<?php
 			}
+		} else echo '<H5>Running FFmpeg requires enabling Server Command Execution setting.</H5>';
 			?>
-<h4><?php _e( 'CloudLinux Shared Hosting Requirements' ); ?></h4>
+<h4>CloudLinux Shared Hosting Requirements</h4>
 CPU Speed: FFMPEG will be called with "-threads 1" to use just 1 thread (meaning 100% of 1 cpu core). That means on cloud limited environments account will need at least 100% CPU speed (to use at least 1 full core) to run conversions.
 <BR>Memory: Depending on settings, conversions can fail with "x264 [error]: malloc" error if memory limit does not permit doing conversion. While "mobile" conversion can usually be done with 512Mb memory limit, for "high" quality settings (HD) 768Mb or more would be needed.
 
-<h4><?php _e( 'System Process Limitations' ); ?></h4>
+<h4>System Process Limitations</h4>
 User limits can prevent conversions. Setting cpu limit to 7200 to prevent early termination:<br>
 			<?php
 			if ( $fexec ) {
@@ -2279,7 +2383,7 @@ For best experience with implementing all plugin features and site performance, 
 						}
 
 						?>
-<p><?php _e( 'Path to latest FFMPEG. Compulsory requirement for extracting snapshots, info and converting videos.', 'video-share-vod' ); ?>
+<p><?php _e( 'Path to latest FFmpeg. FFmpeg is a compulsory requirement for extracting snapshots, video info and converting videos.', 'video-share-vod' ); ?>
 <br>For a quick, hassle free setup, see <a href="https://videosharevod.com/hosting/" target="_vsvhost">VideoShareVOD turnkey managed hosting plans</a> for business video hosting, from $20/mo, including plugin installation, configuration.</p>
 <input name="ffmpegPath" type="text" id="ffmpegPath" size="100" maxlength="256" value="<?php echo esc_attr( $options['ffmpegPath'] ); ?>"/>
 						<?php
@@ -2424,8 +2528,8 @@ For best experience with implementing all plugin features and site performance, 
 <br>/usr/bin/nice
 <br>/usr/bin/cpulimit -z --limit 75
 
-<?
-} // if  ($options['enable_exec'])
+<?php
+} else echo '<H5>Running FFmpeg requires enabling Server Command Execution setting.</H5>'; // if  ($options['enable_exec'])
 
 	?>
 
@@ -2522,6 +2626,7 @@ Playtime segmentation trough a streaming server involves higher latency and high
 It's best to stream live sources trough streaming server (stream is packetized once during broadcast) and videos trough regular web server (that passes existing content without processing).
 						<?php
 							break;
+							
 						case 'ls':
 							// ! ls options
 							?>
@@ -2578,8 +2683,8 @@ List videos on channel page.
 							<?php
 							break;
 						case 'players':
-							$options['crossdomain_xml'] = htmlentities( stripslashes( $options['crossdomain_xml'] ) );
-							$options['containerCSS']    = htmlentities( stripslashes( $options['containerCSS'] ) );
+							$options['crossdomain_xml'] = stripslashes( $options['crossdomain_xml'] );
+							$options['containerCSS']    = stripslashes( $options['containerCSS'] );
 
 							$crossdomain_url = site_url() . '/crossdomain.xml';
 
@@ -2707,6 +2812,7 @@ List videos on channel page.
 <br>This is required for Flash and Air based players to access videos and scripts from site.
 <br>After updating permalinks (<a href="options-permalink.php">Save Changes on Permalinks page</a>) this should become available as <a href="<?php echo esc_url( $crossdomain_url ); ?>"><?php echo esc_url( $crossdomain_url ); ?></a>.
 <br>This works if file doesn't already exist. You can also create the file for faster serving.
+<br>Defaults:<br><textarea readonly cols="100" rows="3"><?php echo esc_textarea( $optionsDefault['crossdomain_xml'] ); ?></textarea>
 
 <h4><?php _e( 'Disable', 'video-share-vod' ); ?> X-Frame-Options: SAMEORIGIN</h4>
 <select name="disableXOrigin" id="disableXOrigin">
@@ -2732,10 +2838,26 @@ List videos on channel page.
 							?>
 <h3><?php _e( 'Listings', 'video-share-vod' ); ?></h3>
 
+<h4>Theme Mode (Dark/Light/Auto)</h4> 
+<select name="themeMode" id="themeMode">
+  <option value="" <?php echo $options['themeMode'] ? '' : 'selected'; ?>>None</option>
+  <option value="light" <?php echo $options['themeMode'] == 'light' ? 'selected' : ''; ?>>Light Mode</option>
+  <option value="dark" <?php echo $options['themeMode'] == 'dark' ? 'selected' : ''; ?>>Dark Mode</option>
+  <option value="auto" <?php echo $options['themeMode'] == 'auto' ? 'selected' : ''; ?>>Auto Mode</option>
+</select>
+<br>This will use JS to apply ".inverted" class to Fomantic ".ui" elements mainly on AJAX listings. When using the <a href="https://fanspaysite.com/theme">FansPaysSite theme</a> this will be discarded and the dynamic theme mode will be used.
+
 <h4>Interface Class(es)</h4>
 <input name="interfaceClass" type="text" id="interfaceClass" size="30" maxlength="128" value="<?php echo esc_attr( $options['interfaceClass'] ); ?>"/>
-<br>Extra class to apply to interface (using Semantic UI). Use inverted when theme uses a dark mode (a dark background with white text) or for contrast. Ex: inverted
+<br>Extra class to apply to interface (using Semantic UI). Use inverted when theme uses a static dark mode (a dark background with white text) or for contrast. Ex: inverted
 <br>Some common Semantic UI classes: inverted = dark mode or contrast, basic = no formatting, secondary/tertiary = greys, red/orange/yellow/olive/green/teal/blue/violet/purple/pink/brown/grey/black = colors . Multiple classes can be combined, divided by space. Ex: inverted, basic pink, secondary green, secondary
+
+<h4>Listings Menu</h4>
+<select name="listingsMenu" id="listingsMenu">
+  <option value="1" <?php echo $options['listingsMenu'] == '1' ? 'selected' : ''; ?>>Menu</option>
+  <option value="0" <?php echo $options['listingsMenu'] == '0' ? 'selected' : ''; ?>>Dropdowns</option>
+</select>
+<br>Show categories and order options as menu.
 
 
 <h4><a target="_plugin" href="https://wordpress.org/plugins/rate-star-review/">Rate Star Review</a> - Enable Star Reviews</h4>
@@ -2863,6 +2985,22 @@ If a plugin update alters listings, just reset CSS to current defaults:<br><text
 <BR><?php _e( 'Add code below to your .htaccess file for successful resource embeds:', 'video-share-vod' ); ?>
 <BR># Apache config: allow embeds on other sites
 <BR>Header set Access-Control-Allow-Origin "*"
+
+
+<h4>BuddyPress/BuddyBoss Activity Post</h4>
+<select name="bpActivityPost" id="bpActivityPost">
+  <option value="1" <?php echo $options['bpActivityPost'] ? 'selected' : ''; ?>>Yes</option>
+  <option value="0" <?php echo $options['bpActivityPost'] ? '' : 'selected'; ?>>No</option>
+</select>
+<br>Integrate post with BP/BB activity.
+
+<h4>BuddyPress/BuddyBoss Activity Insert</h4>
+<select name="bpActivityInsert" id="bpActivityInsert">
+  <option value="1" <?php echo $options['bpActivityInsert'] ? 'selected' : ''; ?>>Yes</option>
+  <option value="0" <?php echo $options['bpActivityInsert'] ? '' : 'selected'; ?>>No</option>
+</select>
+<br>Insert BP/BB activity after creating video snapshot (so it includes thumbnail).
+
 
 <h3>Troubleshoot Uploads</h3>
 PHP Limitations (for a request, script call):
