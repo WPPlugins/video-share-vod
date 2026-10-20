@@ -2,8 +2,9 @@
 /*
 Plugin Name: Video Share VOD - Turnkey Video Site Builder Script
 Plugin URI: https://videosharevod.com
-Description: <strong>Video Share / Video on Demand (VOD) - Turnkey Video Site Builder Script</strong> plugin enables users to share videos and others to watch on demand. Allows publishing archived VideoWhisper Live Streaming broadcasts and recorded videochat streams.  <a href='https://videowhisper.com/tickets_submit.php?topic=Video-Share-VOD'>Contact Support</a>
-Version: 2.7.2
+Description: <strong>Video Share / Video on Demand (VOD) - Turnkey Video Site Builder Script</strong> plugin enables users to share videos and others to watch on demand. Allows publishing archived VideoWhisper Live Streaming broadcasts and recorded videochat streams.  <a href='https://consult.videowhisper.com/'>Contact Support</a>
+Version: 3.1.9
+Requires at least: 5.7
 Author: VideoWhisper.com
 Author URI: https://videowhisper.com/
 Contributors: videowhisper, VideoWhisper.com
@@ -79,29 +80,31 @@ if ( ! class_exists( 'VWvideoShare' ) ) {
 			$labels = array(
 				'name'                     => _x( 'Videos', 'Post Type General Name', 'video-share-vod' ),
 				'singular_name'            => _x( 'Video', 'Post Type Singular Name', 'video-share-vod' ),
-				'menu_name'                => __( 'Videos', 'video-share-vod' ),
-				'parent_item_colon'        => __( 'Parent Video:', 'video-share-vod' ),
-				'all_items'                => __( 'All Videos', 'video-share-vod' ),
-				'view_item'                => __( 'View Video', 'video-share-vod' ),
-				'add_new_item'             => __( 'Add New Video', 'video-share-vod' ),
-				'add_new'                  => __( 'New Video', 'video-share-vod' ),
-				'edit_item'                => __( 'Edit Video', 'video-share-vod' ),
-				'update_item'              => __( 'Update Video', 'video-share-vod' ),
-				'search_items'             => __( 'Search Videos', 'video-share-vod' ),
-				'not_found'                => __( 'No Videos found', 'video-share-vod' ),
-				'not_found_in_trash'       => __( 'No Videos found in Trash', 'video-share-vod' ),
+				'menu_name'                => esc_html__( 'Videos', 'video-share-vod' ),
+				'parent_item_colon'        => esc_html__( 'Parent Video:', 'video-share-vod' ),
+				'all_items'                => esc_html__( 'All Videos', 'video-share-vod' ),
+				'view_item'                => esc_html__( 'View Video', 'video-share-vod' ),
+				'add_new_item'             => esc_html__( 'Add New Video', 'video-share-vod' ),
+				'add_new'                  => esc_html__( 'New Video', 'video-share-vod' ),
+				'edit_item'                => esc_html__( 'Edit Video', 'video-share-vod' ),
+				'update_item'              => esc_html__( 'Update Video', 'video-share-vod' ),
+				'search_items'             => esc_html__( 'Search Videos', 'video-share-vod' ),
+				'not_found'                => esc_html__( 'No Videos found', 'video-share-vod' ),
+				'not_found_in_trash'       => esc_html__( 'No Videos found in Trash', 'video-share-vod' ),
 
 				// BuddyPress Activity
-				'bp_activity_admin_filter' => __( 'New video published', 'video-share-vod' ),
-				'bp_activity_front_filter' => __( 'Videos', 'video-share-vod' ),
+				'bp_activity_admin_filter' => esc_html__( 'New video published', 'video-share-vod' ),
+				'bp_activity_front_filter' => esc_html__( 'Videos', 'video-share-vod' ),
+				/* translators: 1: user display name, 2: video URL. */
 				'bp_activity_new_post'     => __( '%1$s posted a new <a href="%2$s">video</a>', 'video-share-vod' ),
+				/* translators: 1: user display name, 2: video URL, 3: site name. */
 				'bp_activity_new_post_ms'  => __( '%1$s posted a new <a href="%2$s">video</a>, on the site %3$s', 'video-share-vod' ),
 
 			);
 
 			$args = array(
-				'label'               => __( 'video', 'video-share-vod' ),
-				'description'         => __( 'Video Videos', 'video-share-vod' ),
+				'label'               => esc_html__( 'video', 'video-share-vod' ),
+				'description'         => esc_html__( 'Video Videos', 'video-share-vod' ),
 				'labels'              => $labels,
 				'supports'            => array( 'title', 'editor', 'author', 'thumbnail', 'custom-fields', 'page-attributes' ), //, 'buddypress-activity'
 				'taxonomies'          => array( 'category', 'post_tag' ),
@@ -126,7 +129,7 @@ if ( ! class_exists( 'VWvideoShare' ) ) {
 			);
 
 			// BuddyPress Activity
-			if ( function_exists( 'bp_is_active' ) && ( $options['bpActivityPost'] ?? false ) ) {
+			if ( function_exists( 'bp_is_active' ) && ( $options['bpActivityPost'] ?? false ) && empty( $options['bpActivityInsert'] ) ) {
 				if ( bp_is_active( 'activity' ) ) {
 					$args['bp_activity'] = array(
 						'component_id' => buddypress()->activity->id,
@@ -141,17 +144,17 @@ if ( ! class_exists( 'VWvideoShare' ) ) {
 
 			// Add new taxonomy, make it hierarchical (like categories)
 			$labels = array(
-				'name'              => _x( 'Playlists', 'video-share-vod' ),
-				'singular_name'     => _x( 'Playlist', 'video-share-vod' ),
-				'search_items'      => __( 'Search Playlists', 'video-share-vod' ),
-				'all_items'         => __( 'All Playlists', 'video-share-vod' ),
-				'parent_item'       => __( 'Parent Playlist', 'video-share-vod' ),
-				'parent_item_colon' => __( 'Parent Playlist:', 'video-share-vod' ),
-				'edit_item'         => __( 'Edit Playlist', 'video-share-vod' ),
-				'update_item'       => __( 'Update Playlist', 'video-share-vod' ),
-				'add_new_item'      => __( 'Add New Playlist', 'video-share-vod' ),
-				'new_item_name'     => __( 'New Playlist Name', 'video-share-vod' ),
-				'menu_name'         => __( 'Playlists', 'video-share-vod' ),
+					'name'              => _x( 'Playlists', 'taxonomy general name', 'video-share-vod' ),
+					'singular_name'     => _x( 'Playlist', 'taxonomy singular name', 'video-share-vod' ),
+				'search_items'      => esc_html__( 'Search Playlists', 'video-share-vod' ),
+				'all_items'         => esc_html__( 'All Playlists', 'video-share-vod' ),
+				'parent_item'       => esc_html__( 'Parent Playlist', 'video-share-vod' ),
+				'parent_item_colon' => esc_html__( 'Parent Playlist:', 'video-share-vod' ),
+				'edit_item'         => esc_html__( 'Edit Playlist', 'video-share-vod' ),
+				'update_item'       => esc_html__( 'Update Playlist', 'video-share-vod' ),
+				'add_new_item'      => esc_html__( 'Add New Playlist', 'video-share-vod' ),
+				'new_item_name'     => esc_html__( 'New Playlist Name', 'video-share-vod' ),
+				'menu_name'         => esc_html__( 'Playlists', 'video-share-vod' ),
 			);
 
 			$args = array(
@@ -169,22 +172,22 @@ if ( ! class_exists( 'VWvideoShare' ) ) {
 				$labels = array(
 					'name'               => _x( 'TV Shows', 'Post Type General Name', 'video-share-vod' ),
 					'singular_name'      => _x( 'TV Show', 'Post Type Singular Name', 'video-share-vod' ),
-					'menu_name'          => __( 'TV Shows', 'video-share-vod' ),
-					'parent_item_colon'  => __( 'Parent TV Show:', 'video-share-vod' ),
-					'all_items'          => __( 'All TV Shows', 'video-share-vod' ),
-					'view_item'          => __( 'View TV Show', 'video-share-vod' ),
-					'add_new_item'       => __( 'Add New TV Show', 'video-share-vod' ),
-					'add_new'            => __( 'New TV Show', 'video-share-vod' ),
-					'edit_item'          => __( 'Edit TV Show', 'video-share-vod' ),
-					'update_item'        => __( 'Update TV Show', 'video-share-vod' ),
-					'search_items'       => __( 'Search TV Show', 'video-share-vod' ),
-					'not_found'          => __( 'No TV Shows found', 'video-share-vod' ),
-					'not_found_in_trash' => __( 'No TV Shows found in Trash', 'video-share-vod' ),
+					'menu_name'          => esc_html__( 'TV Shows', 'video-share-vod' ),
+					'parent_item_colon'  => esc_html__( 'Parent TV Show:', 'video-share-vod' ),
+					'all_items'          => esc_html__( 'All TV Shows', 'video-share-vod' ),
+					'view_item'          => esc_html__( 'View TV Show', 'video-share-vod' ),
+					'add_new_item'       => esc_html__( 'Add New TV Show', 'video-share-vod' ),
+					'add_new'            => esc_html__( 'New TV Show', 'video-share-vod' ),
+					'edit_item'          => esc_html__( 'Edit TV Show', 'video-share-vod' ),
+					'update_item'        => esc_html__( 'Update TV Show', 'video-share-vod' ),
+					'search_items'       => esc_html__( 'Search TV Show', 'video-share-vod' ),
+					'not_found'          => esc_html__( 'No TV Shows found', 'video-share-vod' ),
+					'not_found_in_trash' => esc_html__( 'No TV Shows found in Trash', 'video-share-vod' ),
 				);
 
 				$args = array(
-					'label'               => __( 'TV show', 'video-share-vod' ),
-					'description'         => __( 'TV Shows', 'video-share-vod' ),
+					'label'               => esc_html__( 'TV show', 'video-share-vod' ),
+					'description'         => esc_html__( 'TV Shows', 'video-share-vod' ),
 					'labels'              => $labels,
 					'supports'            => array( 'title', 'editor', 'author', 'thumbnail', 'custom-fields', 'page-attributes' ),
 					'taxonomies'          => array( 'category', 'post_tag' ),
@@ -260,7 +263,7 @@ if ( ! class_exists( 'VWvideoShare' ) ) {
 					$space += filesize( $videoPath );
 
 					if ( $confirm ) {
-						unlink( $videoPath );
+						wp_delete_file( $videoPath );
 					}
 
 					break;
@@ -314,10 +317,10 @@ if ( ! class_exists( 'VWvideoShare' ) ) {
 						}
 
 						if ( $confirm ) {
-							unlink( $log );
+							wp_delete_file( $log );
 						}
 						if ( $confirm ) {
-							unlink( $logc );
+							wp_delete_file( $logc );
 						}
 					}
 
@@ -335,9 +338,40 @@ if ( ! class_exists( 'VWvideoShare' ) ) {
 		static function delTree( $dir ) {
 			$files = array_diff( scandir( $dir ), array( '.', '..' ) );
 			foreach ( $files as $file ) {
-				( is_dir( "$dir/$file" ) ) ? self::delTree( "$dir/$file" ) : unlink( "$dir/$file" );
+				( is_dir( "$dir/$file" ) ) ? self::delTree( "$dir/$file" ) : wp_delete_file( "$dir/$file" );
 			}
-			return rmdir( $dir );
+			$filesystem = self::filesystem();
+			return $filesystem ? $filesystem->rmdir( $dir ) : false;
+		}
+
+
+		/**
+		 * Get the WordPress filesystem abstraction for plugin-managed files.
+		 *
+		 * @return WP_Filesystem_Base|false
+		 */
+		static function filesystem() {
+			require_once ABSPATH . 'wp-admin/includes/file.php';
+			global $wp_filesystem;
+
+			if ( ! WP_Filesystem() ) {
+				return false;
+			}
+
+			return $wp_filesystem;
+		}
+
+
+		/**
+		 * Move a plugin-managed file through the WordPress filesystem API.
+		 *
+		 * @param string $source Source path.
+		 * @param string $destination Destination path.
+		 * @return bool
+		 */
+		static function moveFile( $source, $destination ) {
+			$filesystem = self::filesystem();
+			return $filesystem ? $filesystem->move( $source, $destination, true ) : false;
 		}
 
 
@@ -350,7 +384,7 @@ if ( ! class_exists( 'VWvideoShare' ) ) {
 			// delete source video
 			$videoPath = get_post_meta( $video_id, 'video-source-file', true );
 			if ( file_exists( $videoPath ) ) {
-				unlink( $videoPath );
+				wp_delete_file( $videoPath );
 			}
 
 			// delete all generated video files
@@ -363,7 +397,7 @@ if ( ! class_exists( 'VWvideoShare' ) ) {
 
 			foreach ( $videoAlts as $alt ) {
 				if ( file_exists( $alt['file'] ) ) {
-					unlink( $alt['file'] );
+					wp_delete_file( $alt['file'] );
 				}
 
 				// clean segmentation
@@ -373,7 +407,7 @@ if ( ! class_exists( 'VWvideoShare' ) ) {
 							$files = glob( $alt['hls'] . '/*' ); // get all file names
 							foreach ( $files as $file ) { // iterate files
 								if ( is_file( $file ) ) {
-									unlink( $file ); // delete file
+									wp_delete_file( $file ); // delete file
 								}
 							}
 						}
@@ -381,7 +415,7 @@ if ( ! class_exists( 'VWvideoShare' ) ) {
 						if ( is_dir( $alt['hls'] ) ) {
 							self::delTree( $alt['hls'] );
 						} else {
-							unlink( $alt['hls'] );
+							wp_delete_file( $alt['hls'] );
 						}
 					}
 				}
@@ -395,7 +429,7 @@ if ( ! class_exists( 'VWvideoShare' ) ) {
 		static function cron_schedules( $schedules ) {
 			$schedules['min4'] = array(
 				'interval' => 240,
-				'display'  => __( 'Once every four minutes', 'video-share-vod' ),
+				'display'  => esc_html__( 'Once every four minutes', 'video-share-vod' ),
 			);
 			return $schedules;
 		}
@@ -404,6 +438,14 @@ if ( ! class_exists( 'VWvideoShare' ) ) {
 		static function setup_schedule() {
 			if ( ! wp_next_scheduled( 'cron_4min_event' ) ) {
 				wp_schedule_event( time(), 'min4', 'cron_4min_event' );
+			}
+
+			$options = get_option( 'VWvideoShareOptions' );
+			$repair_enabled = function_exists( 'bp_is_active' ) && bp_is_active( 'activity' ) && isset( $options['bpActivityRepairSchedule'] ) && 'hourly' === $options['bpActivityRepairSchedule'];
+			if ( $repair_enabled ) {
+				if ( ! wp_next_scheduled( 'vwvs_buddypress_activity_repair' ) ) wp_schedule_event( time(), 'hourly', 'vwvs_buddypress_activity_repair' );
+			} else {
+				wp_clear_scheduled_hook( 'vwvs_buddypress_activity_repair' );
 			}
 
 		}
@@ -448,9 +490,10 @@ if ( ! class_exists( 'VWvideoShare' ) ) {
 
 		static function plugins_loaded() {
 			 $options = get_option( 'VWvideoShareOptions' );
-
-			// translations
-			load_plugin_textdomain( 'video-share-vod', false, dirname( plugin_basename( __FILE__ ) ) . '/languages' );
+			// Network activation does not run the activation hook on a new subsite.
+			if ( ! is_array( $options ) || ! $options ) {
+				$options = self::setupOptions();
+			}
 
 			add_filter( 'wp_get_attachment_image_src', array( 'VWvideoShare', 'wp_get_attachment_image_src' ) );
 			add_filter( 'wp_get_attachment_url', array( 'VWvideoShare', 'wp_get_attachment_url' ) );
@@ -542,7 +585,8 @@ if ( ! class_exists( 'VWvideoShare' ) ) {
 
 			// disable X-Frame-Options: SAMEORIGIN
 			if ( $options['disableXOrigin'] ) {
-				if ( ! $options['disableXOriginRef'] || substr( $_SERVER['HTTP_REFERER'], 0, strlen( $options['disableXOriginRef'] ) ) === $options['disableXOriginRef'] ) {
+				$referer = isset( $_SERVER['HTTP_REFERER'] ) ? esc_url_raw( wp_unslash( $_SERVER['HTTP_REFERER'] ) ) : '';
+				if ( ! $options['disableXOriginRef'] || substr( $referer, 0, strlen( $options['disableXOriginRef'] ) ) === $options['disableXOriginRef'] ) {
 					remove_action( 'admin_init', 'send_frame_options_header' );
 				}
 			}
@@ -627,11 +671,11 @@ if ( ! class_exists( 'VWvideoShare' ) ) {
 
 		static function register_widgets() {
 			$prefix = 'videowhisper-videos'; // $id prefix
-			$name   = __( 'VideoShareVOD Videos', 'video-share-vod' );
+			$name   = esc_html__( 'VideoShareVOD Videos', 'video-share-vod' );
 
 			$widget_ops  = array(
 				'classname'   => 'widget_videowhisper_videos',
-				'description' => __( 'List videos and updates using AJAX.', 'video-share-vod' ),
+				'description' => esc_html__( 'List videos and updates using AJAX.', 'video-share-vod' ),
 			);
 			$control_ops = array(
 				'width'   => 200,
@@ -696,9 +740,15 @@ if ( ! class_exists( 'VWvideoShare' ) ) {
 				unset( $optionsAll[0] );
 			}
 
+			// WordPress validates the widget-form nonce before invoking this legacy control callback.
+			// phpcs:ignore WordPress.Security.NonceVerification.Missing -- Core performs nonce validation for widget form submissions.
+			$posted_widget_options = isset( $_POST[ $prefix ] ) && is_array( $_POST[ $prefix ] ) ? map_deep( wp_unslash( $_POST[ $prefix ] ), 'sanitize_text_field' ) : array();
+			// phpcs:ignore WordPress.Security.NonceVerification.Missing -- Core performs nonce validation for widget form submissions.
+			$posted_sidebar        = isset( $_POST['sidebar'] ) ? sanitize_text_field( wp_unslash( $_POST['sidebar'] ) ) : '';
+
 			// update options array
-			if ( ! empty( $_POST[ $prefix ] ) && is_array( $_POST ) ) {
-				foreach ( $_POST[ $prefix ] as $widget_number => $values ) {
+			if ( ! empty( $posted_widget_options ) ) {
+				foreach ( $posted_widget_options as $widget_number => $values ) {
 					if ( empty( $values ) && isset( $optionsAll[ $widget_number ] ) ) { // user clicked cancel
 						continue;
 					}
@@ -720,7 +770,7 @@ if ( ! class_exists( 'VWvideoShare' ) ) {
 				}
 
 				// clear unused options and update options in DB. return actual options array
-				$optionsAll = self::multiwidget_update( $prefix, $optionsAll, $_POST[ $prefix ], $_POST['sidebar'], 'widget_videowhisper_videos' );
+				$optionsAll = self::multiwidget_update( $prefix, $optionsAll, $posted_widget_options, $posted_sidebar, 'widget_videowhisper_videos' );
 			}
 
 			// $number - is dynamic number for multi widget, gived by WP
@@ -760,76 +810,76 @@ if ( ! class_exists( 'VWvideoShare' ) ) {
 
 			?>
 
-			<?php _e( 'Title', 'video-share-vod' ); ?>:<br />
+			<?php esc_html_e( 'Title', 'video-share-vod' ); ?>:<br />
 	<input type="text" class="widefat" name="<?php echo esc_attr( $prefix ); ?>[<?php echo esc_attr( $number ); ?>][title]" value="<?php echo esc_attr( stripslashes( $options['title'] ) ); ?>" />
 	<br /><br />
 
-			<?php _e( 'Playlist', 'video-share-vod' ); ?>:<br />
+			<?php esc_html_e( 'Playlist', 'video-share-vod' ); ?>:<br />
 	<input type="text" class="widefat" name="<?php echo esc_attr( $prefix ); ?>[<?php echo esc_attr( $number ); ?>][playlist]" value="<?php echo esc_attr( stripslashes( $options['playlist'] ) ); ?>" />
 	<br /><br />
 
-			<?php _e( 'Category ID', 'video-share-vod' ); ?>:<br />
+			<?php esc_html_e( 'Category ID', 'video-share-vod' ); ?>:<br />
 	<input type="text" class="widefat" name="<?php echo esc_attr( $prefix ); ?>[<?php echo esc_attr( $number ); ?>][category_id]" value="<?php echo esc_attr( stripslashes( $options['category_id'] ) ); ?>" />
 	<br /><br />
 
-			<?php _e( 'Order By', 'video-share-vod' ); ?>:<br />
+			<?php esc_html_e( 'Order By', 'video-share-vod' ); ?>:<br />
 	<select name="<?php echo esc_attr( $prefix ); ?>[<?php echo esc_attr( $number ); ?>][order_by]" id="order_by">
-  <option value="post_date" <?php echo $options['order_by'] == 'post_date' ? 'selected' : ''; ?>><?php _e( 'Video Date', 'video-share-vod' ); ?></option>
-	<option value="video-views" <?php echo $options['order_by'] == 'video-views' ? 'selected' : ''; ?>><?php _e( 'Views', 'video-share-vod' ); ?></option>
-	<option value="video-lastview" <?php echo $options['order_by'] == 'video-lastview' ? 'selected' : ''; ?>><?php _e( 'Recently Watched', 'video-share-vod' ); ?></option>
+  <option value="post_date" <?php echo $options['order_by'] == 'post_date' ? 'selected' : ''; ?>><?php esc_html_e( 'Video Date', 'video-share-vod' ); ?></option>
+	<option value="video-views" <?php echo $options['order_by'] == 'video-views' ? 'selected' : ''; ?>><?php esc_html_e( 'Views', 'video-share-vod' ); ?></option>
+	<option value="video-lastview" <?php echo $options['order_by'] == 'video-lastview' ? 'selected' : ''; ?>><?php esc_html_e( 'Recently Watched', 'video-share-vod' ); ?></option>
 			<?php
 			if ( $optionsPlugin['rateStarReview'] ) {
-				echo '<option value="rateStarReview_rating"' . ( $options['order_by'] == 'rateStarReview_rating' ? ' selected' : '' ) . '>' . __( 'Rating', 'video-share-vod' ) . '</option>';
-				echo '<option value="rateStarReview_ratingNumber"' . ( $options['order_by'] == 'rateStarReview_ratingNumber' ? ' selected' : '' ) . '>' . __( 'Most Rated', 'video-share-vod' ) . '</option>';
-				echo '<option value="rateStarReview_ratingPoints"' . ( $options['order_by'] == 'rateStarReview_ratingPoints' ? ' selected' : '' ) . '>' . __( 'Rate Popularity', 'video-share-vod' ) . '</option>';
+				echo '<option value="rateStarReview_rating"' . ( $options['order_by'] == 'rateStarReview_rating' ? ' selected' : '' ) . '>' . esc_html__( 'Rating', 'video-share-vod' ) . '</option>';
+				echo '<option value="rateStarReview_ratingNumber"' . ( $options['order_by'] == 'rateStarReview_ratingNumber' ? ' selected' : '' ) . '>' . esc_html__( 'Most Rated', 'video-share-vod' ) . '</option>';
+				echo '<option value="rateStarReview_ratingPoints"' . ( $options['order_by'] == 'rateStarReview_ratingPoints' ? ' selected' : '' ) . '>' . esc_html__( 'Rate Popularity', 'video-share-vod' ) . '</option>';
 			}
 			?>
-	<option value="rand" <?php echo $options['order_by'] == 'rand' ? 'selected' : ''; ?>><?php _e( 'Random', 'video-share-vod' ); ?></option>
+	<option value="rand" <?php echo $options['order_by'] == 'rand' ? 'selected' : ''; ?>><?php esc_html_e( 'Random', 'video-share-vod' ); ?></option>
 </select><br /><br />
 
-			<?php _e( 'Videos per Page', 'video-share-vod' ); ?>:<br />
+			<?php esc_html_e( 'Videos per Page', 'video-share-vod' ); ?>:<br />
 	<input type="text" class="widefat" name="<?php echo esc_attr( $prefix ); ?>[<?php echo esc_attr( $number ); ?>][perpage]" value="<?php echo esc_attr( stripslashes( $options['perpage'] ) ); ?>" />
 	<br /><br />
 
-			<?php _e( 'Videos per Row', 'video-share-vod' ); ?>:<br />
+			<?php esc_html_e( 'Videos per Row', 'video-share-vod' ); ?>:<br />
 	<input type="text" class="widefat" name="<?php echo esc_attr( $prefix ); ?>[<?php echo esc_attr( $number ); ?>][perrow]" value="<?php echo esc_attr( stripslashes( $options['perrow'] ) ); ?>" />
 	<br /><br />
 
-			<?php _e( 'Category Selector', 'video-share-vod' ); ?>:<br />
+			<?php esc_html_e( 'Category Selector', 'video-share-vod' ); ?>:<br />
 	<select name="<?php echo esc_attr( $prefix ); ?>[<?php echo esc_attr( $number ); ?>][select_category]" id="select_category">
   <option value="1" <?php echo $options['select_category'] ? 'selected' : ''; ?>>Yes</option>
   <option value="0" <?php echo $options['select_category'] ? '' : 'selected'; ?>>No</option>
 </select><br /><br />
 
-			<?php _e( 'Tags Selector', 'video-share-vod' ); ?>:<br />
+			<?php esc_html_e( 'Tags Selector', 'video-share-vod' ); ?>:<br />
 	<select name="<?php echo esc_attr( $prefix ); ?>[<?php echo esc_attr( $number ); ?>][select_tags]" id="select_order">
   <option value="1" <?php echo $options['select_tags'] ? 'selected' : ''; ?>>Yes</option>
   <option value="0" <?php echo $options['select_tags'] ? '' : 'selected'; ?>>No</option>
 </select><br /><br />
 
-			<?php _e( 'Name Selector', 'video-share-vod' ); ?>:<br />
+			<?php esc_html_e( 'Name Selector', 'video-share-vod' ); ?>:<br />
 	<select name="<?php echo esc_attr( $prefix ); ?>[<?php echo esc_attr( $number ); ?>][select_name]" id="select_name">
   <option value="1" <?php echo $options['select_name'] ? 'selected' : ''; ?>>Yes</option>
   <option value="0" <?php echo $options['select_name'] ? '' : 'selected'; ?>>No</option>
 </select><br /><br />
 
-			<?php _e( 'Order Selector', 'video-share-vod' ); ?>:<br />
+			<?php esc_html_e( 'Order Selector', 'video-share-vod' ); ?>:<br />
 	<select name="<?php echo esc_attr( $prefix ); ?>[<?php echo esc_attr( $number ); ?>][select_order]" id="select_order">
   <option value="1" <?php echo $options['select_order'] ? 'selected' : ''; ?>>Yes</option>
   <option value="0" <?php echo $options['select_order'] ? '' : 'selected'; ?>>No</option>
 </select><br /><br />
 
-			<?php _e( 'Page Selector', 'video-share-vod' ); ?>:<br />
+			<?php esc_html_e( 'Page Selector', 'video-share-vod' ); ?>:<br />
 	<select name="<?php echo esc_attr( $prefix ); ?>[<?php echo esc_attr( $number ); ?>][select_page]" id="select_page">
   <option value="1" <?php echo $options['select_page'] ? 'selected' : ''; ?>>Yes</option>
   <option value="0" <?php echo $options['select_page'] ? '' : 'selected'; ?>>No</option>
 </select><br /><br />
 
-			<?php _e( 'Unique List ID', 'video-share-vod' ); ?>:<br />
+			<?php esc_html_e( 'Unique List ID', 'video-share-vod' ); ?>:<br />
 	<input type="text" class="widefat" name="<?php echo esc_attr( $prefix ); ?>[<?php echo esc_attr( $number ); ?>][list_id]" id="list_id" value="<?php echo esc_attr( stripslashes( $options['list_id'] ) ); ?>" />
 	<br /><br />
 
-			<?php _e( 'Include CSS', 'video-share-vod' ); ?>:<br />
+			<?php esc_html_e( 'Include CSS', 'video-share-vod' ); ?>:<br />
 	<select name="<?php echo esc_attr( $prefix ); ?>[<?php echo esc_attr( $number ); ?>][include_css]" id="include_css">
   <option value="1" <?php echo $options['include_css'] ? 'selected' : ''; ?>>Yes</option>
   <option value="0" <?php echo $options['include_css'] ? '' : 'selected'; ?>>No</option>
@@ -858,7 +908,7 @@ if ( ! class_exists( 'VWvideoShare' ) ) {
 
 			echo do_shortcode( '[videowhisper_videos menu="0" playlist="' . esc_attr( $options['playlist'] ) . '" category_id="' . esc_attr( $options['category_id'] ) . '" order_by="' . esc_attr( $options['order_by'] ) . '" perpage="' . esc_attr( $options['perpage'] ) . '" perrow="' . esc_attr( $options['perrow'] ) . '" select_category="' . esc_attr( $options['select_category'] ) . '" select_tags="' . esc_attr( $options['select_tags'] ) . '" select_name="' . esc_attr( $options['select_name'] ) . '" select_order="' . esc_attr( $options['select_order'] ) . '" select_page="' . esc_attr( $options['select_page'] ) . '" include_css="' . esc_attr( $options['include_css'] ) . '" id="' . esc_attr( $options['list_id'] ) . ']' );
 
-			echo stripslashes( $args['after_widget'] );
+				echo wp_kses_post( stripslashes( $args['after_widget'] ) );
 		}
 
 
@@ -867,7 +917,7 @@ if ( ! class_exists( 'VWvideoShare' ) ) {
 			static $updated = false;
 
 			// get active sidebar
-			$sidebars_widgets = wp_get_sidebars_widgets();
+				$sidebars_widgets = get_option( 'sidebars_widgets', array() );
 			if ( isset( $sidebars_widgets[ $sidebar ] ) ) {
 				$this_sidebar =& $sidebars_widgets[ $sidebar ];
 			} else {
@@ -881,7 +931,10 @@ if ( ! class_exists( 'VWvideoShare' ) ) {
 
 					// $_POST['widget-id'] contain current widgets set for current sidebar
 					// $this_sidebar is not updated yet, so we can determine which was deleted
-					if ( ! in_array( $match[0], $_POST['widget-id'] ) ) {
+						// Core validates the enclosing widget form nonce before this callback runs.
+						// phpcs:ignore WordPress.Security.NonceVerification.Missing -- Core widget form nonce was verified upstream.
+						$posted_widget_ids = isset( $_POST['widget-id'] ) ? array_map( 'sanitize_text_field', wp_unslash( (array) $_POST['widget-id'] ) ) : array();
+						if ( ! in_array( $match[0], $posted_widget_ids, true ) ) {
 						unset( $options[ $widget_number ] );
 					}
 				}
@@ -940,10 +993,13 @@ if ( ! class_exists( 'VWvideoShare' ) ) {
 		static function vwvs_mbr() {
 			// mbr/$protocol/$id.$type
 
-			$video_id = intval( $_GET['id'] );
-			$type     = sanitize_file_name( $_GET['type'] );
+			// phpcs:ignore WordPress.Security.NonceVerification.Missing,WordPress.Security.NonceVerification.Recommended -- This public, read-only media URL must work for unauthenticated player requests.
+			$video_id = isset( $_GET['id'] ) ? absint( wp_unslash( $_GET['id'] ) ) : 0;
+			// phpcs:ignore WordPress.Security.NonceVerification.Missing,WordPress.Security.NonceVerification.Recommended -- This public, read-only media URL must work for unauthenticated player requests.
+			$type     = isset( $_GET['type'] ) ? sanitize_file_name( wp_unslash( $_GET['type'] ) ) : '';
 
-			$protocol = sanitize_file_name( $_GET['protocol'] );
+			// phpcs:ignore WordPress.Security.NonceVerification.Missing,WordPress.Security.NonceVerification.Recommended -- This public, read-only media URL must work for unauthenticated player requests.
+			$protocol = isset( $_GET['protocol'] ) ? sanitize_file_name( wp_unslash( $_GET['protocol'] ) ) : '';
 			if ( ! $protocol ) {
 				$protocol = 'http';
 			}
@@ -961,6 +1017,14 @@ if ( ! class_exists( 'VWvideoShare' ) ) {
 			}
 
 			$options = get_option( 'VWvideoShareOptions' );
+			if ( self::video_access_error( $video, $options ) ) {
+				status_header( 403 );
+				exit;
+			}
+			header( 'Content-Type: application/vnd.apple.mpegurl' );
+			if ( ob_get_level() > 0 ) {
+				ob_clean();
+			}
 
 			$mbr = array();
 
@@ -988,8 +1052,8 @@ if ( ! class_exists( 'VWvideoShare' ) ) {
 				if ( in_array( $ext, array( 'mp4' ) ) ) {
 					$src['file']      = $videoPath;
 					$src['bitrate']   = get_post_meta( $video_id, 'video-bitrate', true );
-					$src['width']     = get_post_meta( $video_id, 'video-width', true );
-					$src['height']    = get_post_meta( $video_id, 'video-height', true );
+					$src['width']     = intval( get_post_meta( $video_id, 'video-width', true ) );
+					$src['height']    = intval( get_post_meta( $video_id, 'video-height', true ) );
 					$src['extension'] = $ext;
 					$src['type']      = 'video/mp4';
 					$mbr[]            = $src;
@@ -997,14 +1061,12 @@ if ( ! class_exists( 'VWvideoShare' ) ) {
 			}
 
 			// high bitrate first
-			function cmpmbr( $a, $b ) {
-				if ( $a['bitrate'] == $b['bitrate'] ) {
-					return 0;
+			usort(
+				$mbr,
+				static function( $a, $b ) {
+					return (int) $b['bitrate'] <=> (int) $a['bitrate'];
 				}
-				return ( $a['bitrate'] > $b['bitrate'] ) ? -1 : 1;
-			}
-
-			usort( $mbr, 'cmpmbr' );
+			);
 
 			// var_dump($mbr);
 
@@ -1015,36 +1077,6 @@ if ( ! class_exists( 'VWvideoShare' ) ) {
 			$nl = "\r\n";
 
 			switch ( $type ) {
-				case 'f4m':
-					echo '<?xml version="1.0" encoding="utf-8"?>
-<manifest xmlns="http://ns.adobe.com/f4m/1.0">
-     <mimeType>video/mp4</mimeType>
-     <duration>' . esc_html( $videoDuration ) . '</duration>' . $nl; // $nl = "\r\n";
-
-					switch ( $protocol ) {
-						case 'http':
-							echo '<id>Progressive Download</id>
-     <streamType>recorded</streamType>
-	 <deliveryType>progressive</deliveryType>' . $nl;
-							foreach ( $mbr as $alt ) {
-								echo '<media url="' . self::path2url( $alt['file'] ) . '" bitrate="' . esc_attr( $alt['bitrate'] ) . '" width="' . esc_attr( $alt['width'] ) . '" height="' . esc_attr( $alt['height'] ) . '" />' . $nl;
-							}
-							break;
-
-						case 'rtmp':
-							echo '<id>Dynamic Streaming</id>
-	<baseURL>' . esc_html( $options['rtmpServer'] ) . '</baseURL>' . $nl;
-							foreach ( $mbr as $alt ) {
-								echo '<media url="mp4:' . self::path2stream( $alt['file'] ) . '" bitrate="' . esc_attr( $alt['bitrate'] ) . '" width="' . esc_attr( $alt['width'] ) . '" height="' . esc_attr( $alt['height'] ) . '" />
-';
-							}
-							break;
-
-					}
-
-					echo '</manifest>';
-					break;
-
 				case 'm3u8':
 					switch ( $protocol ) {
 						case 'hls':
@@ -1054,6 +1086,7 @@ if ( ! class_exists( 'VWvideoShare' ) ) {
 								$codecsCode = '';
 								// $codecsCode = ',CODECS="avc1.42e00a,mp4a.40.2"';
 
+								// phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- M3U output is a plain-text media manifest, not HTML.
 								echo '#EXT-X-STREAM-INF:PROGRAM-ID=1,BANDWIDTH=' . esc_html( $alt['bitrate'] ) . '000,RESOLUTION=' . esc_html( $alt['width'] ) . 'x' . esc_html( $alt['height'] ) . esc_html( $codecsCode ) . $nl;
 
 								$indexULR = '';
@@ -1068,7 +1101,8 @@ if ( ! class_exists( 'VWvideoShare' ) ) {
 								}
 
 								if ( $indexULR ) {
-									echo esc_html( $indexULR ) . $nl;
+										// phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- M3U output is a plain-text media manifest, not HTML.
+										echo esc_html( $indexULR ) . $nl;
 								}
 							}
 							break;
@@ -1077,7 +1111,6 @@ if ( ! class_exists( 'VWvideoShare' ) ) {
 
 			}
 
-			ob_clean();
 			die;
 		}
 
@@ -1085,8 +1118,10 @@ if ( ! class_exists( 'VWvideoShare' ) ) {
 
 		static function vwvs_embed() {
 			header( 'Content-Type: application/javascript' );
+			$htmlCode = '';
 
-			$playlist = sanitize_file_name( $_GET['playlist'] );
+			// phpcs:ignore WordPress.Security.NonceVerification.Missing,WordPress.Security.NonceVerification.Recommended -- Public embed scripts are read-only and must work without a logged-in session.
+			$playlist = isset( $_GET['playlist'] ) ? sanitize_file_name( wp_unslash( $_GET['playlist'] ) ) : '';
 
 			if ( $playlist ) {
 				$htmlCode = self::shortcode_playlist(
@@ -1098,7 +1133,9 @@ if ( ! class_exists( 'VWvideoShare' ) ) {
 				$htmlCode = preg_replace( "/\r?\n/", "\\n", addslashes( $htmlCode ) );
 			}
 
-			ob_clean();
+			if ( ob_get_level() > 0 ) {
+				ob_clean();
+			}
 			if ( $htmlCode ) {
 				echo 'document.write("' . esc_html( $htmlCode ) . '");';
 			}
@@ -1110,7 +1147,8 @@ if ( ! class_exists( 'VWvideoShare' ) ) {
 		static function vwvs_playlist_m3u() {
 			$options = get_option( 'VWvideoShareOptions' );
 
-			$playlist = sanitize_file_name( $_GET['playlist'] );
+			// phpcs:ignore WordPress.Security.NonceVerification.Missing,WordPress.Security.NonceVerification.Recommended -- Public M3U playlists are read-only and consumed by media players.
+			$playlist = isset( $_GET['playlist'] ) ? sanitize_file_name( wp_unslash( $_GET['playlist'] ) ) : '';
 
 			$listCode = '#EXTM3U';
 
@@ -1128,12 +1166,17 @@ if ( ! class_exists( 'VWvideoShare' ) ) {
 
 				if ( count( $postslist ) > 0 ) {
 					foreach ( $postslist as $item ) {
+						if ( self::video_access_error( $item, $options ) ) {
+							continue;
+						}
 						$listCode .= "\r\n" . self::path2url( self::videoPath( $item->ID ) );
 					}
 				}
 			}
 
-			ob_clean();
+			if ( ob_get_level() > 0 ) {
+				ob_clean();
+			}
 			echo esc_html( $listCode );
 			die;
 
@@ -1141,385 +1184,8 @@ if ( ! class_exists( 'VWvideoShare' ) ) {
 
 //shortcodes
 
-
-		static function videowhisper_import( $atts ) {
-
-			if ( ! is_user_logged_in() ) {
-				return __( 'Login is required to import videos!', 'video-share-vod' );
-
-			}
-
-			$options = get_option( 'VWvideoShareOptions' );
-
-			$current_user = wp_get_current_user();
-			$userName     = $options['userName'];
-			if ( ! $userName ) {
-				$userName = 'user_nicename';
-			}
-			$username = $current_user->$userName;
-
-			if ( ! self::hasPriviledge( $options['shareList'] ) ) {
-				return __( 'You do not have permissions to share videos!', 'video-share-vod' );
-			}
-
-			$atts = shortcode_atts(
-				array(
-					'category'    => '',
-					'playlist'    => '',
-					'owner'       => '',
-					'path'        => '',
-					'prefix'      => '',
-					'tag'         => '',
-					'description' => '',
-				),
-				$atts,
-				'videowhisper_import'
-			);
-			$atts = array_map( 'esc_attr', $atts );
-
-			if ( ! $atts['path'] ) {
-				return 'videowhisper_import: Path required!';
-			}
-
-			if ( ! file_exists( $atts['path'] ) ) {
-				return 'videowhisper_import: Path not found!';
-			}
-
-			if ( $atts['category'] ) {
-				$categories = '<input type="hidden" name="category" id="category" value="' . esc_attr( $atts['category'] ) . '"/>';
-			} else {
-				$categories = '<label for="category">' . __( 'Category', 'video-share-vod' ) . ': </label><div class="videowhisperDropdown">' . wp_dropdown_categories( 'show_count=0&echo=0&name=category&hide_empty=0&class=videowhisperSelect' ) . '</div>';
-			}
-
-			if ( $atts['playlist'] ) {
-				$playlists = '<br><label for="playlist">' . __( 'Playlist', 'video-share-vod' ) . ': </label>' . esc_html( $atts['playlist'] ) . '<input type="hidden" name="playlist" id="playlist" value="' . esc_attr( $atts['playlist'] ) . '"/>';
-			} elseif ( current_user_can( 'edit_posts' ) ) {
-				$playlists = '<br><label for="playlist">Playlist(s): </label> <br> <input size="48" maxlength="64" type="text" name="playlist" id="playlist" value="' . esc_attr( $username ) . '"/> ' . __( '(comma separated)', 'video-share-vod' );
-			} else {
-				$playlists = '<br><label for="playlist">' . __( 'Playlist', 'video-share-vod' ) . ': </label> ' . $username . ' <input type="hidden" name="playlist" id="playlist" value="' . esc_attr( $username ) . '"/> ';
-			}
-
-			if ( $atts['owner'] ) {
-				$owners = '<input type="hidden" name="owner" id="owner" value="' . esc_attr( $atts['owner'] ). '"/>';
-			} else {
-				$owners = '<input type="hidden" name="owner" id="owner" value="' . esc_attr( $current_user->ID ) . '"/>';
-			}
-
-			if ( $atts['tag'] != '_none' ) {
-				if ( $atts['tag'] ) {
-					$tags = '<br><label for="playlist">' . __( 'Tags', 'video-share-vod' ) . ': </label>' . esc_html( $atts['tag'] ) . '<input type="hidden" name="tag" id="tag" value="' . esc_attr( $atts['tag'] ) . '"/>';
-				} else {
-					$tags = '<br><label for="tag">' . __( 'Tag(s)', 'video-share-vod' ) . ': </label> <br> <input size="48" maxlength="64" type="text" name="tag" id="tag" value=""/> (comma separated)';
-				}
-			}
-
-			if ( $atts['description'] != '_none' ) {
-				if ( $atts['description'] ) {
-					$descriptions = '<br><label for="description">' . __( 'Description', 'video-share-vod' ) . ': </label>' . esc_html( $atts['description'] ) . '<input type="hidden" name="description" id="description" value="' . esc_attr( $atts['description'] ) . '"/>';
-				} else {
-					$descriptions = '<br><label for="description">' . __( 'Description', 'video-share-vod' ) . ': </label> <br> <input size="48" maxlength="256" type="text" name="description" id="description" value=""/>';
-				}
-			}
-
-			$htmlCode = '';
-
-			$htmlCode .= '<h3>' . __( 'Import Videos', 'video-share-vod' ) . '</h3>' . esc_html( $atts['path'] . $atts['prefix'] );
-
-			$htmlCode .= '<form action="' . wp_nonce_url( self::getCurrentURLfull(), 'vwsec' ) . '" method="post">';
-
-			$htmlCode .= $categories;
-			$htmlCode .= $playlists;
-			$htmlCode .= $tags;
-			$htmlCode .= $descriptions;
-			$htmlCode .= $owners;
-
-			$htmlCode .= '<br>' . self::importFilesSelect( $atts['prefix'], self::extensions_video(), $atts['path'] ? $atts['path'] : $options['vwls_archive_path'] );
-
-			$htmlCode .= '<INPUT class="button button-primary" TYPE="submit" name="import" id="import" value="Import">';
-
-			$htmlCode .= ' <INPUT class="button button-primary" TYPE="submit" name="delete" id="delete" value="Delete">';
-
-			$htmlCode .= '</form>';
-
-			$htmlCode .= '<STYLE>' . html_entity_decode( stripslashes( $options['customCSS'] ) ) . '</STYLE>';
-
-			return $htmlCode;
-		}
-
-
-
-		static function videowhisper_upload( $atts ) {
-
-			$options = get_option( 'VWvideoShareOptions' );
-
-			if ( ! is_user_logged_in() ) {
-				return '<div class="ui ' . esc_attr( $options['interfaceClass'] ) . ' segment orange">' . __( 'Login is required to upload videos!', 'video-share-vod' ) . '</div>';
-			}
-
-			$current_user = wp_get_current_user();
-			$userName     = $options['userName'];
-			if ( ! $userName ) {
-				$userName = 'user_nicename';
-			}
-			$username = $current_user->$userName;
-
-			if ( ! self::hasPriviledge( $options['shareList'] ) ) {
-				return __( 'You do not have permissions to share videos!', 'video-share-vod' );
-			}
-
-			$atts = shortcode_atts(
-				array(
-					'category'    => '',
-					'playlist'    => '',
-					'owner'       => '',
-					'tag'         => '',
-					'description' => '',
-				),
-				$atts,
-				'videowhisper_upload'
-			);
-			$atts = array_map( 'esc_attr', $atts );
-
-			self::enqueueUI();
-
-			$ajaxurl = admin_url() . 'admin-ajax.php?action=vwvs_upload';
-
-			if ( $atts['category'] ) {
-				$categories = '<input type="hidden" name="category" id="category" value="' . esc_attr( $atts['category'] ) . '"/>';
-			} else {
-				$categories = '<div class="field"><label for="category">' . __( 'Category', 'video-share-vod' ) . ' </label>' . wp_dropdown_categories( 'show_count=0&echo=0&name=category&hide_empty=0&class=ui+dropdown' ) . '</div>';
-			}
-
-			if ( $atts['playlist'] ) {
-				$playlists = '<div class="field"><label for="playlist">' . __( 'Playlist', 'video-share-vod' ) . ' </label>' . esc_html( $atts['playlist'] ) . '<input type="hidden" name="playlist" id="playlist" value="' . esc_attr( $atts['playlist'] ) . '"/></div>';
-			} elseif ( current_user_can( 'edit_users' ) ) {
-				$playlists = '<div class="field"><label for="playlist">' . __( 'Playlist(s)', 'video-share-vod' ) . ': </label> <input size="48" maxlength="64" type="text" name="playlist" id="playlist" value="' . esc_attr( $username ) . '" class="text-input" placehoder="(comma separated)"/> ';
-			} else {
-				$playlists = '<div class="field"><label for="playlist">' . __( 'Playlist', 'video-share-vod' ) . ' </label> ' . esc_attr( $username ) . ' <input type="hidden" name="playlist" id="playlist" value="' . esc_attr( $username ) . '"/></div> ';
-			}
-
-			if ( $atts['owner'] ) {
-				$owners = '<input type="hidden" name="owner" id="owner" value="' . esc_attr( $atts['owner'] ) . '"/>';
-			} else {
-				$owners = '<input type="hidden" name="owner" id="owner" value="' . esc_attr( $current_user->ID ) . '"/>';
-			}
-
-			if ( $atts['tag'] != '_none' ) {
-				if ( $atts['tag'] ) {
-					$tags = '<div class="field"><label for="playlist">' . __( 'Tags', 'video-share-vod' ) . ' </label>' . esc_html( $atts['tag'] ) . '<input type="hidden" name="tag" id="tag" value="' . esc_attr( $atts['tag'] ) . '"/></div>';
-				} else {
-					$tags = '<div class="field"><label for="tag">' . __( 'Tag(s)', 'video-share-vod' ) . ' </label><input size="48" maxlength="64" type="text" name="tag" id="tag" value="" class="text-input" placeholder="comma separated tags, for all videos that will be uploaded"/></div>';
-				}
-			}
-
-			if ( $atts['description'] != '_none' ) {
-				if ( $atts['description'] ) {
-					$descriptions = '<div class="field"><label for="description">' . __( 'Description', 'video-share-vod' ) . ' </label>' . esc_html( $atts['description'] ) . '<input type="hidden" name="description" id="description" value="' . esc_attr( $atts['description'] ) . '"/></div>';
-				} else {
-					$descriptions = '<div class="field"><label for="description">' . __( 'Description', 'video-share-vod' ) . ' </label><textarea rows="2" name="description" id="description" class="text-input" placeholder="description, for all videos that will be uploaded"/></textarea></div>';
-				}
-			}
-
-					$iPod = stripos( $_SERVER['HTTP_USER_AGENT'], 'iPod' );
-				$iPhone   = stripos( $_SERVER['HTTP_USER_AGENT'], 'iPhone' );
-			$iPad         = stripos( $_SERVER['HTTP_USER_AGENT'], 'iPad' );
-			$Android      = stripos( $_SERVER['HTTP_USER_AGENT'], 'Android' );
-
-			if ( $iPhone || $iPad || $iPod || $Android ) {
-				$mobile = true;
-			} else {
-				$mobile = false;
-			}
-
-			if ( $mobile ) {
-				// $mobiles = 'capture="camcorder"'; //preference, forces only capture on iOS
-				$accepts   = 'accept="video/*;capture=camcorder"';
-				$multiples = '';
-				$filedrags = '';
-			} else {
-				$mobiles   = '';
-				$accepts   = 'accept="video/mp4,video/x-m4v,video/*,capture=camcorder"';
-				$multiples = 'multiple="multiple"';
-				$filedrags = '<div id="filedrag">' . __( 'or Drag & Drop files to this upload area<br>(fill rest of form options first to apply for all uploads)', 'video-share-vod' ) . '</div>';
-			}
-
-			wp_enqueue_script( 'vwvs-upload', plugin_dir_url( __FILE__ ) . 'upload.js' );
-
-			$submits = '<div id="submitbutton">
-	<button class="ui button" type="submit" name="upload" id="upload">' . __( 'Upload Files', 'video-share-vod' ) . '</button>';
-
-			$interfaceClass = $options['interfaceClass'];
-
-			$htmlCode .= <<<EOHTML
-<div class="ui $interfaceClass form">
-<form id="upload" action="$ajaxurl" method="POST" enctype="multipart/form-data">
-
-<fieldset>
-$categories
-$playlists
-$tags
-$descriptions
-$owners
-<input type="hidden" id="MAX_FILE_SIZE" name="MAX_FILE_SIZE" value="9000000000" />
-EOHTML;
-
-			$htmlCode .= '<legend><h3>' . __( 'Video Upload', 'video-share-vod' ) . '</h3></legend><div> <label for="fileselect">' . __( 'Videos to Upload', 'video-share-vod' ) . ' </label>';
-
-			$htmlCode .= <<<EOHTML
-	<br><input class="ui button" type="file" id="fileselect" name="fileselect[]" $mobiles $multiples $accepts />
-$filedrags
-$submits
-</div>
-EOHTML;
-
-			$htmlCode .= <<<EOHTML
-<div id="progress"></div>
-
-</fieldset>
-</form>
-</div>
-
-<script>
-jQuery(document).ready(function(){
-jQuery(".ui.dropdown:not(.multi,.fpsDropdown)").dropdown();
-});
-</script>
-
-<STYLE>
-
-#filedrag
-{
- height: 100px;
- border: 1px solid #AAA;
- border-radius: 9px;
- color: #333;
- background: #eee;
- padding: 5px;
- margin-top: 5px;
- text-align:center;
-}
-
-#progress
-{
-padding: 4px;
-margin: 4px;
-}
-
-#progress div {
-	position: relative;
-	background: #555;
-	-moz-border-radius: 9px;
-	-webkit-border-radius: 9px;
-	border-radius: 9px;
-
-	padding: 4px;
-	margin: 4px;
-
-	color: #DDD;
-
-}
-
-#progress div > span {
-	display: block;
-	height: 20px;
-
-	   -webkit-border-top-right-radius: 4px;
-	-webkit-border-bottom-right-radius: 4px;
-	       -moz-border-radius-topright: 4px;
-	    -moz-border-radius-bottomright: 4px;
-	           border-top-right-radius: 4px;
-	        border-bottom-right-radius: 4px;
-	    -webkit-border-top-left-radius: 4px;
-	 -webkit-border-bottom-left-radius: 4px;
-	        -moz-border-radius-topleft: 4px;
-	     -moz-border-radius-bottomleft: 4px;
-	            border-top-left-radius: 4px;
-	         border-bottom-left-radius: 4px;
-
-	background-color: rgb(43,194,83);
-
-	background-image:
-	   -webkit-gradient(linear, 0 0, 100% 100%,
-	      color-stop(.25, rgba(255, 255, 255, .2)),
-	      color-stop(.25, transparent), color-stop(.5, transparent),
-	      color-stop(.5, rgba(255, 255, 255, .2)),
-	      color-stop(.75, rgba(255, 255, 255, .2)),
-	      color-stop(.75, transparent), to(transparent)
-	   );
-
-	background-image:
-		-webkit-linear-gradient(
-		  -45deg,
-	      rgba(255, 255, 255, .2) 25%,
-	      transparent 25%,
-	      transparent 50%,
-	      rgba(255, 255, 255, .2) 50%,
-	      rgba(255, 255, 255, .2) 75%,
-	      transparent 75%,
-	      transparent
-	   );
-
-	background-image:
-		-moz-linear-gradient(
-		  -45deg,
-	      rgba(255, 255, 255, .2) 25%,
-	      transparent 25%,
-	      transparent 50%,
-	      rgba(255, 255, 255, .2) 50%,
-	      rgba(255, 255, 255, .2) 75%,
-	      transparent 75%,
-	      transparent
-	   );
-
-	background-image:
-		-ms-linear-gradient(
-		  -45deg,
-	      rgba(255, 255, 255, .2) 25%,
-	      transparent 25%,
-	      transparent 50%,
-	      rgba(255, 255, 255, .2) 50%,
-	      rgba(255, 255, 255, .2) 75%,
-	      transparent 75%,
-	      transparent
-	   );
-
-	background-image:
-		-o-linear-gradient(
-		  -45deg,
-	      rgba(255, 255, 255, .2) 25%,
-	      transparent 25%,
-	      transparent 50%,
-	      rgba(255, 255, 255, .2) 50%,
-	      rgba(255, 255, 255, .2) 75%,
-	      transparent 75%,
-	      transparent
-	   );
-
-	position: relative;
-	overflow: hidden;
-}
-
-#progress div.success
-{
-    color: #DDD;
-	background: #3C6243 none 0 0 no-repeat;
-}
-
-#progress div.failed
-{
- 	color: #DDD;
-	background: #682C38 none 0 0 no-repeat;
-}
-</STYLE>
-EOHTML;
-
-			$htmlCode .= '<STYLE>' . html_entity_decode( stripslashes( $options['customCSS'] ) ) . '</STYLE>';
-
-			return $htmlCode;
-
-		}
-
 		static	function generateName( $fn ) {
+				$fn = sanitize_file_name( $fn );
 				$ext = strtolower( pathinfo( $fn, PATHINFO_EXTENSION ) );
 
 				if ( ! in_array( $ext, self::extensions_video() ) ) {
@@ -1538,8 +1204,24 @@ EOHTML;
 				exit;
 			}
 			$current_user = wp_get_current_user();
+			$request_value = static function( $header, $field ) {
+				if ( isset( $_SERVER[ $header ] ) && is_scalar( $_SERVER[ $header ] ) ) {
+					// phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Each caller applies the type-appropriate sanitizer after URL decoding.
+					return rawurldecode( wp_unslash( $_SERVER[ $header ] ) );
+				}
 
-			$owner = $_SERVER['HTTP_X_OWNER'] ? intval( $_SERVER['HTTP_X_OWNER'] ) : intval( $_POST['owner'] );
+				// phpcs:ignore WordPress.Security.NonceVerification.Missing, WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Upload nonce is verified below; each caller sanitizes by field type.
+				return ( isset( $_POST[ $field ] ) && is_scalar( $_POST[ $field ] ) ) ? wp_unslash( $_POST[ $field ] ) : '';
+			};
+
+			$nonce = sanitize_text_field( $request_value( 'HTTP_X_WVVS_NONCE', 'vwvs_upload_nonce' ) );
+			if ( ! wp_verify_nonce( $nonce, 'vwvs_upload_nonce' ) ) {
+				status_header( 403 );
+				echo esc_html__( 'Invalid upload request.', 'video-share-vod' );
+				exit;
+			}
+
+			$owner = absint( $request_value( 'HTTP_X_OWNER', 'owner' ) );
 
 			if ( $owner && ! current_user_can( 'edit_users' ) && $owner != $current_user->ID ) {
 				echo 'Only admin can upload for others!';
@@ -1549,7 +1231,7 @@ EOHTML;
 				$owner = $current_user->ID;
 			}
 
-			$playlist = $_SERVER['HTTP_X_PLAYLIST'] ? sanitize_text_field( $_SERVER['HTTP_X_PLAYLIST'] ) : sanitize_text_field( $_POST['playlist'] );
+			$playlist = sanitize_text_field( $request_value( 'HTTP_X_PLAYLIST', 'playlist' ) );
 
 			// if csv sanitize as array
 			if ( strpos( $playlist, ',' ) !== false ) {
@@ -1565,9 +1247,9 @@ EOHTML;
 				exit;
 			}
 
-			$category = $_SERVER['HTTP_X_CATEGORY'] ? sanitize_text_field( $_SERVER['HTTP_X_CATEGORY'] ) : sanitize_text_field( $_POST['category'] );
+			$category = absint( $request_value( 'HTTP_X_CATEGORY', 'category' ) );
 
-			$tag = sanitize_text_field( $_SERVER['HTTP_X_TAG'] ? $_SERVER['HTTP_X_TAG'] : $_POST['tag'] );
+			$tag = sanitize_text_field( $request_value( 'HTTP_X_TAG', 'tag' ) );
 
 			// if csv sanitize as array
 			if ( strpos( $tag, ',' ) !== false ) {
@@ -1580,32 +1262,45 @@ EOHTML;
 				$tag = sanitize_file_name( trim( $tag ) );
 			}
 
-			$description = wp_encode_emoji( sanitize_textarea_field( $_SERVER['HTTP_X_DESCRIPTION'] ? urldecode( $_SERVER['HTTP_X_DESCRIPTION'] ) : $_POST['description'] ) );
+			$description = wp_encode_emoji( sanitize_textarea_field( $request_value( 'HTTP_X_DESCRIPTION', 'description' ) ) );
 
 			// echo "<br>$category<br>$playlist<br>$description";
 
 			$options = get_option( 'VWvideoShareOptions' );
+			if ( 'POST' !== ( $_SERVER['REQUEST_METHOD'] ?? '' ) || ! self::hasPriviledge( $options['shareList'] ?? '' ) ) {
+				status_header( 403 );
+				exit;
+			}
 
 			$dir = sanitize_text_field( $options['uploadsPath'] );
 			if ( ! file_exists( $dir ) ) {
-				mkdir( $dir );
+				wp_mkdir_p( $dir );
 			}
 
 			$dir .= '/uploads';
 			if ( ! file_exists( $dir ) ) {
-				mkdir( $dir );
+				wp_mkdir_p( $dir );
 			}
 
 			$dir .= '/';
 
 			ob_clean();
-			$fn = ( isset( $_SERVER['HTTP_X_FILENAME'] ) ? sanitize_file_name( $_SERVER['HTTP_X_FILENAME'] ) : false );
+			// phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Filename is URL-decoded then sanitized for filesystem use.
+			$fn = isset( $_SERVER['HTTP_X_FILENAME'] ) ? sanitize_file_name( rawurldecode( wp_unslash( $_SERVER['HTTP_X_FILENAME'] ) ) ) : false;
 
 			$path = '';
 
 			if ( $fn ) {
 				// AJAX call
-				file_put_contents( $path = $dir . self::generateName( $fn ), file_get_contents( 'php://input' ) );
+				$path       = $dir . self::generateName( $fn );
+				$filesystem = self::filesystem();
+				// phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- XMLHttpRequest sends the video as the raw request body.
+				$upload_body = file_get_contents( 'php://input' );
+				if ( ! $filesystem || false === $upload_body || ! $filesystem->put_contents( $path, $upload_body, FS_CHMOD_FILE ) ) {
+					status_header( 500 );
+					echo esc_html__( 'Unable to store the uploaded video.', 'video-share-vod' );
+					exit;
+				}
 				$el    = array_shift( explode( '.', $fn ) );
 				$title = ucwords( str_replace( '-', ' ', sanitize_file_name( $el ) ) );
 
@@ -1614,14 +1309,18 @@ EOHTML;
 				// echo "Video was uploaded.";
 			} else {
 				// form submit
-				$files = isset( $_POST['fileselect'] ) ? (array) $_POST['fileselect'] : array(); // array element sanitized on use
+					// phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Uploaded files are validated with is_uploaded_file() and filenames are sanitized below.
+					$files = isset( $_FILES['fileselect'] ) ? $_FILES['fileselect'] : array();
 
-				if ( $files['error'] ) {
-					if ( is_array( $files['error'] ) ) {
-						foreach ( $files['error'] as $id => $err ) {
-							if ( $err == UPLOAD_ERR_OK ) {
-								$fn = $files['name'][ $id ];
-								move_uploaded_file( $files['tmp_name'][ $id ], $path = $dir . self::generateName( $fn ) );
+					if ( ! empty( $files['error'] ) ) {
+						if ( is_array( $files['error'] ) ) {
+							foreach ( $files['error'] as $id => $err ) {
+								if ( $err == UPLOAD_ERR_OK ) {
+									$fn = sanitize_file_name( $files['name'][ $id ] );
+									$path = $dir . self::generateName( $fn );
+									if ( empty( $files['tmp_name'][ $id ] ) || ! is_uploaded_file( $files['tmp_name'][ $id ] ) || ! self::moveFile( $files['tmp_name'][ $id ], $path ) ) {
+										continue;
+									}
 								$title = ucwords( str_replace( '-', ' ', sanitize_file_name( array_shift( explode( '.', $fn ) ) ) ) );
 
 								echo wp_kses_post( self::importFile( $path, $title, $owner, $playlist, $category, $tag, $description ) ) . '<br>';
@@ -1636,230 +1335,11 @@ EOHTML;
 			die;
 		}
 
-
-		static function shortcode_preview( $atts ) {
-			$atts = shortcode_atts(
-				array(
-					'video' => '0',
-					'type'  => 'auto',
-				),
-				$atts,
-				'shortcode_preview'
-			);
-
-			$atts = array_map( 'esc_attr', $atts );
-
-			$video_id = intval( $atts['video'] );
-			if ( ! $video_id ) {
-				return 'shortcode_preview: Missing video id!';
-			}
-
-			$video = get_post( $video_id );
-			if ( ! $video ) {
-				return 'shortcode_preview: Video #' . $video_id . ' not found!';
-			}
-
-			$options = get_option( 'VWvideoShareOptions' );
-
-			// res
-			$vWidth  = get_post_meta( $video_id, 'video-width', true );
-			$vHeight = get_post_meta( $video_id, 'video-height', true );
-			if ( ! $vWidth ) {
-				$vWidth = esc_attr( $options['thumbWidth'] );
-			}
-			if ( ! $vHeight ) {
-				$vHeight = esc_attr( $options['thumbHeight'] );
-			}
-
-			// snap
-			$imagePath = get_post_meta( $video_id, 'video-snapshot', true );
-			if ( $imagePath ) {
-				if ( file_exists( $imagePath ) ) {
-					$imageURL = self::path2url( $imagePath );
-				} else {
-					self::updatePostThumbnail( $update_id );
-				}
-			}
-
-			if ( ! $imagePath ) {
-				$imageURL = self::path2url( plugin_dir_path( __FILE__ ) . 'no_video.png' );
-			}
-				$video_url = get_permalink( $video_id );
-			$htmlCode      = "<a href='$video_url'><IMG SRC='$imageURL' width='$vWidth' height='$vHeight'></a>";
-
-			return $htmlCode;
-		}
-
-
-		static function shortcode_playlist( $atts ) {
-			$atts = shortcode_atts(
-				array(
-					'name'   => '',
-					'videos' => '',
-					'embed'  => '1',
-				),
-				$atts,
-				'videowhisper_playlist'
-			);
-
-			$atts = array_map( 'esc_attr', $atts );
-
-			if ( ! $atts['name'] && ! $atts['videos'] ) {
-				return 'No playlist or video list specified!';
-			}
-
-			$options = get_option( 'VWvideoShareOptions' );
-
-			if ( $atts['embed'] ) {
-				if ( self::hasPriviledge( $options['embedList'] ) ) {
-					$showEmbed = 1;
-				} else {
-					$showEmbed = 0;
-				}
-			} else {
-				$showEmbed = 0;
-			}
-
-				$player = $option['playlist_player'];
-			if ( ! $player ) {
-				$player = 'video-js';
-			}
-
-			switch ( $player ) {
-				case 'strobe':
-					$playlist_m3u = admin_url() . 'admin-ajax.php?action=vwvs_playlist_m3u&playlist=' . urlencode( $atts['name'] );
-
-					$player_url = plugin_dir_url( __FILE__ ) . 'strobe/StrobeMediaPlayback.swf';
-					$flashvars  = 'src=' . esc_url( $playlist_m3u ) . '&autoPlay=false';
-
-					$htmlCode .= '<object class="videoPlayer" width="480" height="360" type="application/x-shockwave-flash" data="' . esc_url( $player_url ) . '"> <param name="movie" value="' . esc_attr( $player_url ) . '" /><param name="flashvars" value="' . esc_attr( $flashvars ) . '" /><param name="allowFullScreen" value="true" /><param name="allowscriptaccess" value="always" /><param name="wmode" value="direct" /></object>';
-
-					// $dfrt56 .= $htmlCode;
-					$embedCode .= '<BR><a href="' . esc_url( $playlist_m3u ) . '">Playlist M3U</a>';
-
-					$htmlCode .= '<br><h5>Embed Flash Playlist HTML Code (Copy and Paste to your Page)</h5>';
-					$htmlCode .= htmlspecialchars( $embedCode );
-					break;
-
-				case 'video-js':
-					if ( $atts['name'] && ! $atts['videos'] ) {
-						if ( ! taxonomy_exists( $options['custom_taxonomy'] ) ) {
-							$htmlCode .= 'Error: Taxonomy does not exist: ' . esc_html( $options['custom_taxonomy'] );
-						}
-
-						$args = array(
-							'post_type'                 => $options['custom_post'],
-							'post_status'               => 'publish',
-							'posts_per_page'            => 100,
-							'order'                     => 'DESC',
-							'orderby'                   => 'post_date',
-							$options['custom_taxonomy'] => strtolower( $atts['name'] ),
-							'tax_query'                 => array(
-								'taxonomy' => $options['custom_taxonomy'],
-								'field'    => 'name',
-								'terms'    => $atts['name'],
-							),
-
-						);
-						// var_dump($args);
-							$id = preg_replace( '/[^A-Za-z0-9]/', '', $atts['name'] );
-
-							$postslist = get_posts( $args );
-							// var_dump($postslist);
-
-							$listCode = '';
-						if ( count( $postslist ) > 0 ) {
-							foreach ( $postslist as $item ) {
-
-								$listCode .= ( $listCode ? ",\r\n" : '' );
-
-								$listCode .= '{ ';
-
-								$listCode .= 'sources: [{';
-								$source    = self::path2url( self::videoPath( $item->ID ) );
-								$listCode .= 'src: "' . esc_url( $source ) . '", ';
-								$listCode .= 'type: "video/mp4" ';
-								$listCode .= "}],\r\n";
-
-								$listCode .= 'name: "' . esc_html( $item->post_title ) . '", ';
-								$listCode .= 'description: "' . esc_html( strip_tags( $item->post_content ) ) . '", ';
-
-								$poster    = self::path2url( get_post_meta( $item->ID, 'video-thumbnail', true ) );
-								$listCode .= ' thumbnail: [ {srcset: "' . $poster . '", type: "image/jpeg", media: "(min-width: 400px;)"}, {src: "' . $poster . '"}] ';
-
-								$listCode .= ' }';
-							}
-						} else {
-							$htmlCode .= 'No published videos found for playlist "' . esc_html( $atts['name'] ) . '", taxonomy "' . esc_html( $options['custom_taxonomy'] ) . '"';
-						}
-					}
-
-						// video-js
-						wp_enqueue_style( 'video-js', plugin_dir_url( __FILE__ ) . 'video-js/video-js.min.css' );
-						wp_enqueue_script( 'video-js', plugin_dir_url( __FILE__ ) . 'video-js/video.min.js' );
-
-						// video-js playlist
-						wp_enqueue_script( 'video-js-playlist', plugin_dir_url( __FILE__ ) . 'video-js/playlist/videojs-playlist.min.js', array( 'video-js' ) );
-						wp_enqueue_script( 'video-js-playlist-ui', plugin_dir_url( __FILE__ ) . 'video-js/playlist/videojs-playlist-ui.min.js', array( 'video-js', 'video-js-playlist' ) );
-
-						wp_enqueue_style( 'video-js-playlist-ui', plugin_dir_url( __FILE__ ) . 'video-js/playlist/videojs-playlist-ui.css' );
-						// wp_enqueue_style( 'video-js-playlist-ui', plugin_dir_url(__FILE__) .'video-js/playlist/videojs-playlist-ui.vertical.css');
-
-						$VideoWidth = $options['playlistVideoWidth'];
-						$ListWidth  = $options['playlistListWidth'];
-
-						$htmlCode .= <<<EOCODE
- <div class="player-container">
-
-        <div class="vjs-playlist"></div>
-
-        <video id="video_$id" class="video-js" controls width="$VideoWidth" height="540" data-setup='{"fluid": true}' poster=""></video>
-</div>
-
-<script>
-jQuery(document).ready(function()
-{
-
-var player$id = videojs('video_$id');
-
-player$id.ready(function() {
-
-player$id.playlist([$listCode]);
-
-player$id.playlistUi({horizontal: true});
-
-player$id.playlist.autoadvance(0);
-
-});
-
-});
-</script>
-EOCODE;
-
-					if ( $showEmbed ) {
-						$embedCode .= '<link rel="stylesheet" type="text/css" href="' . plugin_dir_url( __FILE__ ) . 'video-js/video-js.min.css' . '">'; // displayed with embedCode() esc_textarea, not loaded
-						$embedCode .= "\r\n" . '<script src="' . plugin_dir_url( __FILE__ ) . 'video-js/video.min.js' . '" type="text/javascript"></script>'; // displayed with embedCode() esc_textarea, not loaded
-						$embedCode .= "\r\n" . '<script src="' . plugin_dir_url( __FILE__ ) . 'video-js/4/videojs-playlists.min.js' . '" type="text/javascript"></script>'; // displayed with embedCode()
-
-						$embedCode .= "\r\n\r\n" . '<script src="' . admin_url() . 'admin-ajax.php?action=vwvs_embed&playlist=' . urlencode( $atts['name'] ) . '" type="text/javascript"></script>'; // displayed with embedCode() esc_textarea, not loaded
-
-						$embedCode .= "\r\n\r\n" . '<BR><a href="' . admin_url() . 'admin-ajax.php?action=vwvs_playlist_m3u&playlist=' . urlencode( $atts['name'] ) . '">Playlist (M3U)</a>'; // displayed with embedCode() esc_textarea, not loaded
-
-						$htmlCode .= "\r\n\r\n" . self::embedCode( $embedCode, 'Embed Playlist HTML Code', 'Copy and Paste to your Page' );
-					}
-
-					break;
-			}
-
-				return $htmlCode;
-
-		}
-
-
 		static function embedCode( $embedCode, $title, $instructions ) {
 			$htmlCode .= '<br><h5>' . esc_html( $title ) . '</h5>';
 			$htmlCode .= '<textarea style="width:95%; height: 160px">';
-			$htmlCode .= esc_textarea( '<script src="' . includes_url() . 'js/jquery/jquery.js" type="text/javascript"></script>' . "\r\n\r\n" ); // generating embed code
+				// phpcs:ignore WordPress.WP.EnqueuedResources.NonEnqueuedScript -- This is copy-only code within an escaped textarea, not a page script.
+				$htmlCode .= esc_textarea( '<script src="' . includes_url() . 'js/jquery/jquery.js" type="text/javascript"></script>' . "\r\n\r\n" );
 			$htmlCode .= esc_textarea( $embedCode );
 			$htmlCode .= '</textarea>';
 			$htmlCode .= '<br>' . esc_html( $instructions );
@@ -1902,579 +1382,6 @@ EOCODE;
 				return $options['vast'];
 			}
 
-		}
-
-
-		static function shortcode_embed_code( $atts ) {
-			$options = get_option( 'VWvideoShareOptions' );
-
-			$atts = shortcode_atts(
-				array(
-					'poster'      => '',
-					'width'       => $options['thumbWidth'],
-					'height'      => $options['thumbHeight'],
-					'poster'      => $options['thumbHeight'],
-					'source'      => '',
-					'source_type' => '',
-					'id'          => '0',
-					'fallback'    => 'You must have a HTML5 capable browser to watch this video. Read more about video sharing solutions and players on <a href="https://videosharevod.com/">Video Share VOD</a> website.',
-				),
-				$atts,
-				'videowhisper_embed_code'
-			);
-
-			$atts = array_map( 'esc_attr', $atts );
-			$atts['fallback'] = wp_kses_post( $atts['fallback'] );
-
-			$player = $options['embed_player'];
-			if ( ! $player ) {
-				$player = 'native';
-			}
-
-			switch ( $player ) {
-				case 'native':
-					if ( $atts['poster'] ) {
-						$posterProp = ' poster="' . esc_attr( $atts['poster'] ) . '"';
-					} else {
-						$posterProp = '';
-					}
-
-					$embedCode .= "\r\n" . '<video width="' . esc_attr( $atts['width'] ) . '" height="' . esc_attr( $atts['height'] ) . '"  preload="metadata" autobuffer controls="controls"' . $posterProp . '>';
-					$embedCode .= "\r\n" . ' <source src="' . esc_attr( $atts['source'] ) . '" type="' . esc_attr( $atts['source_type'] ) . '">';
-					$embedCode .= "\r\n" . '</video>';
-					$embedCode .= "\r\n" . "\r\n" . '<br><a href="' . esc_url( $atts['source'] ) . '">' . __( 'Download Video File', 'video-share-vod' ) . '</a> (' . __( 'right click and Save As..', 'video-share-vod' ) . ')';
-					break;
-			}
-
-			return self::embedCode( $embedCode, __( 'Embed Video HTML Code', 'video-share-vod' ), __( 'Copy and Paste to your Page', 'video-share-vod' ) );
-		}
-
-
-		static function videowhisper_player_html( $atts ) {
-			// html5 video player
-			$options = get_option( 'VWvideoShareOptions' );
-
-			$atts = shortcode_atts(
-				array(
-					'poster'           => '',
-					'width'            => $options['thumbWidth'],
-					'height'           => $options['thumbHeight'],
-					'poster'           => $options['thumbHeight'],
-					'source_alt'       => '',
-					'source'           => '',
-					'source_type'      => '',
-					'source2'          => '',
-					'source_type2'     => '',
-					'source3'          => '',
-					'source_type3'     => '',
-					'source_alt_type'  => '',
-					'player'           => '',
-					'id'               => '0',
-					'fallback_enabled' => '1',
-					'fallback'         => 'You must have a HTML5 capable browser to watch this video. Read more about video sharing solutions and players on <a href="https://videosharevod.com/">Video Share VOD Script</a> website.',
-				),
-				$atts,
-				'videowhisper_player_html'
-			);
-
-			$atts = array_map( 'esc_attr', $atts );
-			$atts['fallback'] = wp_kses_post( $atts['fallback'] );
-
-			if ( ! $atts['player'] ) {
-				$player = $options['html5_player'];
-			} else {
-				$player = $atts['player'];
-			}
-
-			if ( $_GET['player_html'] ?? false && $options['allowDebug'] ) {
-				$player = sanitize_file_name( $_GET['player_html'] );
-			}
-
-			if ( ! $player ) {
-				$player = 'video-js';
-			}
-
-			$htmlCode = "<!-- videowhisper_player_html: $player -->";
-
-			switch ( $player ) {
-				case 'native':
-					if ( $atts['poster'] ) {
-						$posterProp = ' poster="' . esc_url( $atts['poster'] ) . '"';
-					} else {
-						$posterProp = '';
-					}
-
-					$htmlCode .= '<video width="' . esc_attr( $atts['width'] ) . '" height="' .esc_attr(  $atts['height'] ) . '"  preload="metadata" autobuffer controls="controls"' . $posterProp . '>';
-
-					$htmlCode .= ' <source src="' . esc_url( $atts['source'] ) . '" type="' . esc_attr( $atts['source_type'] ) . '">';
-
-					if ( $atts['source2'] ) {
-						$htmlCode .= ' <source src="' . esc_url( $atts['source2'] ) . '" type="' . esc_attr( $atts['source_type2'] ) . '">';
-					}
-					if ( $atts['source3'] ) {
-						$htmlCode .= ' <source src="' . esc_url( $atts['source3'] ). '" type="' . esc_attr( $atts['source_type3'] ) . '">';
-					}
-
-					if ( $atts['fallback_enabled'] ) {
-						$htmlCode .= ' <div class="fallback"> <p>' . $atts['fallback'] . '</p></div> </video>';
-					}
-
-					break;
-
-				case 'WordPress':
-					$htmlCode .= do_shortcode( '[video src="' . esc_url( $atts['source'] ) . '" poster="' . esc_url( $atts['poster'] ) . '" width="' . esc_attr( $atts['width'] ) . '" height="' . esc_attr( $atts['height'] ) . '"]' );
-					break;
-
-				case 'video-js':
-					wp_enqueue_script( 'video-js', plugin_dir_url( __FILE__ ) . 'video-js/video.min.js' );
-					wp_enqueue_style( 'video-js', plugin_dir_url( __FILE__ ) . 'video-js/video-js.min.css' );
-
-					// wp_enqueue_script('video-js-quality', plugin_dir_url(__FILE__) .'video-js/quality/videojs-contrib-quality-levels.min.js', array( 'video-js') );
-
-					$vast = self::adVAST( $atts['id'] );
-
-					$id = 'vwVid' . $atts['id'];
-
-					$videojsParams = '';
-					$videojsCalls  = '';
-
-					$videojsCSS = 1;
-
-					$htmlCode .= '<script>
-				jQuery(document).ready(function(){ videojs.options.flash.swf = "' . plugin_dir_url( __FILE__ ) . 'video-js/video-js.swf' . '";});</script>';
-
-					// source alternatives (mbr)
-					if ( $atts['source_alt'] ) {
-
-						/*
-						//dash plugin included in videojs 7+
-						wp_enqueue_script('video-dash', plugin_dir_url(__FILE__) .'video-js/dash/dash.all.min.js' );
-						wp_enqueue_script('video-js-dash', plugin_dir_url(__FILE__) .'video-js/dash/videojs-dash.min.js', array( 'video-js', 'video-dash') );
-
-
-
-						wp_enqueue_script('video-js6', plugin_dir_url(__FILE__) .'video-js/6/videojs-media-sources.js', array( 'video-js') );
-						wp_enqueue_script('video-js7', plugin_dir_url(__FILE__) .'video-js/7/videojs-contrib-hls.min.js', array( 'video-js', 'video-js6') );
-
-						// segment handling
-						wp_enqueue_script('video-js7-1', plugin_dir_url(__FILE__) .'video-js/7/flv-tag.js', array( 'video-js', 'video-js7') );
-						wp_enqueue_script('video-js7-2', plugin_dir_url(__FILE__) .'video-js/7/exp-golomb.js', array( 'video-js', 'video-js7') );
-						wp_enqueue_script('video-js7-3', plugin_dir_url(__FILE__) .'video-js/7/h264-stream.js', array( 'video-js', 'video-js7') );
-						wp_enqueue_script('video-js7-4', plugin_dir_url(__FILE__) .'video-js/7/aac-stream.js', array( 'video-js', 'video-js7') );
-						wp_enqueue_script('video-js7-5', plugin_dir_url(__FILE__) .'video-js/7/segment-parser.js', array( 'video-js', 'video-js7') );
-
-						//m3u8 handling
-						wp_enqueue_script('video-js7-6', plugin_dir_url(__FILE__) .'video-js/7/stream.js', array( 'video-js', 'video-js7') );
-						wp_enqueue_script('video-js7-7', plugin_dir_url(__FILE__) .'video-js/7/m3u8/m3u8-parser.js', array( 'video-js', 'video-js7') );
-						wp_enqueue_script('video-js7-8', plugin_dir_url(__FILE__) .'video-js/7/playlist-loader.js', array( 'video-js', 'video-js7') );
-
-
-						//MBR plugin
-						wp_enqueue_script('video-js8-1', plugin_dir_url(__FILE__) .'video-js/8/videojs-mbr-menu-button.js', array( 'video-js', 'video-js6', 'video-js7') );
-						wp_enqueue_script('video-js8', plugin_dir_url(__FILE__) .'video-js/8/videojs-mbr.js', array( 'video-js', 'video-js6', 'video-js7') );
-
-						wp_enqueue_style( 'video-js9', plugin_dir_url(__FILE__) .'video-js/8/videojs-mbr.css');
-						*/
-						$videojsCSS = 0;
-
-						// $videojsParams .= "techOrder: ['']";
-						// $videojsCalls .= $id . '.mbr({autoSwitch:false});';
-						$videojsCalls .= $id . '.controlBar.show();';
-
-						$atts['source']      = $atts['source_alt'];
-						$atts['source_type'] = $atts['source_alt_type'];
-					}
-
-					$htmlCode .= '<script>					
-					jQuery(document).ready(function(){
-					var ' . esc_attr( $id ) . ' = videojs("' . esc_attr( $id ) . '", {"fluid": true, ' . $videojsParams . '});
-					
-					' . esc_attr( $id ) . '.on("play", function() { this.bigPlayButton.hide(); } );
-					
-					' . esc_attr( $id ) . '.on("pause", function() {
-					this.bigPlayButton.show();
-					' . esc_attr( $id ) . '.on("play", function() { this.bigPlayButton.hide(); } );
-					});
-
-					';
-
-					/*
-					var qualityLevels = ' . esc_attr($id) . '.qualityLevels();
-					qualityLevels.selectedIndex_ = 0;
-					qualityLevels.trigger({ type: \'change\', selectedIndex: 0 });
-					*/
-
-					if ( $vast ) {
-
-						wp_enqueue_script( 'video-js-ads', plugin_dir_url( __FILE__ ) . 'video-js/ads/videojs-contrib-ads.min.js', array( 'video-js' ) );
-						wp_enqueue_style( 'video-js-ads', plugin_dir_url( __FILE__ ) . 'video-js/ads/videojs-contrib-ads.css' );
-
-						if ( $options['vastLib'] == 'vast' ) {
-							wp_enqueue_script( 'video-js-vastclient', plugin_dir_url( __FILE__ ) . 'video-js/ads/vast-client.min.js' );
-
-							wp_enqueue_script( 'video-js3', plugin_dir_url( __FILE__ ) . 'video-js/3/videojs.vast.js', array( 'video-js', 'video-js-vastclient', 'video-js-ads' ) );
-							wp_enqueue_style( 'video-js3', plugin_dir_url( __FILE__ ) . 'video-js/3/videojs.vast.css' );
-
-							$videojsCalls .= $id . '.ads();';
-							$videojsCalls .= $id . '.vast({ url: \'' . $options['vast'] . '\' })';
-						} else {
-
-							// wp_enqueue_script('ima3', plugin_dir_url(__FILE__) .'video-js/ads/ima3.js');  // service requires loading from Google domain
-							wp_enqueue_script( 'ima3', '//imasdk.googleapis.com/js/sdkloader/ima3.js' );  // Error: IMA SDK is either not loaded from a google domain or is not a supported version. - Service Terms:  https://developers.google.com/interactive-media-ads/docs/sdks/html5/client-side/terms
-							wp_enqueue_script( 'video-js-ima', plugin_dir_url( __FILE__ ) . 'video-js/ads/videojs.ima.min.js', array( 'video-js', 'ima3' ) );
-							wp_enqueue_style( 'video-js-ima', plugin_dir_url( __FILE__ ) . 'video-js/ads/videojs.ima.css' );
-
-							$videojsCalls .= $id . '.ima({ id: \'' . $id . '\', adTagUrl: \'' . $options['vast'] . '\' });';
-							$videojsCalls .= $id . '.ima.requestAds();';
-						}
-					}
-
-					$htmlCode .= $videojsCalls;
-
-					$htmlCode .= '});</script>';
-
-					if ( $atts['poster'] ) {
-						$posterProp = ' poster="' . esc_url( $atts['poster'] ) . '"';
-					} else {
-						$posterProp = '';
-					}
-
-					$htmlCode .= ' <video id="' . esc_attr( $id ) . '" class="video-js vjs-big-play-centered"  controls="controls" preload="metadata" width="' . esc_attr( $atts['width'] ) . '" height="' . esc_attr( $atts['height'] ) . '"' . $posterProp . ' data-setup=\'{"fluid": true}\' setup=\'{"fluid": true}\'>';
-
-					$htmlCode .= "\r\n" . ' <source src="' . esc_url( $atts['source'] ) . '" type="' . esc_attr( $atts['source_type'] ) . '">';
-
-					if ( $atts['source2'] ) {
-						$htmlCode .= "\r\n" . ' <source src="' . esc_url( $atts['source2'] ) . '" type="' . esc_attr( $atts['source_type2'] ) . '">';
-					}
-					if ( $atts['source3'] ) {
-						$htmlCode .= "\r\n" . ' <source src="' . esc_url( $atts['source3'] ) . '" type="' . esc_attr( $atts['source_type3'] ) . '">';
-					}
-
-					if ( $atts['fallback_enabled'] ) {
-						$htmlCode .= ' <div class="fallback"> <p>' . $atts['fallback'] . '</p></div>';
-					}
-					$htmlCode .= ' </video>';
-
-					break;
-
-				default:
-					$htmlCode .= 'videowhisper_player_html: Player not found:' . $player;
-			}
-
-				if ( !$options['enable_exec'] ) $htmlCode .= '<div class="ui segment inverted">Warning: Server Command Execution is disabled from plugin settings and FFmpeg can NOT run for conversions. Converting videos requires <a href="https://videosharevod.com/hosting/">web hosting with FFmpeg support</a>.</div>';
-
-			return $htmlCode;
-		}
-
-
-		static function videowhisper_postvideo_assign( $atts ) {
-			$atts = shortcode_atts(
-				array(
-					'post_id'   => '',
-					'meta'      => 'video_teaser',
-					'content'   => 'id', // id / video_path / preview_path
-					'show'      => '1',
-					'showWidth' => '320',
-					'user_id' => '', //include videos of this user
-				),
-				$atts,
-				'videowhisper_postvideo_assign'
-			);
-			$atts = array_map( 'esc_attr', $atts );
-
-			$postID = (int) $atts['post_id'];
-			$meta   = sanitize_file_name( $atts['meta'] );
-			$show   = (int) $atts['show'];
-
-			if ( ! $postID ) {
-				return 'No postID was specified, to assign post associated videos.';
-			}
-			if ( ! is_user_logged_in() ) {
-				return 'Login required to assign post associated video.';
-			}
-
-			$htmlCode = '';
-			$current_user = wp_get_current_user();
-
-			$options = get_option( 'VWvideoShareOptions' );
-
-			if ( isset($_GET['assignVideo']) && isset( $_POST['select']) ) if ( $_GET['assignVideo'] == $meta && $_POST['select'] ) {
-				$value = sanitize_text_field( $_POST[ $meta ] );
-				update_post_meta( $postID, $meta, $value );
-				$htmlCode .= '<p>Updated...</p>';
-			}
-
-			$currentValue = get_post_meta( $postID, $meta, true );
-
-			// query
-			$args = array(
-				'post_type' => $options['custom_post'],
-				'author'    => $current_user->ID,
-				'orderby'   => 'post_date',
-				'numberposts' => -1,
-				'order'     => 'DESC',
-			);
-			
-			if ($atts['user_id']) 
-			{
-				$args['author__in'] = [ $current_user->ID, intval($atts['user_id']) ];
-				unset($args['author']);
-			}
-			
-			$quickCode = '';
-
-			$postslist = get_posts( $args );
-			if ( count( $postslist ) > 0 ) {
-				$quickCode .= '<SELECT class="ui dropdown v-select" id="' . esc_attr( $meta ) . '" name="' . esc_attr( $meta ) . '">';
-				$quickCode .= '<option value="" ' . ( ! $currentValue ? 'selected' : '' ) . '> - </option>';
-
-				foreach ( $postslist as $item ) {
-					$video_id = $item->ID;
-					$value    = '';
-
-					switch ( $atts['content'] ) {
-						case 'id':
-							$value = $video_id;
-							break;
-
-						case 'video_path':
-							// retrieve video stream
-							$streamPath = '';
-							$videoPath  = get_post_meta( $video_id, 'video-source-file', true );
-							$ext        = pathinfo( $videoPath, PATHINFO_EXTENSION );
-
-							// use conversion if available
-							$videoAdaptive = get_post_meta( $video_id, 'video-adaptive', true );
-							if ( $videoAdaptive ) {
-								$videoAlts = $videoAdaptive;
-							} else {
-								$videoAlts = array();
-							}
-
-							foreach ( array( 'high', 'mobile' ) as $frm ) {
-								if ( is_array( $videoAlts ) ) {
-									if ( array_key_exists( $frm, $videoAlts ) ) {
-										if ( $alt = $videoAlts[ $frm ] ) {
-											if ( file_exists( $alt['file'] ) ) {
-												$ext        = pathinfo( $alt['file'], PATHINFO_EXTENSION );
-												$streamPath = VWliveWebcams::path2stream( $alt['file'] );
-												break;
-											}
-										}
-									}
-								}
-							};
-
-								// user original
-							if ( ! $streamPath ) {
-								if ( in_array( $ext, array( 'flv', 'mp4', 'm4v' ) ) ) {
-									// use source if compatible
-									$streamPath = VWliveWebcams::path2stream( $videoPath );
-								}
-							}
-
-								$value = $streamPath;
-							break;
-
-						case 'preview_path':
-							$videoAdaptive = get_post_meta( $video_id, 'video-adaptive', true );
-							if ( $videoAdaptive ) {
-								$videoAlts = $videoAdaptive;
-							} else {
-								$videoAlts = array();
-							}
-
-							if ( is_array( $videoAlts ) ) {
-								if ( array_key_exists( 'preview', $videoAlts ) ) {
-									$alt = $videoAlts['preview'];
-								}
-							}
-
-							if ( $alt ) {
-								if ( $alt['file'] ) {
-									if ( file_exists( $alt['file'] ) ) {
-										$streamPath = VWliveWebcams::path2stream( $alt['file'] );
-									}
-								}
-							}
-									$value = $streamPath;
-
-							break;
-					}
-
-					if ( $value ) {
-						$quickCode .= '<option value="' . esc_attr( $value ) . '" ' . ( $currentValue == $value ? 'selected' : '' ) . '>' . ( $atts['user_id'] && $item->post_author == $current_user->ID ? '* ' : '') . esc_html( $item->post_title ) . '</option>';
-					}
-
-					if ( $currentValue == $value ) {
-						$showID = $video_id;
-					}
-				}
-				$quickCode .= '</SELECT>';
-			} else {
-				$quickCode = 'No videos found! Please add some videos first.';
-			}
-
-			$action = add_query_arg(
-				array(
-					'assignVideo' => $meta,
-					'postID'      => $postID,
-				),
-				self::getCurrentURLfull()
-			);
-
-			$htmlCode = '';
-
-			$htmlCode .= <<<HTMLCODE
-<form method="post" action="$action" name="adminForm" class="w-actionbox">
-<div class="field"><label>Select Video</label> $quickCode <input class="ui button" type="submit" name="select" id="select" value="Select" /></div>
-</form>
-HTMLCODE;
-
-			if ( $show ) {
-				if ( $showID ?? false ) {
-					$htmlCode .= '<br style="clear:both"><div style="max-width:320px">' . do_shortcode( '[videowhisper_player video="' . $showID . '" player="" width="' . $atts['showWidth'] . '"]' ) . '</div>';
-				}
-			}
-
-			$htmlCode .= '<!--videowhisper_postvideo_assign:end-->';
-
-			return $htmlCode;
-
-		}
-
-
-		static function videowhisper_postvideos( $atts ) {
-
-			$options = get_option( 'VWvideoShareOptions' );
-
-			$atts = shortcode_atts(
-				array(
-					'post'   => '',
-					'path'   => '',
-					'prefix' => '_channel_',
-				),
-				$atts,
-				'videowhisper_postvideos'
-			);
-			$atts = array_map( 'esc_attr', $atts );
-
-			if ( ! $atts['post'] ) {
-				return 'No post id was specified, to manage post associated videos.';
-			}
-
-			$htmlCode = '';
-
-			$path = $atts['path'];
-			if ( ! $path ) {
-				$path = $options['vwls_archive_path'];
-			}
-
-			$channel = get_post( intval( $atts['post'] ) );
-
-			if ( $_GET['playlist_upload'] ?? false ) {
-				$htmlCode .= '<A class="ui button" href="' . remove_query_arg( 'playlist_upload' ) . '">' . __( 'Done Uploading Videos', 'video-share-vod' ) . ' </A>';
-			} else {
-
-				$htmlCode .= '<div class="ui ' . esc_attr( $options['interfaceClass'] ) . ' segment"><h3 class="ui header">' . __( 'Manage Videos', 'video-share-vod' ) . ' </h3>';
-
-				$prefix = $atts['prefix'];
-				if ( $prefix == '_channel_' ) {
-					$prefix = sanitize_file_name( $channel->post_title );
-				}
-
-				$htmlCode .= '<p>Available ' . esc_html( $channel->post_title ) . ' videos: ' . self::importFilesCount( $prefix, self::extensions_import(), $path ) . '</p>';
-
-				$link  = add_query_arg( array( 'playlist_import' => sanitize_text_field( $channel->post_title ) ), get_permalink() );
-				$link2 = add_query_arg( array( 'playlist_upload' => sanitize_text_field( $channel->post_title ) ), get_permalink() );
-
-				$htmlCode .= ' <a class="ui button" href="' . esc_url( $link ) . '">' . __( 'Import', 'video-share-vod' ) . ' </a> ';
-				$htmlCode .= ' <a class="ui button" href="'  .esc_url( $link2 ) . '">' . __( 'Upload', 'video-share-vod' ) . ' </a> ';
-				$htmlCode .= '</div>';
-			}
-
-			$htmlCode .= '<div class="ui ' . esc_attr( $options['interfaceClass'] ) . ' segment"><h4 class="ui header">' . esc_html( $channel->post_name ) . ' - ' . __( 'Videos', 'video-share-vod' ) . ' </h4>';
-
-			$htmlCode .= do_shortcode( '[videowhisper_videos menu="0" perpage="4" playlist="' . esc_attr( $channel->post_name ) . '"]' );
-			$htmlCode .= '</div>';
-
-			return $htmlCode;
-		}
-
-
-		static function videowhisper_postvideos_process( $atts ) {
-
-			$atts = shortcode_atts(
-				array(
-					'post'      => '',
-					'post_type' => '',
-					'path'      => '',
-					'prefix'    => '_channel_',
-				),
-				$atts,
-				'videowhisper_postvideos_process'
-			);
-			$atts = array_map( 'esc_attr', $atts );
-
-			$options = get_option( 'VWvideoShareOptions' );
-
-			$path = $atts['path'];
-			if ( ! $path ) {
-				$path = $options['vwls_archive_path'];
-			}
-
-			self::importFilesClean();
-
-			$htmlCode = '';
-
-			if ( $channel_upload = esc_attr( sanitize_file_name( $_GET['playlist_upload'] ?? '' ) ) ) {
-				$htmlCode .= do_shortcode( '[videowhisper_upload playlist="' . esc_attr( $channel_upload ) . '"]' );
-			}
-
-			if ( $channel_name = esc_attr( sanitize_file_name( $_GET['playlist_import'] ?? '' ) ) ) {
-
-				$url = add_query_arg( array( 'playlist_import' => $channel_name ), self::getCurrentURL() );
-
-				$htmlCode .= '<div class="ui ' . esc_attr( $options['interfaceClass'] ) . ' form segment"><form id="videowhisperImport" name="videowhisperImport" action="' . esc_url( $url ) . '" method="post">';
-
-				$htmlCode .= '<h3>Import ' . esc_html ( $channel_name  ). ' Videos to Playlist</h3>';
-
-				$prefix = $atts['prefix'];
-				if ( $prefix == '_channel_' ) {
-					$prefix = $channel_name;
-				}
-
-				$htmlCode .= self::importFilesSelect( $prefix, self::extensions_import(), $path );
-
-				$htmlCode .= '<input type="hidden" name="playlist" id="playlist" value="' . esc_attr( $channel_name ) . '">';
-
-				// same category as post
-				if ( $atts['post'] ) {
-					$postID = $atts['post'];
-				} else { // search by name
-					global $wpdb;
-					if ( $atts['post_type'] ) {
-						$cfilter = $wpdb->prepare("AND post_type=%s", $atts['post_type']);
-					}
-					$postID = $wpdb->get_var( $wpdb->prepare("SELECT ID FROM $wpdb->posts WHERE post_name = %s $cfilter LIMIT 0,1", $channel_name) );
-				}
-
-				if ( $postID ) {
-					$cats = wp_get_post_categories( $postID );
-					if ( count( $cats ) ) {
-						$category = array_pop( $cats );
-					}
-					$htmlCode .= '<input type="hidden" name="category" id="category" value="' . esc_attr( $category ) . '">';
-				}
-
-				$htmlCode .= '<INPUT class="ui button" TYPE="submit" name="import" id="import" value="Import">';
-
-				$htmlCode .= ' <INPUT class="ui button" TYPE="submit" name="delete" id="delete" value="Delete">';
-
-				$htmlCode .= '</form></div>';
-			}
-
-			return $htmlCode;
 		}
 
 
@@ -2571,657 +1478,6 @@ HTMLCODE;
 			return '<div id="VideoWhisper" style="text-align: center; display: ' . $state . ';"><p>' . self::arrayRand( array( 'Developed with', 'Published with', 'Powered by', 'Added with', 'Managed by' ) ) . ' VideoWhisper <a href="https://videosharevod.com/">Video Share VOD ' . self::arrayRand( array( 'Turnkey Site Solution', 'Site Software', 'WordPress Plugin', 'Site Script', 'for WordPress', 'Turnkey Site Builder' ) ) . '</a>.</p></div>';
 		}
 
-
-		// get video path
-		static function videoPath( $video_id, $type = 'auto' ) {
-
-			$options = get_option( 'VWvideoShareOptions' );
-
-			if ( $type == 'auto' ) {
-				$isMobile = (bool) preg_match( '#\b(ip(hone|od|ad)|android|opera m(ob|in)i|windows (phone|ce)|blackberry|tablet|s(ymbian|eries60|amsung)|p(laybook|alm|rofile/midp|laystation portable)|nokia|fennec|htc[\-_]|mobile|up\.browser|[1-4][0-9]{2}x[1-4][0-9]{2})\b#i', $_SERVER['HTTP_USER_AGENT'] );
-
-				if ( $isMobile ) {
-					$type = 'html5-mobile';
-				} else {
-					$type = 'html5';
-				}
-			}
-
-			$videoPath = get_post_meta( $video_id, 'video-source-file', true );
-			$ext       = pathinfo( $videoPath, PATHINFO_EXTENSION );
-
-			switch ( $type ) {
-				case 'html5':
-					// use conversion - high first
-					$videoAdaptive = get_post_meta( $video_id, 'video-adaptive', true );
-					if ( $videoAdaptive ) {
-						$videoAlts = $videoAdaptive;
-					} else {
-						$videoAlts = array();
-					}
-
-					foreach ( array( 'high', 'mobile' ) as $frm ) {
-						if ( is_array( $videoAlts ) ) {
-							if ( array_key_exists( $frm, $videoAlts ) ) {
-								if ( $alt = $videoAlts[ $frm ] ) {
-									if ( file_exists( $alt['file'] ) ) {
-										return $alt['file'];
-
-									}
-								}
-							}
-						}
-					}
-
-					if ( $options['originalBackup'] ) {
-						if ( in_array( $ext, array( 'mp4' ) ) ) {
-							return $videoPath;
-						}
-					}
-
-					break;
-
-				case 'html5-mobile':
-					// use conversion - mobile first
-					$videoAdaptive = get_post_meta( $video_id, 'video-adaptive', true );
-					if ( $videoAdaptive ) {
-						$videoAlts = $videoAdaptive;
-					} else {
-						$videoAlts = array();
-					}
-
-					foreach ( array( 'mobile', 'high' ) as $frm ) {
-						if ( is_array( $videoAlts ) ) {
-							if ( array_key_exists( $frm, $videoAlts ) ) {
-								if ( $alt = $videoAlts[ $frm ] ) {
-									if ( file_exists( $alt['file'] ) ) {
-										return $alt['file'];
-
-									}
-								}
-							}
-						}
-					}
-
-					if ( $options['originalBackup'] ) {
-						if ( in_array( $ext, array( 'mp4' ) ) ) {
-							return $videoPath;
-						}
-					}
-
-					break;
-
-				case 'flash':
-					// use conversion
-					$videoAdaptive = get_post_meta( $video_id, 'video-adaptive', true );
-					if ( $videoAdaptive ) {
-						$videoAlts = $videoAdaptive;
-					} else {
-						$videoAlts = array();
-					}
-
-					foreach ( array( 'high', 'mobile' ) as $frm ) {
-						if ( is_array( $videoAlts ) ) {
-							if ( array_key_exists( $frm, $videoAlts ) ) {
-								if ( $alt = $videoAlts[ $frm ] ) {
-									if ( file_exists( $alt['file'] ) ) {
-										return $alt['file'];
-
-									}
-								}
-							}
-						}
-					}
-
-					if ( $options['originalBackup'] ) {
-						if ( in_array( $ext, self::extensions_import() ) ) {
-								return $videoPath;
-						}
-					}
-
-					break;
-			}
-
-			return 'Missing-videoPath-' . $video_id;
-		}
-
-
-		// embed a video from another site
-		static function videowhisper_embed( $atts ) {
-			$atts = shortcode_atts(
-				array(
-					'provider' => 'youtube',
-					'width'    => '640',
-					'height '  => '390',
-					'videoId'  => 'oifAEZJYKvI',
-				),
-				$atts,
-				'videowhisper_embed'
-			);
-			$atts = array_map( 'esc_attr', $atts );
-
-			$width   = intval( $atts['width'] );
-			$height  = intval( $atts['height'] );
-			$videoId = sanitize_text_field( $atts['videoId'] );
-
-			$htmlCode = '';
-
-			switch ( $atts['provider'] ) {
-				case 'youtube':
-					// $htmlCode .= '<iframe id="player" type="text/html" width="'.$width.'" height="'.$height.'" src="https://www.youtube.com/embed/'.$videoId.'?enablejsapi=1&origin='. site_url() .'" frameborder="0"></iframe>';
-
-					$htmlCode .= '<div id="player"></div>';
-
-					$jsCode .= <<<EOT
-      var tag = document.createElement('script');
-
-      tag.src = "https://www.youtube.com/iframe_api";
-      var firstScriptTag = document.getElementsByTagName('script')[0];
-      firstScriptTag.parentNode.insertBefore(tag, firstScriptTag);
-
-      var player;
-      function onYouTubeIframeAPIReady() {
-        player = new YT.Player('player', {
-          width: '$width',
-          height: '$height',
-          videoId: '$videoId',
-          events: {
-            'onReady': onPlayerReady,
-            'onStateChange': onPlayerStateChange
-          }
-        });
-      }
-
-      function onPlayerReady(event) {
-        //event.target.playVideo();
-      }
-
-      var done = false;
-      function onPlayerStateChange(event) {
-        if (event.data == YT.PlayerState.PLAYING ) {
-
-        }
-      }
-
-EOT;
-
-					wp_add_inline_script( 'ytp-embed-js', $jsCode );
-
-					break;
-			}
-
-			return $htmlCode;
-		}
-
-
-		static function videowhisper_player( $atts ) {
-
-			$atts = shortcode_atts(
-				array(
-					'video'            => '0',
-					'embed'            => '1',
-					'player'           => '',
-					'width'            => '',
-					'height'           => '',
-					'fallback_enabled' => '1',
-				),
-				$atts,
-				'videowhisper_player'
-			);
-			$atts = array_map( 'esc_attr', $atts );
-
-			$video_id = intval( $atts['video'] );
-			if ( ! $video_id ) {
-				return 'videowhisper_player: Missing video id = ' . $atts['video'];
-			}
-
-			$video = get_post( $video_id );
-			if ( ! $video ) {
-				return 'videowhisper_player: Video #' . $video_id . ' not found!';
-			}
-
-			$vWidth = $atts['width']; // string
-			$pWidth = intval( $atts['width'] ); // force width if numeric
-
-			$options = get_option( 'VWvideoShareOptions' );
-
-			// VOD
-			$deny = '';
-
-			// global
-			if ( ! self::hasPriviledge( $options['watchList'] ) ) {
-				$deny = 'Your current membership does not allow watching videos.';
-			}
-
-			// by playlists
-			$lists = wp_get_post_terms( $video_id, $options['custom_taxonomy'], array( 'fields' => 'names' ) );
-
-			if ( ! is_array( $lists ) ) {
-				if ( is_wp_error( $lists ) ) {
-					echo 'Error: Can not retrieve "playlist" terms for video post: ' . esc_html( $lists->get_error_message() );
-				}
-
-				$lists = array();
-			}
-
-			// playlist role required?
-			if ( $options['vod_role_playlist'] ) {
-				foreach ( $lists as $key => $playlist ) {
-					$lists[ $key ] = $playlist = strtolower( trim( $playlist ) );
-
-					// is role
-					if ( get_role( $playlist ) ) {
-						$deny = 'This video requires special membership. Your current membership: ' . self::getRoles() . '.';
-						if ( self::hasRole( $playlist ) ) {
-							$deny = '';
-							break;
-						}
-					}
-				}
-			}
-
-			// exceptions
-			if ( in_array( 'free', $lists ) ) {
-				$deny = '';
-			}
-
-			if ( in_array( 'registered', $lists ) ) {
-				if ( is_user_logged_in() ) {
-					$deny = '';
-				} else {
-					$deny = 'Only registered users can watch this videos. Please login first.';
-				}
-			}
-
-			if ( in_array( 'unpublished', $lists ) ) {
-				$deny = 'This video has been unpublished.';
-			}
-
-			if ( $deny ) {
-				$htmlCode .= str_replace( '#info#', $deny, html_entity_decode( stripslashes( $options['accessDenied'] ) ) );
-				$htmlCode .= '<br>';
-				$htmlCode .= do_shortcode( '[videowhisper_preview video="' . $video_id . '"]' ) . self::poweredBy();
-				return $htmlCode;
-			}
-
-			// update stats
-			$views = get_post_meta( $video_id, 'video-views', true );
-			if ( ! $views ) {
-				$views = 0;
-			}
-			$views++;
-			update_post_meta( $video_id, 'video-views', $views );
-			update_post_meta( $video_id, 'video-lastview', time() );
-
-			// postProcess
-
-			self::postProcess( $video_id );
-
-			// snap
-			$imagePath = get_post_meta( $video_id, 'video-snapshot', true );
-			if ( $imagePath ) {
-				if ( file_exists( $imagePath ) ) {
-					$imageURL   = self::path2url( $imagePath );
-					$posterVar  = '&poster=' . urlencode( $imageURL );
-					$posterProp = ' poster="' . $imageURL . '"';
-				} else {
-					self::updatePostThumbnail( $video_id );
-				}
-			}
-
-			// embed code?
-			if ( $atts['embed'] ) {
-				if ( self::hasPriviledge( $options['embedList'] ) ) {
-					$showEmbed = 1;
-				} else {
-					$showEmbed = 0;
-				}
-			} else {
-				$showEmbed = 0;
-			}
-
-				$player = $options['player_default'];
-
-				// Detect special conditions browsers & devices
-				$iPod    = stripos( $_SERVER['HTTP_USER_AGENT'], 'iPod' );
-				$iPhone  = stripos( $_SERVER['HTTP_USER_AGENT'], 'iPhone' );
-				$iPad    = stripos( $_SERVER['HTTP_USER_AGENT'], 'iPad' );
-				$Android = stripos( $_SERVER['HTTP_USER_AGENT'], 'Android' );
-
-				$Safari = ( stripos( $_SERVER['HTTP_USER_AGENT'], 'Safari' ) && ! stripos( $_SERVER['HTTP_USER_AGENT'], 'Chrome' ) );
-
-				$Mac     = stripos( $_SERVER['HTTP_USER_AGENT'], 'Mac OS' );
-				$Firefox = stripos( $_SERVER['HTTP_USER_AGENT'], 'Firefox' );
-
-			if ( $Mac && $Firefox ) {
-				$player = $options['player_firefox_mac'];
-			}
-
-			if ( $Safari ) {
-				$player = $options['player_safari'];
-			}
-
-			if ( $Android ) {
-				$player = $options['player_android'];
-			}
-
-			if ( $iPod || $iPhone || $iPad ) {
-				$player = $options['player_ios'];
-			}
-
-				// force a player from shortcode
-			if ( $atts['player'] ) {
-				$player = $atts['player'];
-			}
-
-			if ( $_GET['player'] ?? false && $options['allowDebug'] ) {
-				$player = sanitize_file_name( $_GET['player'] );
-			}
-
-			if ( ! $player ) {
-				$player = $options['player_default'];
-			}
-
-				// res
-			if ( ! $vWidth ?? 0 ) {
-				$vWidth = get_post_meta( $video_id, 'video-width', true );
-			}
-			if ( ! ($vHeight ?? 0) ) {
-				$vHeight = get_post_meta( $video_id, 'video-height', true );
-			}
-
-			if ( ! $vWidth ?? 0 ) {
-				$vWidth = $options['thumbWidth'];
-			}
-			if ( ! $vHeight ?? 0 ) {
-				$vHeight = $options['thumbHeight'];
-			}
-
-			if ( strstr( $vWidth, '%' ) ) {
-				$vHeight = '62%';
-			} elseif ( $pWidth ) {
-				$pHeight = $pWidth * $vHeight / $vWidth;
-				$vWidth  = $pWidth;
-				$vHeight = $pHeight;
-			}
-
-				$htmlCode = "<!--videoPlayer:$player|Mac$Mac|Ff$Firefox|iPh$iPhone|iPa$iPad|An$Android|Sa$Safari|vw$vWidth|vh$vHeight|pw$pWidth-->";
-
-			switch ( $player ) {
-				case 'strobe':
-					$videoPath = get_post_meta( $video_id, 'video-source-file', true );
-					$videoURL  = self::path2url( $videoPath );
-
-					// $videoURLmbr =  site_url() . '/mbr/http/' . $video_id . '.f4m' ;
-
-					$vast = self::adVAST( $atts['video'] );
-
-					$player_url = plugin_dir_url( __FILE__ ) . 'strobe/StrobeMediaPlayback.swf';
-
-					$flashvars = 'src=' . urlencode( $videoURL ) . '&autoPlay=false' . $posterVar;
-
-					if ( $vast ) {
-						// $flashvars .= '&plugin_mast=' .  urlencode(plugin_dir_url(__FILE__) . 'strobe/MASTPlugin.swf');
-						// $flashvars .= '&src_mast_uri=' .  urlencode(plugin_dir_url(__FILE__) . 'strobe/mast_vast_2_wrapper.xml');
-						// $flashvars .= 'src_namespace_mast=https://www.akamai.com/mast/1.0';
-
-						// $flashvars .= '&src_namespace_mast=' .  urlencode(plugin_dir_url(__FILE__) . 'strobe/mast_vast_2_wrapper.xml');
-					}
-
-					$htmlCode .= '<object class="videoPlayer" width="' . $vWidth . '" height="' . $vHeight . '" type="application/x-shockwave-flash" data="' . $player_url . '"> <param name="movie" value="' . $player_url . '" /><param name="flashvars" value="' . $flashvars . '" /><param name="allowFullScreen" value="true" /><param name="allowscriptaccess" value="always" /><param name="wmode" value="direct" /></object>';
-
-					if ( $showEmbed ) {
-						$embedCode  = htmlspecialchars( $htmlCode );
-						$embedCode .= htmlspecialchars( '<br><a href="' . $videoURL . '">' . __( 'Download Video File', 'video-share-vod' ) . '</a> (' . __( 'right click and Save As..', 'video-share-vod' ) . ')' );
-
-						$htmlCode .= '<br><h5>' . __( 'Embed Flash Video Code (Copy & Paste to your Page)', 'video-share-vod' ) . '</h5>';
-						$htmlCode .= $embedCode;
-
-					}
-					break;
-
-				case 'strobe-rtmp':
-					$videoPath = get_post_meta( $video_id, 'video-source-file', true );
-					$ext       = pathinfo( $videoPath, PATHINFO_EXTENSION );
-
-					// use conversion if available
-					$videoAdaptive = get_post_meta( $video_id, 'video-adaptive', true );
-					if ( $videoAdaptive ) {
-						$videoAlts = $videoAdaptive;
-					} else {
-						$videoAlts = array();
-					}
-
-					foreach ( array( 'high', 'mobile' ) as $frm ) {
-						if ( is_array( $videoAlts ) ) {
-							if ( array_key_exists( $frm, $videoAlts ) ) {
-								if ( $alt = $videoAlts[ $frm ] ) {
-									if ( file_exists( $alt['file'] ) ) {
-										$ext    = pathinfo( $alt['file'], PATHINFO_EXTENSION );
-										$stream = self::path2stream( $alt['file'] );
-										break;
-									}
-								}
-							}
-						}
-					};
-
-					// user original
-					if ( ! $stream ) {
-						if ( in_array( $ext, array( 'flv', 'mp4', 'm4v' ) ) ) {
-							// use source if compatible
-							$stream = self::path2stream( $videoPath );
-						}
-					}
-
-					if ( ! $stream ) {
-						$htmlCode .= 'Adaptive format required but missing for this video!';
-					}
-
-					$videoRTMP = $options['rtmpServer'] . '/' . $stream;
-
-					// mbr support
-					$videoURLmbr = site_url() . '/mbr/rtmp/' . $video_id . '.f4m';
-
-					if ( $stream ) {
-
-						if ( $ext == 'mp4' ) {
-							$stream = 'mp4:' . $stream;
-						}
-
-						$player_url = plugin_dir_url( __FILE__ ) . 'strobe/StrobeMediaPlayback.swf';
-						$flashvars  = 'src=' . urlencode( $videoURLmbr ) . '&autoPlay=false' . $posterVar;
-
-						$htmlCode .= '<object class="videoPlayer" width="' . $vWidth . '" height="' . $vHeight . '" type="application/x-shockwave-flash" data="' . $player_url . '"> <param name="movie" value="' . $player_url . '" /><param name="flashvars" value="' . $flashvars . '" /><param name="allowFullScreen" value="true" /><param name="allowscriptaccess" value="always" /><param name="wmode" value="direct" /></object>';
-					} else {
-						$htmlCode .= 'Stream not found!';
-					}
-
-					if ( $showEmbed ) {
-						$embedCode  = htmlspecialchars( $htmlCode );
-						$embedCode .= htmlspecialchars( '<br><a href="' . $videoURL . '">Download Video File</a> (right click and Save As..)' );
-
-						$htmlCode .= '<br><h5>Embed Flash Video Code (Copy & Paste to your Page)</h5>';
-						$htmlCode .= $embedCode;
-					}
-
-					break;
-
-				case 'html5':
-					$videoAdaptive = get_post_meta( $video_id, 'video-adaptive', true );
-					if ( $videoAdaptive ) {
-						$videoAlts = $videoAdaptive;
-					} else {
-						$videoAlts = array();
-					}
-
-					foreach ( array( 'high', 'mobile' ) as $frm ) {
-						if ( is_array( $videoAlts ) ) {
-							if ( array_key_exists( $frm, $videoAlts ) ) {
-								if ( $alt = $videoAlts[ $frm ] ) {
-									if ( file_exists( $alt['file'] ) ) { // conversion must exist
-										if ( filesize( $alt['file'] ) > 0 ) {
-											$videoURL  = self::path2url( $alt['file'] );
-											$videoType = $alt['type'];
-											$width     = $alt['width'];
-											$height    = $alt['height'];
-											break;
-										}
-									}
-								}
-							}
-						}
-					};
-
-					// backup: use original if mp4
-					if ( ! ($videoURL ?? '') ) {
-						$videoPath = get_post_meta( $video_id, 'video-source-file', true );
-						$ext       = pathinfo( $videoPath, PATHINFO_EXTENSION );
-
-						if ( $ext == 'mp4' ) {
-							$videoURL  = self::path2url( $videoPath );
-							$videoType = 'video/mp4';
-
-							$width  = $vWidth;
-							$height = $vHeight;
-
-							$htmlCode .= '<!-- VideoShareVOD: HTML5 - Using original MP4 as no valid conversion is available, yet -->';
-						} else {
-							$htmlCode .= '<!-- VideoShareVOD: HTML5 - Original is not MP4 and no valid conversion is available, yet -->';
-						}
-					} else {
-						$htmlCode .= "<!-- VideoShareVOD: HTML5 - $videoType / $videoURL / $width x $height -->";
-					}
-
-					if ( !isset($videoURL) ) {
-						$htmlCode .= __( 'No HTML5 format (mp4) is currently available for this video! Conversion processing takes some time. If issue persists, contact site administrator because proper FFmpeg version & configuration, file permissions or process limits may not be available on current web host.', 'video-share-vod' );
-						self::convertProcessQueue();
-					}
-
-					if ( isset( $videoURL ) ) {
-						
-						$imagePath = get_post_meta( $video_id, 'video-snapshot', true );
-						if ( $imagePath )  if ( file_exists( $imagePath ) ) $imageURL   = self::path2url( $imagePath );
-					
-						$htmlCode .= do_shortcode( '[videowhisper_player_html source="' . $videoURL . '" source_type="' . $videoType . '" poster="' . $imageURL . '" width="' . $vWidth . '" height="' . $vHeight . '" id="' . $video_id . '" fallback_enabled ="' . $atts['fallback_enabled'] . '"]' );
-
-						if ( $showEmbed ) {
-							$htmlCode .= do_shortcode( '[videowhisper_embed_code source="' . $videoURL . '" source_type="' . $videoType . '" poster="' . $imageURL . '" width="' . $vWidth . '" height="' . $vHeight . '" id="' . $video_id . '"]' );
-						}
-					}
-
-					break;
-
-				case 'html5-mobile':
-					// only mobile sources
-
-					$videoAdaptive = get_post_meta( $video_id, 'video-adaptive', true );
-					if ( $videoAdaptive ) {
-						$videoAlts = $videoAdaptive;
-					} else {
-						$videoAlts = array();
-					}
-
-					if ( is_array( $videoAlts ) ) {
-						if ( array_key_exists( 'mobile', $videoAlts ) ) {
-							if ( $alt = $videoAlts['mobile'] ) {
-								if ( file_exists( $alt['file'] ) ) {
-									if ( filesize( $alt['file'] ) > 0 ) {
-										$videoURL  = self::path2url( $alt['file'] );
-										$videoType = $alt['type'];
-										$width     = $alt['width'];
-										$height    = $alt['height'];
-
-									} else {
-										$htmlCode .= 'Mobile adaptive format file is empty for this video: ' . $alt['file'];
-									}
-								} else {
-									$htmlCode .= 'Mobile adaptive format file missing for this video: ' . $alt['file'];
-								}
-							} else {
-												$htmlCode .= 'Mobile adaptive format missing for this video!';
-							}
-						} else {
-												$htmlCode .= 'Mobile adaptive format key missing for this video and configured for playback.';
-						}
-					}
-
-					if ( ( $videoURL ) ) {
-						$htmlCode .= do_shortcode( '[videowhisper_player_html source="' . $videoURL . '" source_type="' . $videoType . '" poster="' . $imageURL . '" width="' . $vWidth . '" height="' . $vHeight . '" id="' . $video_id . '"]' );
-					}
-
-					break;
-
-				case 'html5-hls':
-					// use conversion
-
-					$videoAdaptive = get_post_meta( $video_id, 'video-adaptive', true );
-					if ( $videoAdaptive ) {
-						$videoAlts = $videoAdaptive;
-					} else {
-						$videoAlts = array();
-					}
-
-					foreach ( array( 'high', 'mobile' ) as $frm ) {
-						if ( is_array( $videoAlts ) ) {
-							if ( array_key_exists( $frm, $videoAlts ) ) {
-								if ( $alt = $videoAlts[ $frm ] ) {
-									if ( file_exists( $alt['file'] ) ) {
-										$stream    = self::path2stream( $alt['file'] );
-										$videoType = $alt['type'];
-										$width     = $alt['width'];
-										$height    = $alt['height'];
-										break;
-
-									}
-								}
-							}
-						}
-					}
-
-					if ( ! $stream ) {
-						$htmlCode .= 'HLS: Mobile adaptive format missing for this video!';
-					}
-
-					if ( $stream ) {
-						$stream = 'mp4:' . $stream;
-
-						if ( $options['hlsServer'] ) {
-							// hls
-							$streamURL2   = $options['hlsServer'] . '_definst_/' . $stream . '/playlist.m3u8';
-							$source_type2 = 'application/x-mpegURL';
-
-							// mpeg
-							$streamURL3   = $options['hlsServer'] . '_definst_/' . $stream . '/manifest.mpd';
-							$source_type3 = 'application/dash+xml';
-						} $htmlCode .= 'HLS: No HLS server configured!';
-
-						// use static .ts segments if available
-						if ( $options['convertHLS'] ) {
-							$source      = $videoURLmbr = site_url() . '/mbr/hls/' . $video_id . '.m3u8';
-							$source_type = $source_alt_type = 'application/x-mpegURL';
-						} else {
-							$source      = $streamURL2;
-							$source_type = $source_type2;
-						}
-
-						$htmlCode .= do_shortcode( '[videowhisper_player_html source_alt="' . $videoURLmbr . '" source_alt_type="' . $source_alt_type . '" source="' . $source . '" source_type="' . $source_type . '" source2="' . $streamURL2 . '" source_type2="' . $source_type2 . '" source3="' . $streamURL3 . '" source_type3="' . $source_type3 . '"  poster="' . $imageURL . '" width="' . $vWidth . '" height="' . $vHeight . '" id="' . $video_id . '"]' );
-
-					} else {
-						$htmlCode .= 'HLS: Stream not found!';
-					}
-
-					break;
-
-				default:
-					$htmlCode .= 'Player not found:' . $player;
-
-			}
-
-				return $htmlCode . self::poweredBy();
-		}
-
-
 		// ! Custom Post Pages
 
 		static function single_template( $single_template ) {
@@ -3254,7 +1510,6 @@ EOT;
 		}
 
 
-
 		static function the_content( $content ) {
 			if ( ! is_single() ) {
 				return $content;
@@ -3265,6 +1520,25 @@ EOT;
 
 			if ( get_post_type( $postID ) != $options['custom_post'] ) {
 				return $content;
+			}
+
+			// Playground fixtures deliberately have no source video. Show their
+			// full static poster rather than enqueueing a player or a conversion.
+			if ( ! empty( $options['playgroundDemo'] ) && get_post_meta( $postID, 'vwvs_playground_demo_key', true ) ) {
+				$preview_path = get_post_meta( $postID, 'vwvs_playground_demo_preview', true );
+				$preview      = '';
+				if ( $preview_path && file_exists( $preview_path ) ) {
+					$preview = '<p><img class="vwvs-playground-static-preview" src="' . esc_url( self::path2url( $preview_path ) ) . '" alt="' . esc_attr( get_the_title( $postID ) ) . '"></p>';
+				}
+
+				$videos_page_id = absint( $options['p_videowhisper_videos'] ?? 0 );
+				$videos_url     = $videos_page_id ? get_permalink( $videos_page_id ) : home_url( '/videos/' );
+				return '<div class="vwvs-playground-static ui segment">'
+					. '<p><strong>' . esc_html__( 'Static Playground video sample', 'video-share-vod' ) . '</strong></p>'
+					. $preview
+					. '<p>' . esc_html__( 'This card demonstrates the VOD directory with a supplied poster only. It intentionally does not contain a video file, start playback, run FFmpeg, or contact an external video service.', 'video-share-vod' ) . '</p>'
+					. '<p><a class="button" href="' . esc_url( $videos_url ) . '">' . esc_html__( 'Back to videos', 'video-share-vod' ) . '</a></p>'
+					. '</div>';
 			}
 
 			if ( $options['videoWidth'] ) {
@@ -3289,19 +1563,19 @@ EOT;
 					if ( class_exists( 'VWliveStreaming' ) ) {
 						if ( $options['vwls_channel'] ) {
 
-							$channelID = $wpdb->get_var( $wpdb->prepare( "SELECT ID FROM $wpdb->posts WHERE post_name = %s and post_type='channel' LIMIT 0,1", $term->slug ) );
+				// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Prepared channel lookup is scoped to a rendered playlist term.
+				$channelID = $wpdb->get_var( $wpdb->prepare( "SELECT ID FROM $wpdb->posts WHERE post_name = %s and post_type='channel' LIMIT 0,1", $term->slug ) );
 
 							if ( $channelID ) {
-								$addCode .= ' <a title="' . __( 'Channel', 'video-share-vod' ) . ': ' . $term->name . '" class="videowhisper_playlist_channel button g-btn type_red size_small mk-button dark-color  mk-shortcode two-dimension small ui tag label" href="' . get_post_permalink( $channelID ) . '">' . $term->name . ' Channel</a> ';
+								$addCode .= ' <a title="' . esc_attr__( 'Channel', 'video-share-vod' ) . ': ' . esc_attr( $term->name ) . '" class="videowhisper_playlist_channel button g-btn type_red size_small mk-button dark-color  mk-shortcode two-dimension small ui tag label" href="' . esc_url( get_post_permalink( $channelID ) ) . '">' . esc_html( $term->name ) . ' ' . esc_html__( 'Channel', 'video-share-vod' ) . '</a> ';
 								$current_user = wp_get_current_user();
 								if ( ! VWliveStreaming::userPaidAccess( $current_user->ID, $channelID ) ) {
-									return '<h4>Paid Channel Video</h4><p>This video is only accessible after paying for channel: <a class="button" href="' . get_permalink( $channelID ) . '">' . $term->slug . '</a></p> <h5>Paid Video Preview</h5>' . do_shortcode( '[videowhisper_preview video="' . $postID . '"]' );
+									return '<h4>' . esc_html__( 'Paid Channel Video', 'video-share-vod' ) . '</h4><p>' . esc_html__( 'This video is only accessible after paying for channel:', 'video-share-vod' ) . ' <a class="button" href="' . esc_url( get_permalink( $channelID ) ) . '">' . esc_html( $term->slug ) . '</a></p> <h5>' . esc_html__( 'Paid Video Preview', 'video-share-vod' ) . '</h5>' . do_shortcode( '[videowhisper_preview video="' . intval( $postID ) . '"]' );
 								}
 							}
 						}
 					}
-
-					$addCode .= ' <a title="' . __( 'Playlist', 'video-share-vod' ) . ': ' . $term->name . '" class="videowhisper_playlist button g-btn type_secondary size_small mk-button dark-color  mk-shortcode two-dimension small ui tag label" href="' . get_term_link( $term->slug, $options['custom_taxonomy'] ) . '">' . $term->name . '</a> ';
+					$addCode .= ' <a title="' . esc_attr__( 'Playlist', 'video-share-vod' ) . ': ' . esc_attr( $term->name ) . '" class="videowhisper_playlist button g-btn type_secondary size_small mk-button dark-color  mk-shortcode two-dimension small ui tag label" href="' . esc_url( get_term_link( $term->slug, $options['custom_taxonomy'] ) ) . '">' . esc_html( $term->name ) . '</a> ';
 
 				}
 				$addCode .= '</span>';
@@ -3313,19 +1587,19 @@ EOT;
 				$views = 0;
 			}
 
-			$addCode .= '<span class="videowhisper_views ui label pointing up">' . __( 'Video Views', 'video-share-vod' ) . ': ' . $views . '</span>';
+			$addCode .= '<span class="videowhisper_views ui label pointing up">' . esc_html__( 'Video Views', 'video-share-vod' ) . ': ' . esc_html( $views ) . '</span>';
 
 			// ! show reviews
 			if ( $options['rateStarReview'] ) {
 				// tab : reviews
 				if ( shortcode_exists( 'videowhisper_review' ) ) {
-					$addCode .= '<h3>' . __( 'My Review', 'video-share-vod' ) . '</h3>' . do_shortcode( '[videowhisper_review content_type="video" post_id="' . $postID . '" content_id="' . $postID . '"]' );
+					$addCode .= '<h3>' . esc_html__( 'My Review', 'video-share-vod' ) . '</h3>' . do_shortcode( '[videowhisper_review content_type="video" post_id="' . $postID . '" content_id="' . $postID . '"]' );
 				} else {
 					$addCode .= 'Warning: shortcodes missing. Plugin <a target="_plugin" href="https://wordpress.org/plugins/rate-star-review/">Rate Star Review</a> should be installed and enabled or feature disabled.';
 				}
 
 				if ( shortcode_exists( 'videowhisper_reviews' ) ) {
-					$addCode .= '<h3>' . __( 'Reviews', 'video-share-vod' ) . '</h3>' . do_shortcode( '[videowhisper_reviews post_id="' . $postID . '"]' );
+					$addCode .= '<h3>' . esc_html__( 'Reviews', 'video-share-vod' ) . '</h3>' . do_shortcode( '[videowhisper_reviews post_id="' . $postID . '"]' );
 				}
 			}
 
@@ -3347,7 +1621,7 @@ EOT;
 
 			$channel = get_post( $postID );
 
-			$addCode = '<div class="w-actionbox color_alternate"><h3>' . __( 'Channel Playlist', 'video-share-vod' ) . '</h3> ' . '[videowhisper_videos menu="0" playlist="' . $channel->post_name . '"] </div>';
+			$addCode = '<div class="w-actionbox color_alternate"><h3>' . esc_html__( 'Channel Playlist', 'video-share-vod' ) . '</h3> ' . '[videowhisper_videos menu="0" playlist="' . esc_attr( $channel->post_name ) . '"] </div>';
 
 			return $addCode . $content;
 
@@ -3368,16 +1642,17 @@ EOT;
 			$tvshow = get_post( $postID );
 
 			$imageCode         = '';
+			$post_featured_image = '';
 			$post_thumbnail_id = get_post_thumbnail_id( $postID );
 			if ( $post_thumbnail_id ) {
 				$post_featured_image = wp_get_attachment_image_src( $post_thumbnail_id, 'featured_preview' );
 			}
 
 			if ( $post_featured_image ) {
-				$imageCode = '<IMG style="padding-bottom: 20px; padding-right:20px" SRC ="' . $post_featured_image[0] . '" WIDTH="' . $post_featured_image[1] . '" HEIGHT="' . $post_featured_image[2] . '" ALIGN="LEFT">';
+				$imageCode = '<IMG style="padding-bottom: 20px; padding-right:20px" SRC ="' . esc_url( esc_attr( $post_featured_image )[0]) . '" WIDTH="' . esc_attr( $post_featured_image[1] ) . '" HEIGHT="' . esc_attr( $post_featured_image[2] ) . '" ALIGN="LEFT">';
 			}
 
-			$addCode = '<br style="clear:both"><div class="w-actionbox color_alternate"><h3>' . __( 'Episodes', 'video-share-vod' ) . '</h3> ' . '[videowhisper_videos menu="0" playlist="' . $tvshow->post_name . '" select_category="0"] </div>';
+			$addCode = '<br style="clear:both"><div class="w-actionbox color_alternate"><h3>' . esc_html__( 'Episodes', 'video-share-vod' ) . '</h3> ' . '[videowhisper_videos menu="0" playlist="' . esc_attr( $tvshow->post_name ) . '" select_category="0"] </div>';
 
 			return $imageCode . $content . $addCode;
 
@@ -3401,7 +1676,7 @@ EOT;
 			$lastCleanFile = $options['uploadsPath'] . '/' . $action . '.txt';
 
 			if ( ! file_exists( $dir = dirname( $lastCleanFile ) ) ) {
-				mkdir( $dir );
+				wp_mkdir_p( $dir );
 			} elseif ( file_exists( $lastCleanFile ) ) {
 				$lastClean = file_get_contents( $lastCleanFile );
 			}
@@ -3575,8 +1850,8 @@ EOT;
 
 			$sourceExt = pathinfo( $videoPath, PATHINFO_EXTENSION );
 
-			$videoWidthM  = $videoWidth = get_post_meta( $post_id, 'video-width', true );
-			$videoHeightM = $videoHeight = get_post_meta( $post_id, 'video-height', true );
+			$videoWidthM  = $videoWidth = intval( get_post_meta( $post_id, 'video-width', true ) );
+			$videoHeightM = $videoHeight = intval( get_post_meta( $post_id, 'video-height', true ) );
 			if ( $verbose ) {
 				echo "<BR>" . esc_html( "width, height: $videoWidth, $videoHeight" );
 			}
@@ -3627,7 +1902,7 @@ EOT;
 				if ( is_array( $videoAdaptive ) ) {
 					$videoAlts = $videoAdaptive;
 				} else {
-					$videoAlts = unserialize( $videoAdaptive );
+					$videoAlts = unserialize( $videoAdaptive, array( 'allowed_classes' => false ) );
 				}
 			} else {
 				$videoAlts = array();
@@ -3708,7 +1983,7 @@ EOT;
 					$oldFile = $videoAlts['preview']['file'];
 					if ( $oldFile ) {
 						if ( file_exists( $oldFile ) ) {
-													unlink( $oldFile );
+													wp_delete_file( $oldFile );
 						}
 					}
 
@@ -3755,7 +2030,7 @@ EOT;
 					
 					if ( $oldFile ) {
 						if ( file_exists( $oldFile ) ) {
-													unlink( $oldFile );
+													wp_delete_file( $oldFile );
 						}
 					}
 
@@ -3815,7 +2090,7 @@ EOT;
 					$oldFile = $videoAlts['high']['file'];
 					if ( $oldFile ) {
 						if ( file_exists( $oldFile ) ) {
-													unlink( $oldFile );
+													wp_delete_file( $oldFile );
 						}
 					}
 
@@ -3824,9 +2099,7 @@ EOT;
 			}
 
 			if ( $verbose ) {
-				echo '<h4>Conversion Formats</h4><pre>';
-				var_dump( $formats );
-				echo '</pre>';
+				echo '<h4>Conversion Formats</h4><pre>' . esc_html( wp_json_encode( $formats, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES ) ) . '</pre>';
 			}
 
 				// hook formats
@@ -3853,7 +2126,7 @@ EOT;
 						if ( $oldFile ) {
 							if ( $oldFile != $alt['file'] ) {
 								if ( file_exists( $oldFile ) ) {
-									unlink( $oldFile );
+									wp_delete_file( $oldFile );
 								}
 							}
 						}
@@ -3893,19 +2166,19 @@ EOT;
 										$files = glob( $alt['hls'] . '/*' ); // get all file names
 										foreach ( $files as $file ) { // iterate files
 											if ( is_file( $file ) ) {
-												unlink( $file ); // delete file
+												wp_delete_file( $file ); // delete file
 											}
 										}
 									}
 
-									unlink( $alt['hls'] );
+									wp_delete_file( $alt['hls'] );
 								}
 							}
 
 							if ( !isset($alt['noHLS']) || !$alt['noHLS'] ) {
 								$newF = $path . '/' . $post_id . '_' . $alt['id'] . '_' . md5( uniqid( $post_id . $alt['id'], true ) );
 								if ( ! file_exists( $newF ) ) {
-									mkdir( $newF );
+									wp_mkdir_p( $newF );
 								}
 
 								$alt['hls'] = $newF;
@@ -3979,9 +2252,7 @@ EOT;
 					update_post_meta( $post_id, 'convert-queued', time() );
 
 			if ( $verbose ) {
-				echo '<h4>All Video Formats</h4><pre>';
-				var_dump( $videoAlts );
-				echo '</pre>';
+				echo '<h4>All Video Formats</h4><pre>' . esc_html( wp_json_encode( $videoAlts, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES ) ) . '</pre>';
 			}
 
 		}
@@ -4016,7 +2287,7 @@ EOT;
 				return false;
 			}
 
-			return unserialize( file_get_contents( $path ) );
+			return unserialize( file_get_contents( $path ), array( 'allowed_classes' => false ) );
 		}
 
 
@@ -4096,7 +2367,7 @@ EOT;
 
 					$uploadsPath = $options['uploadsPath'];
 					if ( ! file_exists( $uploadsPath ) ) {
-						mkdir( $uploadsPath );
+						wp_mkdir_p( $uploadsPath );
 					}
 					$lastConversionPath = $uploadsPath . '/lastConversion.txt';
 
@@ -4250,6 +2521,10 @@ EOT;
 				list($width, $height) = self::generateThumbnail( $imagePath, $thumbPath );
 			}
 
+			// Snapshot generation updates post metadata. Reload it before attaching media or posting activity.
+			$imagePath = get_post_meta( $post_id, 'video-snapshot', true );
+			$thumbPath = get_post_meta( $post_id, 'video-thumbnail', true );
+
 			if ( $verbose ) {
 				if (!file_exists($imagePath)) echo '<BR>Image file does not exist: ' . esc_html($imagePath);
 				if (!file_exists($thumbPath)) echo '<BR>Thumb file does not exist: ' . esc_html($thumbPath);
@@ -4266,7 +2541,7 @@ EOT;
 					$wp_filetype = wp_check_filetype( basename( $imagePath ), null );
 
 					$attachment = array(
-						'guid'           => $imagePath,
+						'guid'           => self::path2url( $imagePath ),
 						'post_mime_type' => $wp_filetype['type'],
 						'post_title'     => preg_replace( '/\.[^.]+$/', '', basename( $imagePath, '.jpg' ) ),
 						'post_content'   => '',
@@ -4291,40 +2566,14 @@ EOT;
 				wp_update_attachment_metadata( $attach_id, $attach_data );
 
 				if ( $verbose ) {
-					var_dump( $attach_data );
+					echo '<pre>' . esc_html( wp_json_encode( $attach_data, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES ) ) . '</pre>';
 				}
 
 				if ( $verbose ) {
 					echo '<BR>' . esc_html( "Post $post_id Thumbnail: $attach_id - $imagePath" );
 				}
 				
-			// BuddyPress Activity			
-			$activity_id = get_post_meta( $post_id, 'bp_activity_id', true );
-			if (!$activity_id) if ( function_exists( 'bp_activity_add' ) && ( $options['bpActivityInsert'] ?? false ) ) 
-			{	
-			$post = get_post($post_id);		
-			$user = get_userdata( $post->post_author );
-			$args = array(
-				'action'       => '<a href="' . bp_members_get_user_url( $post->post_author ) . '">' . sanitize_text_field( $user->display_name ) . '</a> ' . __( 'posted a new video', 'video-share-vod' ) . ': <a href="' . get_permalink( $post_id ) . '">' . esc_html( $post->post_title )  . '</a>  ',
-				'component'    => 'videos-share-vod',
-				'type'         => 'video_new',
-				'primary_link' => get_permalink( $post_id ),
-				'user_id'      => $post->post_author,
-				'item_id'      => $post_id,
-				'content'      => '<a href="' . get_permalink( $post_id ) . '">' . get_the_post_thumbnail( $post_id, array( 150, 150 ), array( 'class' => 'ui small rounded spaced image' ) ) . '</a>',
-			);
-
-			$activity_id = bp_activity_add( $args );			
-			update_post_meta( $post_id, 'bp_activity_id', $activity_id );
-			
-				if ( $verbose ) 
-				{
-					echo "<br>BP activity post:";
-					var_dump($args);
-				}
-			}
-			
-				if ( $verbose ) echo "<br>BP activity #" . $activity_id;
+			self::sync_buddypress_activity( $post_id );
 
 			}
 
@@ -4334,6 +2583,45 @@ EOT;
 			*/
 			// do any conversions after detection
 			self::convertVideo( $post_id );
+		}
+
+		static function sync_buddypress_activity( $post_id ) {
+			$options = get_option( 'VWvideoShareOptions' );
+			if ( ! function_exists( 'bp_activity_add' ) || empty( $options['bpActivityPost'] ) || empty( $options['bpActivityInsert'] ) ) return;
+			$post = get_post( $post_id );
+			if ( ! $post || $post->post_type !== $options['custom_post'] || 'publish' !== $post->post_status || ! $post->post_author ) return;
+			$thumbnail_path = get_post_meta( $post_id, 'video-thumbnail', true );
+			$thumbnail_url = $thumbnail_path && file_exists( $thumbnail_path ) ? self::path2url( $thumbnail_path ) : get_the_post_thumbnail_url( $post_id, 'thumbnail' );
+			if ( ! $thumbnail_url ) return;
+			$thumbnail_hash = md5( $thumbnail_url );
+			$activity_id = absint( get_post_meta( $post_id, 'bp_activity_id', true ) );
+			if ( $activity_id && hash_equals( (string) get_post_meta( $post_id, '_vwvs_bp_activity_thumbnail', true ), $thumbnail_hash ) ) return;
+			$user = get_userdata( $post->post_author );
+			if ( ! $user ) return;
+			$permalink = get_permalink( $post_id );
+			$thumbnail = '<a href="' . esc_url( $permalink ) . '"><img src="' . esc_url( $thumbnail_url ) . '" width="150" height="150" class="ui small rounded spaced image" alt="' . esc_attr( $post->post_title ) . '"></a>';
+			if ( ! ( $activity_id && function_exists( 'bp_activity_update' ) && bp_activity_update( array( 'id' => $activity_id, 'content' => $thumbnail ) ) ) ) {
+				$args = array(
+					'action'       => '<a href="' . esc_url( bp_members_get_user_url( $post->post_author ) ) . '">' . esc_html( $user->display_name ) . '</a> ' . esc_html__( 'posted a new video', 'video-share-vod' ) . ': <a href="' . esc_url( $permalink ) . '">' . esc_html( $post->post_title ) . '</a>',
+					'component'    => 'videos-share-vod',
+					'type'         => 'video_new',
+					'primary_link' => $permalink,
+					'user_id'      => $post->post_author,
+					'item_id'      => $post_id,
+					'content'      => $thumbnail,
+				);
+				$activity_id = bp_activity_add( $args );
+				if ( $activity_id ) update_post_meta( $post_id, 'bp_activity_id', $activity_id );
+			}
+			if ( $activity_id ) update_post_meta( $post_id, '_vwvs_bp_activity_thumbnail', $thumbnail_hash );
+		}
+
+		static function sync_buddypress_activities() {
+			$options = get_option( 'VWvideoShareOptions' );
+			if ( empty( $options['bpActivityPost'] ) || empty( $options['bpActivityInsert'] ) || empty( $options['bpActivityRepairSchedule'] ) || 'hourly' !== $options['bpActivityRepairSchedule'] ) return;
+			// phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_key -- Scheduled repair intentionally selects only recent posts with thumbnails.
+			$videos = get_posts( array( 'post_type' => $options['custom_post'], 'post_status' => 'publish', 'posts_per_page' => 20, 'orderby' => 'date', 'order' => 'DESC', 'meta_key' => 'video-thumbnail', 'meta_compare' => 'EXISTS', 'fields' => 'ids' ) );
+			foreach ( $videos as $video_id ) self::sync_buddypress_activity( $video_id );
 		}
 
 
@@ -4516,6 +2804,10 @@ EOT;
 
 
 		static function vw_ls_manage_channels_head( $val ) {
+			// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- This only selects a read-only frontend management view.
+			if ( ! empty( $_REQUEST['manageVideos'] ) ) {
+				return '';
+			}
 			return do_shortcode( '[videowhisper_postvideos_process post_type="channel"]' );
 		}
 
@@ -4538,6 +2830,22 @@ EOT;
 		}
 
 
+		/**
+		 * Format an elapsed timestamp for the live-stream activity table.
+		 *
+		 * @param int $seconds Elapsed seconds.
+		 * @return string
+		 */
+		static function formatLiveStreamAge( $seconds ) {
+			$seconds = absint( $seconds );
+			if ( $seconds < 30 ) {
+				return 'LIVE';
+			}
+
+			return sprintf( '%d%s%d%s%d%s', floor( $seconds / 86400 ), 'd ', floor( $seconds / 3600 ) % 24, 'h ', floor( $seconds / 60 ) % 60, 'm' );
+		}
+
+
 		static function humanFilesize( $bytes, $decimals = 2 ) {
 			$sz     = 'BKMGTP';
 			$factor = floor( ( strlen( $bytes ) - 1 ) / 3 );
@@ -4551,7 +2859,13 @@ EOT;
 				$Protocol = 'https://';
 			}
 
-			$host = $_SERVER['HTTP_HOST'] ?? ($_SERVER['SERVER_NAME'] ?? parse_url( get_site_url(), PHP_URL_HOST)); 
+			$host = isset( $_SERVER['HTTP_HOST'] ) ? sanitize_text_field( wp_unslash( $_SERVER['HTTP_HOST'] ) ) : '';
+			if ( ! $host && isset( $_SERVER['SERVER_NAME'] ) ) {
+				$host = sanitize_text_field( wp_unslash( $_SERVER['SERVER_NAME'] ) );
+			}
+			if ( ! $host ) {
+				$host = wp_parse_url( get_site_url(), PHP_URL_HOST );
+			}
 			$url = $Protocol . $host . '/';
 
 			// on godaddy hosting uploads is in different folder like /var/www/clients/ ..
@@ -4567,8 +2881,10 @@ EOT;
 			}
 
 			// under document root
-			if ( strstr( $file, $_SERVER['DOCUMENT_ROOT'] ) ) {
-				return $url . str_replace( $_SERVER['DOCUMENT_ROOT'], '', $file );
+			$document_root = isset( $_SERVER['DOCUMENT_ROOT'] ) ? sanitize_text_field( wp_unslash( $_SERVER['DOCUMENT_ROOT'] ) ) : '';
+			$document_root = untrailingslashit( $document_root );
+			if ( $document_root && strstr( $file, $document_root ) ) {
+				return $url . str_replace( $document_root, '', $file );
 			}
 
 			return $url . $file;
@@ -4614,20 +2930,18 @@ EOT;
 				$lastClean = file_get_contents( $lastFile );
 			}
 
-			// cleaned recently
-			if ( $lastClean > time() - 3600 ) {
+			// cleaned recently (throttle to 10h minimum interval)
+			if ( $lastClean > time() - 36000 ) {
 				return;
 			}
 
 			// start clean
 
 			// save time
-			$myfile = fopen( $lastFile, 'w' );
-			if ( ! $myfile ) {
+			$filesystem = self::filesystem();
+			if ( ! $filesystem || ! $filesystem->put_contents( $lastFile, (string) time(), FS_CHMOD_FILE ) ) {
 				return;
 			}
-			fwrite( $myfile, time() );
-			fclose( $myfile );
 
 			// scan files and clean
 			$folder         = $options['importPath'];
@@ -4645,7 +2959,7 @@ EOT;
 				}
 
 				if ( filemtime( $folder . $fileName ) < $expirationTime ) {
-					unlink( $folder . $fileName );
+					wp_delete_file( $folder . $fileName );
 				}
 			}
 
@@ -4665,15 +2979,35 @@ EOT;
 
 			self::importFilesClean();
 
+			// check if folder is web-accessible (under webroot, upload dir, or home path)
+			require_once ABSPATH . 'wp-admin/includes/file.php';
+			$upload_dir       = wp_upload_dir();
+			$document_root = isset( $_SERVER['DOCUMENT_ROOT'] ) ? sanitize_text_field( wp_unslash( $_SERVER['DOCUMENT_ROOT'] ) ) : '';
+			$folderAccessible = (
+				strstr( $folder, $upload_dir['basedir'] ) !== false ||
+				strstr( $folder, get_home_path() ) !== false ||
+				( $document_root && strstr( $folder, $document_root ) !== false )
+			);
+
 			$htmlCode = '';
+			$import_requested = isset( $_POST['import'] ) && 'Import' === sanitize_text_field( wp_unslash( $_POST['import'] ) );
+			$delete_requested = isset( $_POST['delete'] ) && 'Delete' === sanitize_text_field( wp_unslash( $_POST['delete'] ) );
+			$import_files     = isset( $_POST['importFiles'] ) ? array_map( 'sanitize_file_name', (array) wp_unslash( $_POST['importFiles'] ) ) : array();
+
+			if ( $import_requested || $delete_requested ) {
+				$nonce = isset( $_POST['vwvs_import_nonce'] ) ? sanitize_text_field( wp_unslash( $_POST['vwvs_import_nonce'] ) ) : '';
+				if ( ! wp_verify_nonce( $nonce, 'vwvs_import_files' ) ) {
+					return '<div class="ui negative message">' . esc_html__( 'Invalid import request.', 'video-share-vod' ) . '</div>';
+				}
+			}
 
 			// import files
-			if ( $_POST['import'] ) {
+			if ( $import_requested ) {
 
-					$importFiles = isset( $_POST['importFiles'] ) ? (array) $_POST['importFiles'] : array();
+						$importFiles = $import_files;
 				if ( count( $importFiles ) ) {
 
-					$owner = (int) $_POST['owner'];
+						$owner = isset( $_POST['owner'] ) ? absint( wp_unslash( $_POST['owner'] ) ) : 0;
 
 					$current_user = wp_get_current_user();
 
@@ -4684,7 +3018,7 @@ EOT;
 					}
 
 					// handle one or many playlists
-					$playlist = sanitize_text_field( $_POST['playlist'] );
+						$playlist = isset( $_POST['playlist'] ) ? sanitize_text_field( wp_unslash( $_POST['playlist'] ) ) : '';
 
 					// if csv sanitize as array
 					if ( strpos( $playlist, ',' ) !== false ) {
@@ -4700,7 +3034,7 @@ EOT;
 					}
 
 					// handle one or many tags
-					$tag = sanitize_text_field( $_POST['tag'] );
+						$tag = isset( $_POST['tag'] ) ? sanitize_text_field( wp_unslash( $_POST['tag'] ) ) : '';
 
 					// if csv sanitize as array
 					if ( strpos( $tag, ',' ) !== false ) {
@@ -4711,9 +3045,9 @@ EOT;
 						$tag = $tags;
 					}
 
-					$description = sanitize_textarea_field( $_POST['description'] );
+						$description = isset( $_POST['description'] ) ? sanitize_textarea_field( wp_unslash( $_POST['description'] ) ) : '';
 
-					$category = sanitize_file_name( $_POST['category'] );
+						$category = isset( $_POST['category'] ) ? absint( wp_unslash( $_POST['category'] ) ) : 0;
 
 					foreach ( $importFiles as $fileName ) {
 						// $fileName = sanitize_file_name($fileName);
@@ -4721,7 +3055,7 @@ EOT;
 						if ( ! $ztime = filemtime( $folder . $fileName ) ) {
 							$ztime = time();
 						}
-						$videoName = basename( $fileName, '.' . $ext ) . ' ' . date( 'M j', $ztime );
+						$videoName = basename( $fileName, '.' . $ext ) . ' ' . gmdate( 'M j', $ztime );
 
 						$htmlCode .= self::importFile( $folder . $fileName, $videoName, $owner, $playlist, $category, $tag, $description );
 					}
@@ -4731,14 +3065,13 @@ EOT;
 			}
 
 			// delete files
-			if ( $_POST['delete'] ?? false) {
+			if ( $delete_requested ) {
 
-				$importFiles = isset( $_POST['importFiles'] ) ? (array) $_POST['importFiles'] : array();
+					$importFiles = $import_files;
 				if ( count( $importFiles ) ) {
 					foreach ( $importFiles as $fileName ) {
-						$htmlCode .= '<BR>Deleting ' . $fileName . ' ... ';
-						$fileName  = sanitize_file_name( $fileName );
-						if ( ! unlink( $folder . $fileName ) ) {
+						$htmlCode .= '<BR>Deleting ' . esc_html( $fileName ) . ' ... ';
+						if ( ! wp_delete_file( $folder . $fileName ) ) {
 							$htmlCode .= 'Removing file failed!';
 						} else {
 							$htmlCode .= 'Success.';
@@ -4750,31 +3083,22 @@ EOT;
 			}
 
 			// preview file
-			if ( $preview_name = sanitize_text_field( $_GET['import_preview'] ?? '' ) ) {
-				$ext = pathinfo( $preview_name, PATHINFO_EXTENSION );
+			if ( $preview_name = isset( $_GET['import_preview'] ) ? sanitize_file_name( wp_unslash( $_GET['import_preview'] ) ) : '' ) {
+				$htmlCode .= '<h4>Preview ' . esc_html( $preview_name ) . '</h4>';
 
-				// $preview_name = sanitize_file_name($preview_name);
-				$preview_url = self::path2url( $folder . $preview_name );
-
-				$htmlCode .= '<h4>Preview ' . $preview_name . '</h4>';
-
-				if ( in_array( $ext, array( 'flv', 'f4v' ) ) ) {
-					$player_url = plugin_dir_url( __FILE__ ) . 'strobe/StrobeMediaPlayback.swf';
-					$flashvars  = 'src=' . urlencode( $preview_url ) . '&autoPlay=true&verbose=true';
-
-					$htmlCode .= '<object class="previewPlayer" width="480" height="360" type="application/x-shockwave-flash" data="' . $player_url . '"> <param name="movie" value="' . $player_url . '" /><param name="flashvars" value="' . $flashvars . '" /><param name="allowFullScreen" value="true" /><param name="allowscriptaccess" value="always" /><param name="wmode" value="direct" /></object>';
-				} elseif ( in_array( $ext, array( 'mp4', 'webm', 'ogg' ) ) ) {
-					$htmlCode .= '<video src="' . $preview_url . '" controls>
-  Your browser does not support the video tag.
-</video>';
-
-					if ( $ext != 'mp4' ) {
-						if ( stripos( $_SERVER['HTTP_USER_AGENT'], 'Safari' ) !== false ) {
-							$htmlCode .= '<br>* Video extension may not be supported in Safari. Try <a href="https://brave.com/vid857">Brave</a>, Chrome, Firefox.';
-						}
-					}
+				if ( ! $folderAccessible ) {
+					$htmlCode .= '<div class="notice notice-warning inline"><p><strong>Preview not available:</strong> The import folder is outside the web-accessible directory. Files can be imported but cannot be previewed directly.</p></div>';
 				} else {
-					$htmlCode .= 'Extension not supported: ' . $ext;
+					$ext         = pathinfo( $preview_name, PATHINFO_EXTENSION );
+					$preview_url = self::path2url( $folder . $preview_name );
+
+					if ( in_array( $ext, array( 'flv', 'f4v' ) ) ) {
+						$htmlCode .= 'Flash Player is no longer supported, to handle this extension: ' . esc_html( $ext );
+					} elseif ( in_array( $ext, array( 'mp4', 'webm', 'ogg' ) ) ) {
+						$htmlCode .= '<video src="' . esc_url( $preview_url ) . '" controls>Your browser does not support the video tag.</video>';
+					} else {
+						$htmlCode .= 'Extension not supported: ' . esc_html( $ext );
+					}
 				}
 			}
 
@@ -4818,9 +3142,33 @@ function toggleImportBoxes(source, checkboxes_name) {
   for(var i=0, n=checkboxes.length; i<n; i++)
     checkboxes[i].checked = source.checked;
 }
+function vwImportDuplicateCheck(cb) {
+  if (!cb.checked) return true;
+  var titles = cb.getAttribute("data-imported");
+  return confirm("This file was already imported as: " + titles + "\n\nImporting again will create a duplicate. Continue?");
+}
 </script>';
+
+				// build lookup: filename -> post info for already-imported detection
+				global $wpdb;
+				$importedMap = array();
+					// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Prepared duplicate-detection query is scoped to the current import list.
+					$importMeta  = $wpdb->get_results(
+					$wpdb->prepare(
+						"SELECT pm.post_id, pm.meta_value AS import_file, p.post_title
+						 FROM {$wpdb->postmeta} pm
+						 INNER JOIN {$wpdb->posts} p ON p.ID = pm.post_id
+						 WHERE pm.meta_key = %s AND p.post_type = %s AND p.post_status != 'trash'",
+						'video-import-file',
+						$options['custom_post']
+					)
+				);
+				foreach ( $importMeta as $row ) {
+					$importedMap[ $row->import_file ][] = array( 'post_id' => $row->post_id, 'post_title' => $row->post_title );
+				}
+
 				$htmlCode .= "<table class='widefat videowhisperTable'>";
-				$htmlCode .= '<thead class=""><tr><th><input type="checkbox" onClick="toggleImportBoxes(this,\'importFiles[]\')" /></th><th>File Name</th><th>Preview</th><th>Size</th><th>Date</th></tr></thead>';
+				$htmlCode .= '<thead class=""><tr><th><input type="checkbox" onClick="toggleImportBoxes(this,\'importFiles[]\')" /></th><th>File Name</th><th>Preview</th><th>Size</th><th>Date</th><th>Imported</th></tr></thead>';
 
 				$tN = 0;
 				$tS = 0;
@@ -4831,7 +3179,13 @@ function toggleImportBoxes(source, checkboxes_name) {
 					$tS += $fsize;
 
 					$htmlCode .= '<tr>';
-					$htmlCode .= '<td><input type="checkbox" name="importFiles[]" value="' . $fileName . '"' . ( $fileName == $preview_name ? ' checked' : '' ) . '></td>';
+					$importedPosts = $importedMap[ $fileName ] ?? array();
+					$importedAttr  = '';
+					if ( $importedPosts ) {
+						$importedTitles = implode( ', ', array_column( $importedPosts, 'post_title' ) );
+						$importedAttr   = ' data-imported="' . esc_attr( $importedTitles ) . '" onclick="return vwImportDuplicateCheck(this)"';
+					}
+					$htmlCode .= '<td><input type="checkbox" name="importFiles[]" value="' . $fileName . '"' . ( $fileName == $preview_name ? ' checked' : '' ) . $importedAttr . '></td>';
 					$htmlCode .= "<td>$fileName</td>";
 					$htmlCode .= '<td>';
 					$link      = add_query_arg(
@@ -4842,16 +3196,31 @@ function toggleImportBoxes(source, checkboxes_name) {
 						self::getCurrentURLfull()
 					);
 
-					$htmlCode .= " <a class='ui small button' href='" . esc_url( $link ) . "'>Play</a> ";
+					if ( $folderAccessible ) {
+						$htmlCode .= " <a class='ui small button' href='" . esc_url( $link ) . "'>Play</a> ";
+					} else {
+						$htmlCode .= " <span class='ui small button disabled' title='Preview not available: folder is outside web-accessible directory'>Play</span> ";
+					}
 					echo '</td>';
 					$htmlCode .= '<td>' . self::humanFilesize( $fsize ) . '</td>';
-					$htmlCode .= '<td>' . date( 'jS F Y H:i:s', filemtime( $folder . $fileName ) ) . '</td>';
+					$htmlCode .= '<td>' . gmdate( 'jS F Y H:i:s', filemtime( $folder . $fileName ) ) . '</td>';
+					// Imported column
+					if ( $importedPosts ) {
+						$importLinks = array();
+						foreach ( $importedPosts as $imp ) {
+							$importLinks[] = '<a href="' . esc_url( get_edit_post_link( $imp['post_id'] ) ) . '">' . esc_html( $imp['post_title'] ) . '</a>';
+						}
+						$htmlCode .= '<td>' . implode( ', ', $importLinks ) . '</td>';
+					} else {
+						$htmlCode .= '<td>No</td>';
+					}
 					$htmlCode .= '</tr>';
 				}
-				$htmlCode .= '<tr><td></td><td>' . esc_html( $tN ) . ' files</td><td></td><td>' . self::humanFilesize( $tS ) . '</td><td></td></tr>';
+				$htmlCode .= '<tr><td></td><td>' . esc_html( $tN ) . ' files</td><td></td><td>' . self::humanFilesize( $tS ) . '</td><td></td><td></td></tr>';
 				$htmlCode .= '</table>';
 
 			}
+			$htmlCode .= wp_nonce_field( 'vwvs_import_files', 'vwvs_import_nonce', true, false );
 			return $htmlCode;
 
 		}
@@ -4911,7 +3280,7 @@ function toggleImportBoxes(source, checkboxes_name) {
 
 			$options = get_option( 'VWvideoShareOptions' );
 			if ( ! self::hasPriviledge( $options['shareList'] ) ) {
-				return '<br>' . __( 'You do not have permissions to share videos!', 'video-share-vod' );
+				return '<br>' . esc_html__( 'You do not have permissions to share videos!', 'video-share-vod' );
 			}
 
 			if ( ! file_exists( $path ) ) {
@@ -4934,21 +3303,21 @@ function toggleImportBoxes(source, checkboxes_name) {
 			// uploads/owner/playlist/src/file
 			$dir = $options['uploadsPath'];
 			if ( ! file_exists( $dir ) ) {
-				mkdir( $dir );
+				wp_mkdir_p( $dir );
 			}
 
 			$dir .= '/' . $owner;
 			if ( ! file_exists( $dir ) ) {
-				mkdir( $dir );
+				wp_mkdir_p( $dir );
 			}
 
 			$dir .= '/' . $playlist;
 			if ( ! file_exists( $dir ) ) {
-				mkdir( $dir );
+				wp_mkdir_p( $dir );
 			}
 
 			// $dir .= '/src';
-			// if (!file_exists($dir)) mkdir($dir);
+			// if (!file_exists($dir)) wp_mkdir_p($dir);
 
 			if ( ! $ztime = filemtime( $path ) ) {
 				$ztime = time();
@@ -4961,7 +3330,7 @@ function toggleImportBoxes(source, checkboxes_name) {
 			// $htmlCode .= "<br>Importing $name as $newFile ... ";
 
 			if ( $options['deleteOnImport'] ) {
-				if ( ! rename( $path, $newPath ) ) {
+				if ( ! self::moveFile( $path, $newPath ) ) {
 					$htmlCode .= 'Rename failed. Trying copy ...';
 					if ( ! copy( $path, $newPath ) ) {
 						$htmlCode .= 'Copy also failed. Import failed!';
@@ -4969,7 +3338,7 @@ function toggleImportBoxes(source, checkboxes_name) {
 					}
 					// else $htmlCode .= 'Copy success ...';
 
-					if ( ! unlink( $path ) ) {
+					if ( ! wp_delete_file( $path ) ) {
 						$htmlCode .= 'Removing original file failed!';
 					}
 				}
@@ -4983,7 +3352,7 @@ function toggleImportBoxes(source, checkboxes_name) {
 
 			// $htmlCode .= 'Moved source file ...';
 			$timeZone = get_option( 'gmt_offset' ) * 3600;
-			$postdate = date( 'Y-m-d H:i:s', $ztime + $timeZone );
+			$postdate = gmdate( 'Y-m-d H:i:s', $ztime + $timeZone );
 
 			$post = array(
 				'post_name'    => $name,
@@ -5005,6 +3374,11 @@ function toggleImportBoxes(source, checkboxes_name) {
 				update_post_meta( $post_id, 'video-views', 0 );
 				update_post_meta( $post_id, 'video-lastview', 0 );
 
+				// import tracking: original file identity for duplicate detection
+				update_post_meta( $post_id, 'video-import-file', basename( $path ) );
+				update_post_meta( $post_id, 'video-import-date', $ztime );
+				update_post_meta( $post_id, 'video-import-size', filesize( $newPath ) );
+
 				wp_set_object_terms( $post_id, $playlists, $options['custom_taxonomy'] );
 
 				if ( $tags ) {
@@ -5013,6 +3387,13 @@ function toggleImportBoxes(source, checkboxes_name) {
 
 				if ( $category ) {
 					wp_set_post_categories( $post_id, array( $category ) );
+				} else {
+					// WordPress does not auto-assign the default category to custom post types;
+					// assign it explicitly so every video always has a category.
+					$default_cat = intval( get_option( 'default_category' ) );
+					if ( $default_cat ) {
+						wp_set_post_categories( $post_id, array( $default_cat ) );
+					}
 				}
 
 				self::updateVideo( $post_id, true );
@@ -5021,10 +3402,10 @@ function toggleImportBoxes(source, checkboxes_name) {
 
 					// output
 				if ( $post['post_status'] == 'pending' ) {
-					$htmlCode .= __( 'Video was submitted and is pending approval.', 'video-share-vod' );
+					$htmlCode .= esc_html__( 'Video was submitted and is pending approval.', 'video-share-vod' );
 				} else {
 					
-					$htmlCode .= '<br>' . __( 'Video was published', 'video-share-vod' ) . ': <a href=' . get_post_permalink( $post_id ) . '> #' . $post_id . ' ' . $name . '</a> <br><small>' . __( 'Snapshot, video info and thumbnail will be processed shortly.', 'video-share-vod' ) . '</small><br><b>' . $name . '</b><br><i>' . $description . '</i>';
+					$htmlCode .= '<br>' . esc_html__( 'Video was published', 'video-share-vod' ) . ': <a href=' . get_post_permalink( $post_id ) . '> #' . $post_id . ' ' . $name . '</a> <br><small>' . esc_html__( 'Snapshot, video info and thumbnail will be processed shortly.', 'video-share-vod' ) . '</small><br><b>' . $name . '</b><br><i>' . $description . '</i>';
 					
 				}
 
@@ -5078,7 +3459,7 @@ function toggleImportBoxes(source, checkboxes_name) {
 
 			add_meta_box(
 				'video-post',      // Unique ID
-				__( 'Video Post', 'video-share-vod' ),    // Title
+				esc_html__( 'Video Post', 'video-share-vod' ),    // Title
 				array( 'VWvideoShare', 'post_meta_box' ),   // Callback function
 				'video',         // Admin page (or post type)
 				'normal',         // Context
@@ -5139,32 +3520,16 @@ function toggleImportBoxes(source, checkboxes_name) {
 
 
 		static function getCurrentURL() {
-			//without params
-			$currentURL  = ( @$_SERVER['HTTPS'] == 'on' ) ? 'https://' : 'http://';
-			$currentURL .= $_SERVER['SERVER_NAME'];
+			$request_uri = isset( $_SERVER['REQUEST_URI'] ) ? esc_url_raw( wp_unslash( $_SERVER['REQUEST_URI'] ) ) : '/';
+			$request_path = wp_parse_url( $request_uri, PHP_URL_PATH );
 
-			if ( $_SERVER['SERVER_PORT'] != '80' && $_SERVER['SERVER_PORT'] != '443' ) {
-				$currentURL .= ':' . $_SERVER['SERVER_PORT'];
-			}
-
-			$uri_parts = explode( '?', $_SERVER['REQUEST_URI'], 2 );
-
-			$currentURL .= $uri_parts[0];
-			return $currentURL;
+			return home_url( $request_path ? $request_path : '/' );
 		}
 
 		static function getCurrentURLfull() {
-			//with params
-			$currentURL  = ( @$_SERVER['HTTPS'] == 'on' ) ? 'https://' : 'http://';
-			$currentURL .= $_SERVER['SERVER_NAME'];
+			$request_uri = isset( $_SERVER['REQUEST_URI'] ) ? esc_url_raw( wp_unslash( $_SERVER['REQUEST_URI'] ) ) : '/';
 
-			if ( $_SERVER['SERVER_PORT'] != '80' && $_SERVER['SERVER_PORT'] != '443' ) {
-				$currentURL .= ':' . $_SERVER['SERVER_PORT'];
-			}
-
-			$currentURL .= $_SERVER['REQUEST_URI'];
-
-			return $currentURL;
+			return home_url( $request_uri );
 		}
 
 
@@ -5188,10 +3553,15 @@ function toggleImportBoxes(source, checkboxes_name) {
 		static function adminExport() {
 			$options = self::setupOptions();
 
-			if ( isset( $_POST ) ) {
+				if ( ! empty( $_POST ) ) {
+					// Verify nonce for security
+					if ( ! isset( $_POST['_wpnonce'] ) || ! wp_verify_nonce( sanitize_text_field( wp_unslash( $_POST['_wpnonce'] ) ), 'vw_export_settings' ) ) {
+					wp_die( 'Security check failed. Invalid nonce.' );
+				}
+
 				foreach ( $options as $key => $value ) {
 					if ( isset( $_POST[ $key ] ) ) {
-						$options[ $key ] = trim( sanitize_textarea_field( $_POST[ $key ] ) );
+							$options[ $key ] = trim( sanitize_textarea_field( wp_unslash( $_POST[ $key ] ) ) );
 					}
 				}
 					update_option( 'VWvideoShareOptions', $options );
@@ -5199,25 +3569,24 @@ function toggleImportBoxes(source, checkboxes_name) {
 
 			$this_page = add_query_arg( array( 'page' => 'video-share-export' ), self::getCurrentURL() );
 
-			screen_icon();
-			?>
+						?>
 <h2>Export Videos to Folder</h2>
 	Use this tool to mass export and download videos.
 
-<BR><a class="button" href="<?php echo add_query_arg( array( 'export' => 'current' ), $this_page ); ?>">Export Current</A> Export list of videos from their current location.
-<BR><a class="button" href="<?php echo add_query_arg( array( 'export' => 'download' ), $this_page ); ?>">Export to Download Folder</A> Export after creating links to all videos in a download folder (also uses video name).
-<BR><a class="button" href="<?php echo add_query_arg( array( 'export' => 'download-category' ), $this_page ); ?>">Export to Download Folder by Category</A> Export after creating links to all videos in a download folder organised by category (sub folders).
+<BR><a class="button" href="<?php echo esc_url( add_query_arg( array( 'export' => 'current' ), $this_page ) ); ?>">Export Current</A> Export list of videos from their current location.
+<BR><a class="button" href="<?php echo esc_url( add_query_arg( array( 'export' => 'download' ), $this_page ) ); ?>">Export to Download Folder</A> Export after creating links to all videos in a download folder (also uses video name).
+<BR><a class="button" href="<?php echo esc_url( add_query_arg( array( 'export' => 'download-category' ), $this_page ) ); ?>">Export to Download Folder by Category</A> Export after creating links to all videos in a download folder organised by category (sub folders).
 
 			<?php
 
-			$export = sanitize_file_name( $_GET['export'] );
+				$export = isset( $_GET['export'] ) ? sanitize_file_name( wp_unslash( $_GET['export'] ) ) : '';
 
 			if ( $export ) {
 				echo '<h3>Exporting Current File List</h3>';
 
 				if ( $export == 'download' ) {
 					if ( ! file_exists( $options['exportPath'] ) ) {
-						mkdir( $options['exportPath'], 0777 );
+						wp_mkdir_p( $options['exportPath'] );
 					}
 				}
 
@@ -5262,7 +3631,7 @@ function toggleImportBoxes(source, checkboxes_name) {
 											// remove previous link if exists
 											if ( file_exists( $newPath ) ) {
 												if ( is_link( $newPath ) ) {
-													unlink( $newPath );
+													wp_delete_file( $newPath );
 												}
 											}
 
@@ -5296,13 +3665,13 @@ function toggleImportBoxes(source, checkboxes_name) {
 												$newPath  = $options['exportPath'] . $category . '/' . $newName;
 
 												if ( ! file_exists( $options['exportPath'] . $category ) ) {
-													mkdir( $options['exportPath'] . $category, 0777 );
+													wp_mkdir_p( $options['exportPath'] . $category );
 												}
 
 												// remove previous link if exists
 												if ( file_exists( $newPath ) ) {
 													if ( is_link( $newPath ) ) {
-														unlink( $newPath );
+														wp_delete_file( $newPath );
 													}
 												}
 												if ( ! file_exists( $newPath ) ) {
@@ -5336,6 +3705,7 @@ function toggleImportBoxes(source, checkboxes_name) {
 			?>
 <h3>Export Settings</h3>
 <form method="post" action="<?php echo esc_url( $this_page ); ?>">
+<?php wp_nonce_field( 'vw_export_settings' ); ?>
 
 <h4>Maximum Videos</h4>
 Maximum video number to export
@@ -5367,22 +3737,24 @@ Server path where to create video file links for easy download
 		static function adminLiveStreaming() {
 			 $options = get_option( 'VWvideoShareOptions' );
 
-			screen_icon();
-			?>
+						?>
 
 <h3>Import Archived Channel Videos</h3>
 This allows importing stream archives to playlist of their video channel. <a target="_blank" href="https://videosharevod.com/features/live-streaming/">About Live Streaming...</a><br>
 			<?php
 
-			if ( $channel_name = sanitize_file_name( $_GET['playlist_import'] ) ) {
+				// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- This GET parameter only selects the import form; mutations require its form nonce.
+				if ( $channel_name = isset( $_GET['playlist_import'] ) ? sanitize_file_name( wp_unslash( $_GET['playlist_import'] ) ) : '' ) {
 
 				$url = add_query_arg( array( 'playlist_import' => $channel_name ), admin_url( 'admin.php?page=video-share-ls' ) );
 
 				echo '<form action="' . esc_url( $url ) . '" method="post">';
 				echo '<h4>Import Archived Videos to Playlist <b>' . esc_html( $channel_name ) . '</b></h4>';
-				echo self::importFilesSelect( $channel_name, self::extensions_import(), esc_attr( $options['vwls_archive_path'] ) );
+					// phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Returns the plugin's internally escaped import form markup.
+					echo self::importFilesSelect( $channel_name, self::extensions_import(), $options['vwls_archive_path'] );
 				echo '<INPUT class="button button-primary" TYPE="submit" name="import" id="import" value="Import">';
 				global $wpdb;
+				// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Prepared lookup for the selected live-stream channel.
 				$postID = $wpdb->get_var( $wpdb->prepare( "SELECT ID FROM $wpdb->posts WHERE post_name = %s and post_type='channel' LIMIT 0,1", sanitize_file_name( $channel_name ) ) );
 
 				if ( $postID ) {
@@ -5416,16 +3788,10 @@ This allows importing stream archives to playlist of their video channel. <a tar
 
 			echo '<h4>Recent Activity</h4>';
 
-			function format_age( $t ) {
-				if ( $t < 30 ) {
-					return 'LIVE';
-				}
-				return sprintf( '%d%s%d%s%d%s', floor( $t / 86400 ), 'd ', ( $t / 3600 ) % 24, 'h ', ( $t / 60 ) % 60, 'm' );
-			}
-
 			global $wpdb;
-			$table_name3 = $wpdb->prefix . 'vw_lsrooms';
-			$items       = $wpdb->get_results( "SELECT * FROM `$table_name3` ORDER BY edate DESC LIMIT 0, 100" );
+				$table_name3 = preg_replace( '/[^A-Za-z0-9_$]/', '', $wpdb->prefix . 'vw_lsrooms' );
+				// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- The identifier is strictly normalized from the configured WordPress table prefix; %i is unavailable on the plugin's supported WordPress 5.7 baseline.
+				$items       = $wpdb->get_results( $wpdb->prepare( "SELECT * FROM `$table_name3` ORDER BY edate DESC LIMIT 0, %d", 100 ) );
 			echo "<table class='wp-list-table widefat'><thead><tr><th>Channel</th><th>Videos</th><th>Actions</th><th>Last Access</th><th>Type</th></tr></thead>";
 			if ( $items ) {
 				foreach ( $items as $item ) {
@@ -5437,13 +3803,13 @@ This allows importing stream archives to playlist of their video channel. <a tar
 						$link = add_query_arg( array( 'playlist_import' => $item->name ), admin_url( 'admin.php?page=video-share-ls' ) );
 
 						echo '<td><a class="button button-primary" href="' . esc_url( $link ) . '">Import</a></td>';
-						echo '<td>' . format_age( time() - $item->edate ) . '</td>';
+							echo '<td>' . esc_html( self::formatLiveStreamAge( time() - $item->edate ) ) . '</td>';
 						echo '<td>' . ( $item->type == 2 ? 'Premium' : 'Standard' ) . '</td>';
 						echo '</tr>';
 					}
 				}
 			}
-				echo '<tr><th>Total</th><th colspan="4">' . self::importFilesCount( '', self::extensions_import(), esc_attr( $options['vwls_archive_path'] ) ) . '</th></tr>';
+					echo '<tr><th>Total</th><th colspan="4">' . esc_html( self::importFilesCount( '', self::extensions_import(), $options['vwls_archive_path'] ) ) . '</th></tr>';
 			echo '</table>';
 		}
 
@@ -5481,6 +3847,7 @@ if ( isset( $videoShare ) ) {
 	// cron
 	add_filter( 'cron_schedules', array( &$videoShare, 'cron_schedules' ) );
 	add_action( 'cron_4min_event', array( &$videoShare, 'convertProcessQueue' ) );
+	add_action( 'vwvs_buddypress_activity_repair', array( &$videoShare, 'sync_buddypress_activities' ) );
 
 	add_action( 'init', array( &$videoShare, 'setup_schedule' ) );
 

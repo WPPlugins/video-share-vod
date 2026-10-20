@@ -2,6 +2,10 @@
 /*
 Template Name: Video Share VOD Full Page template
 */
+
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
 ?>
 <!-- VideoShareVOD/template-video.php -->
 <?php get_header(); ?>
@@ -35,7 +39,7 @@ Template Name: Video Share VOD Full Page template
 
 			<?php endwhile; else : ?>
 
-				<p><?php _e( "We couldn't find any video that matched your query. Please try again.", 'video-share-vod' ); ?></p>
+				<p><?php esc_html_e( "We couldn't find any video that matched your query. Please try again.", 'video-share-vod' ); ?></p>
 
 			<?php endif; ?>
 

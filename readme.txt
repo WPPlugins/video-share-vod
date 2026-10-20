@@ -5,12 +5,13 @@ Author URI: https://videowhisper.com
 Plugin Name: Video Share VOD - Turnkey Video Site Builder Script
 Plugin URI: https://videosharevod.com
 Donate link: https://videowhisper.com/hosting/
-Tags: video, share, VOD, player, FFmpeg
+Tags: video on demand, video hosting, pay per view, video gallery, ffmpeg
 License: GPLv2
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
-Requires at least: 5.1
-Tested up to: 6.7
-Stable tag: 2.7
+Requires at least: 5.7
+Requires PHP: 7.4
+Tested up to: 7.1
+Stable tag: trunk
 
 Build your own VOD platform with Video Share VOD, featuring extensive video management, monetization, and HTML5 support.
 
@@ -76,9 +77,8 @@ Special Requirements: This plugin requires FFmpeg access on the web host. Main f
 * HLS playback support
 * HD video support (player adapts to video size)
 * HTML5 native tag player
-* Video.js player with VAST support
+* Video.js player (8.x) with VAST support
 * MediaElement.js (WordPress default video player)
-* Strobe Flash player
 
 = PLupload / HTML5 Video Uploader =
 * Drag & Drop
@@ -158,6 +158,7 @@ For more details see Video Share VOD - Documentation menu after installing plugi
 
 
 == Frequently Asked Questions ==
+
 * Q: How much does this video plugin cost?
 A: This plugin is FREE. 
 
@@ -175,8 +176,37 @@ A: Video On Demand allow users to select and watch/listen to video or audio cont
 * Q: How does a VOD site generate income?
 A: By selling access to individual videos, subscriptions / membership to access all or bundled content and advertising.
 
+= Where do I report security bugs found in this plugin? =
+Please report security bugs found in the source code of the Video Share VOD plugin through the [Patchstack Vulnerability Disclosure Program](https://patchstack.com/database/vdp/9e5fc598-4934-4094-b6af-0e119f47c7fc). The Patchstack team will assist you with verification, CVE assignment, and notify the developers of this plugin.
+
 
 == Changelog ==
+
+= 3.1.9 =
+* Security: bind staged uploads to their uploader and apply video access checks to media playlists and manifests; restrict legacy data readers.
+
+= 3.1.6 =
+* The generated Record Webcam page now uses the selected VideoWhisper recorder
+  app when available, while retaining legacy recorder compatibility.
+* Moved screenshots to SVN assets and updated WordPress.org support metadata.
+
+= 3.1 =
+* Updated Video.js from 7.5.0 to 8.23.7 - latest stable release with improved HLS, performance, and accessibility
+* Updated Fomantic UI (Semantic UI fork) from 2.8.8 to 2.9.4 - improved components, dark mode, and compatibility
+* Updated videojs-contrib-ads to 7.5.2
+* Updated videojs-playlist to 5.2.0
+* Updated videojs-playlist-ui to 5.0.0
+* Updated videojs-contrib-quality-levels to 4.1.0
+* Improved video listing layout: responsive flexbox grid replaces legacy row-break approach
+* Smooth hover card effects (lift and shadow) on video thumbnails in listing
+* Removed redundant data-setup attribute from Video.js player elements to prevent double-initialization
+* Playlist shortcode: player config moved from data-setup HTML attribute to JavaScript initialization options
+* Modernized upload progress bar CSS: replaced 5 vendor-prefixed gradient blocks with standard linear-gradient
+* Removed obsolete -webkit-border-radius and -moz-border-radius vendor prefixes from upload form styles
+* Improved drag & drop upload zone: dashed border, flexbox centering, hover transition for better usability
+
+= 2.7 =
+* Increased security and compatibility with PHP 8.2
 
 = 2.6 =
 * PHP 8 compatibility
@@ -285,3 +315,9 @@ A: By selling access to individual videos, subscriptions / membership to access 
 
 = 1.1.1 =
 * First public release.
+
+
+== Upgrade Notice ==
+
+= 3.1.9 =
+Security update for upload ownership and protected video access. Upload any unfinished legacy staged files again.
