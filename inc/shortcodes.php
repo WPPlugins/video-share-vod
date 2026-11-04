@@ -3181,7 +3181,7 @@ EOCODE;
 
 		wp_enqueue_style( 'jquery-ui-css', dirname( plugin_dir_url( __FILE__ ) ) . '/interface/jquery.ui/jquery-ui.min.css', array(), '1.12.1' );
 		wp_enqueue_style( 'plupload2-widget', dirname( plugin_dir_url( __FILE__ ) ) . '/interface/jquery.ui.plupload/css/jquery.ui.plupload.css', array(), '2.1.9' );
-		wp_enqueue_script( 'plupload2-widget', dirname( plugin_dir_url( __FILE__ ) ) . '/interface/jquery.ui.plupload/jquery.ui.plupload.min.js', array( 'plupload' ), '2.1.9', true );
+		wp_enqueue_script( 'plupload2-widget', dirname( plugin_dir_url( __FILE__ ) ) . '/interface/jquery.ui.plupload/jquery.ui.plupload.min.js', array( 'plupload' ), '3.1.13', true );
 
 		if ( $atts['category'] ) {
 			$categories = '<input type="hidden" name="category" id="category" value="' . $atts['category'] . '"/>';
@@ -3409,7 +3409,8 @@ jQuery(function() {
 
 
 jQuery('#uploader').on('error', function(event, args) {
-			jQuery('#uploader').plupload('notify', 'error', args.error.message);
+			var message = args && args.error && typeof args.error.message === 'string' ? args.error.message : '';
+			jQuery('#uploader').plupload('notify', 'error', plupload.xmlEncode(message));
 			//console.log(args, event);
 							});
 

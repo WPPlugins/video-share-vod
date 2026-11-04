@@ -192,6 +192,10 @@ Please report security bugs found in the source code of the Video Share VOD plug
 
 == Changelog ==
 
+= 3.1.13 =
+* Render uploader filenames, renamed files and error details as text while preserving notification formatting.
+* Include readable widget source and reproducible build instructions for the updated local asset.
+
 = 3.1.12 =
 * Harden Video.js player identifiers and encode player, advertising, playlist and uploader settings as JavaScript data.
 * Keep playlist titles and descriptions intact and handle malformed player attributes safely.
@@ -346,6 +350,9 @@ Please report security bugs found in the source code of the Video Share VOD plug
 
 
 == Upgrade Notice ==
+
+= 3.1.13 =
+Uploader maintenance: filename and error text are escaped in the upload queue. Existing upload ownership, file validation and video access rules are retained.
 
 = 3.1.12 =
 Security maintenance for player initialization and playlist data. Custom player IDs retain ASCII letters, numbers and underscores; review custom selectors that used other characters.

@@ -7,6 +7,11 @@
  * License: http://www.plupload.com/license
  * Contributing: http://www.plupload.com/contributing
  *
+ * VideoWhisper local maintenance (2026-11-05): encode filename/error text
+ * in HTML templates and use text() for renaming. Notification wrappers remain.
+ * Build: npx terser@5.44.1 jquery.ui.plupload.js --compress --mangle
+ * --comments '/Copyright|License/' --output jquery.ui.plupload.min.js
+ *
  * Depends:
  *	jquery.ui.core.js
  *	jquery.ui.widget.js
@@ -470,7 +475,7 @@ _jQuery UI_ widget factory, there are some specifics. See examples below for mor
 					function(up, err) {
 						var message, details = "";
 
-						message = '<strong>' + err.message + '</strong>';
+						message = '<strong>' + plupload.xmlEncode( String( err.message || '' ) ) + '</strong>';
 
 						switch (err.code) {
 							case plupload.FILE_EXTENSION_ERROR:
@@ -507,7 +512,7 @@ _jQuery UI_ widget factory, there are some specifics. See examples below for mor
 								break;
 						}
 
-						message += " <br /><i>" + details + "</i>";
+						message += " <br /><i>" + plupload.xmlEncode( String( details ) ) + "</i>";
 
 						self._trigger( 'error', null, { up: up, error: err } );
 
@@ -1216,10 +1221,10 @@ _jQuery UI_ widget factory, there are some specifics. See examples below for mor
 										return plupload.formatSize( file.size );
 
 									case 'ext':
-										return ext;
+										return plupload.xmlEncode( String( ext ) );
 
 									default:
-										return file[$1] || '';
+										return plupload.xmlEncode( String( file[$1] || '' ) );
 								}
 							}
 						);
@@ -1367,7 +1372,7 @@ _jQuery UI_ widget factory, there are some specifics. See examples below for mor
 									// Rename file and glue extension back on
 									if (e.keyCode === 13) {
 										file.name = nameInput.val() + ext;
-										nameSpan.html( file.name );
+										nameSpan.text( file.name );
 									}
 									nameInput.blur();
 								}
