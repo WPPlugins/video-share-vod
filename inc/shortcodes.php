@@ -1519,7 +1519,6 @@ function outVideoWhisper(e) {
 					'poster'           => '',
 					'width'            => $options['thumbWidth'],
 					'height'           => $options['thumbHeight'],
-					'poster'           => $options['thumbHeight'],
 					'source_alt'       => '',
 					'source'           => '',
 					'source_type'      => '',
@@ -1537,7 +1536,8 @@ function outVideoWhisper(e) {
 				'videowhisper_player_html'
 			);
 
-			$atts = array_map( 'esc_attr', $atts );
+			// Keep data unescaped until its final HTML or JavaScript context.
+			$atts = array_map( static function ( $value ) { return is_scalar( $value ) ? (string) $value : ''; }, $atts );
 			$atts['fallback'] = wp_kses_post( $atts['fallback'] );
 
 			// vertical video: height > width → constrain by height, not width
@@ -1550,7 +1550,7 @@ function outVideoWhisper(e) {
 			}
 
 			// phpcs:ignore WordPress.Security.NonceVerification.Missing,WordPress.Security.NonceVerification.Recommended -- This optional debug selector only changes the rendered player for the current request.
-			if ( ! empty( $_GET['player_html'] ) && $options['allowDebug'] ) {
+			if ( ! empty( $_GET['player_html'] ) && is_string( $_GET['player_html'] ) && $options['allowDebug'] ) {
 				// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- This read-only debug value is sanitized before rendering.
 				$player = sanitize_file_name( wp_unslash( $_GET['player_html'] ) );
 			}
@@ -1559,7 +1559,7 @@ function outVideoWhisper(e) {
 				$player = 'video-js';
 			}
 
-			$htmlCode = "<!-- videowhisper_player_html: $player -->";
+			$htmlCode = '<!-- videowhisper_player_html: ' . esc_html( $player ) . ' -->';
 
 			switch ( $player ) {
 				case 'native':
@@ -1597,11 +1597,12 @@ function outVideoWhisper(e) {
 
 					// wp_enqueue_script('video-js-quality', plugin_dir_url(__FILE__) .'video-js/quality/videojs-contrib-quality-levels.min.js', array( 'video-js') );
 
-					$vast = self::adVAST( $atts['id'] );
+					$vast = self::adVAST( absint( $atts['id'] ) );
 
-					$id = 'vwVid' . $atts['id'];
+					$id = 'vwVid' . preg_replace( '/[^A-Za-z0-9_]/', '', $atts['id'] );
+					$id_json = wp_json_encode( $id, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT );
+					$vast_json = wp_json_encode( is_string( $vast ) ? esc_url_raw( $vast, array( 'http', 'https' ) ) : '', JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT );
 
-					$videojsParams = '';
 					$videojsCalls  = '';
 
 					$videojsCSS = 1;
@@ -1610,7 +1611,7 @@ function outVideoWhisper(e) {
 					if ( $atts['source_alt'] ) {
 						$videojsCSS = 0;
 
-						$videojsCalls .= $id . '.controlBar.show();';
+						$videojsCalls .= 'player.controlBar.show();';
 
 						$atts['source']      = $atts['source_alt'];
 						$atts['source_type'] = $atts['source_alt_type'];
@@ -1618,13 +1619,13 @@ function outVideoWhisper(e) {
 
 					$htmlCode .= '<script>					
 					jQuery(document).ready(function(){
-					var ' . esc_attr( $id ) . ' = videojs("' . esc_attr( $id ) . '", {"fluid": true, ' . $videojsParams . '});
+					var player = videojs(' . $id_json . ', {"fluid": true});
 					
-					' . esc_attr( $id ) . '.on("play", function() { this.bigPlayButton.hide(); } );
+					player.on("play", function() { this.bigPlayButton.hide(); } );
 					
-					' . esc_attr( $id ) . '.on("pause", function() {
+					player.on("pause", function() {
 					this.bigPlayButton.show();
-					' . esc_attr( $id ) . '.on("play", function() { this.bigPlayButton.hide(); } );
+					player.on("play", function() { this.bigPlayButton.hide(); } );
 					});
 
 					';
@@ -1641,16 +1642,16 @@ function outVideoWhisper(e) {
 								wp_enqueue_script( 'video-js3', dirname( plugin_dir_url( __FILE__ ) ) . '/video-js/3/videojs.vast.js', array( 'video-js', 'video-js-vastclient', 'video-js-ads' ), '0.4.0', true );
 								wp_enqueue_style( 'video-js3', dirname( plugin_dir_url( __FILE__ ) ) . '/video-js/3/videojs.vast.css', array(), '0.4.0' );
 
-							$videojsCalls .= $id . '.ads();';
-							$videojsCalls .= $id . '.vast({ url: \'' . $options['vast'] . '\' })';
+							$videojsCalls .= 'player.ads();';
+							$videojsCalls .= 'player.vast({ url: ' . $vast_json . ' });';
 						} else {
 
 								wp_enqueue_script( 'ima3', 'https://imasdk.googleapis.com/js/sdkloader/ima3.js', array(), '3.1.6', true ); // Google requires its SDK to load from a Google domain.
 								wp_enqueue_script( 'video-js-ima', dirname( plugin_dir_url( __FILE__ ) ) . '/video-js/ads/videojs.ima.min.js', array( 'video-js', 'ima3' ), '1.11.0', true );
 								wp_enqueue_style( 'video-js-ima', dirname( plugin_dir_url( __FILE__ ) ) . '/video-js/ads/videojs.ima.css', array(), '1.11.0' );
 
-							$videojsCalls .= $id . '.ima({ id: \'' . $id . '\', adTagUrl: \'' . $options['vast'] . '\' });';
-							$videojsCalls .= $id . '.ima.requestAds();';
+							$videojsCalls .= 'player.ima({ id: ' . $id_json . ', adTagUrl: ' . $vast_json . ' });';
+							$videojsCalls .= 'player.ima.requestAds();';
 						}
 					}
 
@@ -1683,7 +1684,7 @@ function outVideoWhisper(e) {
 					break;
 
 				default:
-					$htmlCode .= 'videowhisper_player_html: Player not found:' . $player;
+					$htmlCode .= 'videowhisper_player_html: Player not found:' . esc_html( $player );
 			}
 
 				if ( !$options['enable_exec'] ) $htmlCode .= '<div class="ui segment inverted">Warning: Server Command Execution is disabled from plugin settings and FFmpeg can NOT run for conversions. Converting videos requires <a href="https://videosharevod.com/hosting/">web hosting with FFmpeg support</a>.</div>';
@@ -2989,7 +2990,7 @@ EOHTML;
 				'videowhisper_playlist'
 			);
 
-			$atts = array_map( 'esc_attr', $atts );
+			$atts = array_map( static function ( $value ) { return is_scalar( $value ) ? (string) $value : ''; }, $atts );
 
 			if ( ! $atts['name'] && ! $atts['videos'] ) {
 				return 'No playlist or video list specified!';
@@ -3016,6 +3017,8 @@ EOHTML;
 
 			switch ( $player ) {
 				case 'video-js':
+					$id = preg_replace( '/[^A-Za-z0-9_]/', '', $atts['name'] );
+					$items = array();
 					if ( $atts['name'] && ! $atts['videos'] ) {
 						if ( ! taxonomy_exists( $options['custom_taxonomy'] ) ) {
 							$htmlCode .= 'Error: Taxonomy does not exist: ' . esc_html( $options['custom_taxonomy'] );
@@ -3037,35 +3040,24 @@ EOHTML;
 							),
 						);
 						// var_dump($args);
-							$id = preg_replace( '/[^A-Za-z0-9]/', '', $atts['name'] );
-
 							$postslist = get_posts( $args );
 							// var_dump($postslist);
 
-							$listCode = '';
 						if ( count( $postslist ) > 0 ) {
 							foreach ( $postslist as $item ) {
 								if ( self::video_access_error( $item, $options ) ) {
 									continue;
 								}
 
-								$listCode .= ( $listCode ? ",\r\n" : '' );
-
-								$listCode .= '{ ';
-
-								$listCode .= 'sources: [{';
 								$source    = self::path2url( self::videoPath( $item->ID ) );
-								$listCode .= 'src: "' . esc_url( $source ) . '", ';
-								$listCode .= 'type: "video/mp4" ';
-								$listCode .= "}],\r\n";
-
-								$listCode .= 'name: "' . esc_html( $item->post_title ) . '", ';
-								$listCode .= 'description: "' . esc_html( wp_strip_all_tags( $item->post_content ) ) . '", ';
-
-								$poster    = self::path2url( get_post_meta( $item->ID, 'video-thumbnail', true ) );
-								$listCode .= ' thumbnail: [ {srcset: "' . $poster . '", type: "image/jpeg", media: "(min-width: 400px;)"}, {src: "' . $poster . '"}] ';
-
-								$listCode .= ' }';
+								$poster_path = get_post_meta( $item->ID, 'video-thumbnail', true );
+								$poster = is_string( $poster_path ) ? esc_url_raw( self::path2url( $poster_path ), array( 'http', 'https' ) ) : '';
+								$items[] = array(
+									'sources' => array( array( 'src' => esc_url_raw( $source, array( 'http', 'https' ) ), 'type' => 'video/mp4' ) ),
+									'name' => $item->post_title,
+									'description' => wp_strip_all_tags( $item->post_content ),
+									'thumbnail' => array( array( 'srcset' => $poster, 'type' => 'image/jpeg', 'media' => '(min-width: 400px)' ), array( 'src' => $poster ) ),
+								);
 							}
 						} else {
 							$htmlCode .= 'No published videos found for playlist "' . esc_html( $atts['name'] ) . '", taxonomy "' . esc_html( $options['custom_taxonomy'] ) . '"';
@@ -3081,8 +3073,9 @@ EOHTML;
 					wp_enqueue_script( 'video-js-playlist-ui', dirname( plugin_dir_url( __FILE__ ) ) . '/video-js/playlist/videojs-playlist-ui.min.js', array( 'video-js', 'video-js-playlist' ), '4.0.0', true );
 
 					wp_enqueue_style( 'video-js-playlist-ui', dirname( plugin_dir_url( __FILE__ ) ) . '/video-js/playlist/videojs-playlist-ui.css', array(), '4.0.0' );
-						$VideoWidth = $options['playlistVideoWidth'];
-						$ListWidth  = $options['playlistListWidth'];
+						$VideoWidth = esc_attr( is_scalar( $options['playlistVideoWidth'] ) ? $options['playlistVideoWidth'] : '' );
+						$listCode = wp_json_encode( $items, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT );
+						$player_id_json = wp_json_encode( 'video_' . $id, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT );
 
 						// phpcs:ignore PluginCheck.CodeAnalysis.Heredoc.NotAllowed -- Interpolated shortcode template.
 						$htmlCode .= <<<EOCODE
@@ -3097,15 +3090,15 @@ EOHTML;
 jQuery(document).ready(function()
 {
 
-var player$id = videojs('video_$id', {"fluid": true});
+var player = videojs($player_id_json, {"fluid": true});
 
-player$id.ready(function() {
+player.ready(function() {
 
-player$id.playlist([$listCode]);
+player.playlist($listCode);
 
-player$id.playlistUi({horizontal: true});
+player.playlistUi({horizontal: true});
 
-player$id.playlist.autoadvance(0);
+player.playlist.autoadvance(0);
 
 });
 
@@ -3321,7 +3314,7 @@ EOCODE;
 
 		$extensions = implode( ',', self::extensions_video() );
 
-		$thisPage = self::getCurrentURLfull();
+		$thisPage = esc_url( self::getCurrentURLfull() );
 
 		$t_files   = esc_html__( 'Add Files', 'video-share-vod' );
 		$t_details = esc_html__( 'Add Details', 'video-share-vod' );
@@ -3329,6 +3322,10 @@ EOCODE;
 
 		// Add nonce to the form submission
 		$nonce = wp_create_nonce('videowhisper_plupload_nonce');
+		$ajaxurl_json = wp_json_encode( $ajaxurl, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT );
+		$nonce_json = wp_json_encode( $nonce, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT );
+		$extensions_json = wp_json_encode( $extensions, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT );
+		$nonce = esc_attr( $nonce );
 
 		// phpcs:ignore PluginCheck.CodeAnalysis.Heredoc.NotAllowed -- Interpolated shortcode template.
 		$htmlCode .= <<<HTMLCODE
@@ -3367,7 +3364,7 @@ jQuery(function() {
 
 		// General settings
 		runtimes : 'html5,html4',
-		url : '$ajaxurl',
+		url : $ajaxurl_json,
 
 		// User can upload no more then 20 files in one go (sets multiple_queues to false)
 		max_file_count: 20,
@@ -3375,7 +3372,7 @@ jQuery(function() {
 			chunk_size: '1mb',
 			max_retries: 5,
 			multipart_params: {
-				plupload_nonce: '$nonce'
+				plupload_nonce: $nonce_json
 			},
 
 		filters : {
@@ -3384,7 +3381,7 @@ jQuery(function() {
 
 			// Specify what files to browse for
 			mime_types: [
-				{title : "Video files", extensions : "$extensions"}
+				{title : "Video files", extensions : $extensions_json}
 			],
 			prevent_duplicates: true
 		},

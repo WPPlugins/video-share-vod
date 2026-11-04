@@ -192,6 +192,10 @@ Please report security bugs found in the source code of the Video Share VOD plug
 
 == Changelog ==
 
+= 3.1.12 =
+* Harden Video.js player identifiers and encode player, advertising, playlist and uploader settings as JavaScript data.
+* Keep playlist titles and descriptions intact and handle malformed player attributes safely.
+
 = 3.1.11 =
 * Restrict listing instance identifiers and safely encode inline listing URLs and controls.
 * Preserve category, order, search and pagination values as data, including quotes and ampersands.
@@ -342,6 +346,9 @@ Please report security bugs found in the source code of the Video Share VOD plug
 
 
 == Upgrade Notice ==
+
+= 3.1.12 =
+Security maintenance for player initialization and playlist data. Custom player IDs retain ASCII letters, numbers and underscores; review custom selectors that used other characters.
 
 = 3.1.11 =
 Security maintenance for video listing script identifiers and filter controls. Custom instance IDs retain ASCII letters, numbers and underscores; verify custom selectors that used other characters.
