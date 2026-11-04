@@ -192,6 +192,11 @@ Please report security bugs found in the source code of the Video Share VOD plug
 
 == Changelog ==
 
+= 3.1.11 =
+* Restrict listing instance identifiers and safely encode inline listing URLs and controls.
+* Preserve category, order, search and pagination values as data, including quotes and ampersands.
+
+
 = 3.1.10 =
 * Apply read-only MicroPayments and associated paid-channel access checks before player, generated manifest, playlist and embed media output; retain the existing role and playlist rules.
 * Keep stored paid restrictions closed when their entitlement provider cannot verify access, and prevent unavailable videos from exposing preview posters.
@@ -337,6 +342,10 @@ Please report security bugs found in the source code of the Video Share VOD plug
 
 
 == Upgrade Notice ==
+
+= 3.1.11 =
+Security maintenance for video listing script identifiers and filter controls. Custom instance IDs retain ASCII letters, numbers and underscores; verify custom selectors that used other characters.
+
 
 = 3.1.10 =
 Requires WordPress 6.9/PHP 8.2. Paid videos need the current entitlement provider; direct video Sell Content and shared channel logs remain unavailable. Protect private media at its origin.

@@ -213,20 +213,33 @@ trait Shortcodes {
 
 		// ! Videos AJAX handler
 
+	/** Encode each new query value before add_query_arg preserves the existing URL. */
+	private static function listing_url( $args, $base ) {
+		return add_query_arg( array_map( 'rawurlencode', array_map( 'strval', $args ) ), $base );
+	}
+
+	/** Fixed internal JavaScript suffixes only; request values always use JSON/URL data. */
+	private static function listing_event( $id, $url, $message, $suffix = '' ) {
+		$flags = JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT;
+		$loader = '<div class="ui active inline text large loader">' . esc_html( $message ) . '</div>';
+		return 'aurl' . $id . '=' . wp_json_encode( $url, $flags ) . $suffix . '; loadVideos' . $id . '(' . wp_json_encode( $loader, $flags ) . ');';
+	}
+
 		static function vwvs_videos() {
 			$options = get_option( 'VWvideoShareOptions' );
 			$playlist_taxonomy = sanitize_key( $options['custom_taxonomy'] ?? 'playlist' );
 
 			// Accept WordPress standard AJAX nonce keys in addition to the legacy custom one.
+			$get = static function ( $key ) {
+				// Real query values are strings; arrays/objects never become script or query data.
+				return isset( $_GET[ $key ] ) && is_string( $_GET[ $key ] ) ? wp_unslash( $_GET[ $key ] ) : '';
+			};
 			$nonce = '';
-			if ( isset( $_REQUEST['nonce'] ) ) {
-				$nonce = sanitize_text_field( wp_unslash( $_REQUEST['nonce'] ) );
-			} elseif ( isset( $_REQUEST['_wpnonce'] ) ) {
-				$nonce = sanitize_text_field( wp_unslash( $_REQUEST['_wpnonce'] ) );
-			} elseif ( isset( $_REQUEST['_ajax_nonce'] ) ) {
-				$nonce = sanitize_text_field( wp_unslash( $_REQUEST['_ajax_nonce'] ) );
-			} elseif ( isset( $_REQUEST['security'] ) ) {
-				$nonce = sanitize_text_field( wp_unslash( $_REQUEST['security'] ) );
+			foreach ( array( 'nonce', '_wpnonce', '_ajax_nonce', 'security' ) as $nonce_key ) {
+				if ( isset( $_REQUEST[ $nonce_key ] ) ) {
+					$nonce = is_string( $_REQUEST[ $nonce_key ] ) ? sanitize_text_field( wp_unslash( $_REQUEST[ $nonce_key ] ) ) : '';
+					break;
+				}
 			}
 
 			if ( ! $nonce ) {
@@ -243,29 +256,29 @@ trait Shortcodes {
 				exit;
 			}
 
-			$perPage = isset( $_GET['pp'] ) ? absint( wp_unslash( $_GET['pp'] ) ) : 0;
+			$perPage = absint( $get( 'pp' ) );
 			if ( ! $perPage ) {
 				$perPage = $options['perPage'];
 			}
 
-			$playlist = isset( $_GET['playlist'] ) ? sanitize_file_name( wp_unslash( $_GET['playlist'] ) ) : '';
+			$playlist = sanitize_file_name( $get( 'playlist' ) );
 
-			$id = isset( $_GET['id'] ) ? sanitize_file_name( wp_unslash( $_GET['id'] ) ) : '';
+			$id = preg_replace( '/[^A-Za-z0-9_]/', '', $get( 'id' ) );
 
-			$category = isset( $_GET['cat'] ) ? absint( wp_unslash( $_GET['cat'] ) ) : 0;
+			$category = absint( $get( 'cat' ) );
 
-			$page   = isset( $_GET['p'] ) ? absint( wp_unslash( $_GET['p'] ) ) : 0;
+			$page   = absint( $get( 'p' ) );
 			$offset = $page * $perPage;
 
-			$perRow = isset( $_GET['pr'] ) ? absint( wp_unslash( $_GET['pr'] ) ) : 0;
+			$perRow = absint( $get( 'pr' ) );
 			if ( ! $perRow ) {
 				$perRow = $options['perRow'];
 			}
 
-			$menu = isset( $_GET['menu'] ) ? (bool) absint( wp_unslash( $_GET['menu'] ) ) : false;
+			$menu = (bool) absint( $get( 'menu' ) );
 
 			// order
-			$order_by = isset( $_GET['ob'] ) ? sanitize_file_name( wp_unslash( $_GET['ob'] ) ) : '';
+			$order_by = sanitize_file_name( $get( 'ob' ) );
 			if ( ! $order_by ) {
 				$order_by = isset($options['order_by']) ? $options['order_by'] : '';
 			}
@@ -274,16 +287,16 @@ trait Shortcodes {
 			}
 
 			// options
-			$selectCategory = isset( $_GET['sc'] ) ? absint( wp_unslash( $_GET['sc'] ) ) : 0;
-			$selectOrder    = isset( $_GET['so'] ) ? absint( wp_unslash( $_GET['so'] ) ) : 0;
-			$selectPage     = isset( $_GET['sp'] ) ? absint( wp_unslash( $_GET['sp'] ) ) : 0;
+			$selectCategory = absint( $get( 'sc' ) );
+			$selectOrder    = absint( $get( 'so' ) );
+			$selectPage     = absint( $get( 'sp' ) );
 
-			$selectName = isset( $_GET['sn'] ) ? absint( wp_unslash( $_GET['sn'] ) ) : 0;
-			$selectTags = isset( $_GET['sg'] ) ? absint( wp_unslash( $_GET['sg'] ) ) : 0;
+			$selectName = absint( $get( 'sn' ) );
+			$selectTags = absint( $get( 'sg' ) );
 
 			// tags,name search
-			$tags = isset( $_GET['tags'] ) ? sanitize_text_field( wp_unslash( $_GET['tags'] ) ) : '';
-			$name = isset( $_GET['name'] ) ? sanitize_file_name( wp_unslash( $_GET['name'] ) ) : '';
+			$tags = sanitize_text_field( $get( 'tags' ) );
+			$name = sanitize_text_field( $get( 'name' ) );
 			if ( $name == 'undefined' ) {
 				$name = '';
 			}
@@ -292,7 +305,7 @@ trait Shortcodes {
 			}
 
 			// user_id
-			$user_id = isset( $_GET['user_id'] ) ? absint( wp_unslash( $_GET['user_id'] ) ) : 0;
+			$user_id = absint( $get( 'user_id' ) );
 
 			// query
 			$args = array(
@@ -403,7 +416,7 @@ trait Shortcodes {
 			ob_clean();
 			// output
 
-			$ajaxurl = add_query_arg(
+			$ajaxurl = self::listing_url(
 				array(
 					'action'   => 'vwvs_videos',
 					'menu'     => $menu,
@@ -417,13 +430,14 @@ trait Shortcodes {
 					'sp'       => $selectPage,
 					'id'       => $id,
 					'user_id'  => $user_id,
+					'nonce'    => wp_create_nonce( 'vwvs_videos_nonce' ),
 				),
 				admin_url( 'admin-ajax.php' )
 			);
 
 			// reset on change, selections persist
 
-			$ajaxurlC  = add_query_arg(
+			$ajaxurlC  = self::listing_url(
 				array(
 					'cat'  => $category,
 					'tags' => $tags,
@@ -431,7 +445,7 @@ trait Shortcodes {
 				),
 				$ajaxurl
 			);
-			$ajaxurlO  = add_query_arg(
+			$ajaxurlO  = self::listing_url(
 				array(
 					'ob'   => $order_by,
 					'tags' => $tags,
@@ -439,7 +453,7 @@ trait Shortcodes {
 				),
 				$ajaxurl
 			);
-			$ajaxurlCO = add_query_arg(
+			$ajaxurlCO = self::listing_url(
 				array(
 					'cat' => $category,
 					'ob'  => $order_by,
@@ -447,7 +461,7 @@ trait Shortcodes {
 				$ajaxurl
 			);
 
-			$ajaxurlA = add_query_arg(
+			$ajaxurlA = self::listing_url(
 				array(
 					'cat'  => $category,
 					'ob'   => $order_by,
@@ -546,10 +560,10 @@ if ( $menu ) {
   <div class="active content">
   <div class="ui ' . esc_attr( $options['interfaceClass'] ) . ' vertical menu small">
   ';
-				echo '  <a class="' . ( $category == 0 ? 'active' : '' ) . ' item" onclick="aurl' . esc_attr( $id ) . '=\'' . esc_js( add_query_arg( array( 'cat' => 0, 'nonce' => esc_js( wp_create_nonce( 'vwvs_videos_nonce' ) ) ), $ajaxurlO ) ) . '\'; loadVideos' . esc_attr( $id ) . '(\'<div class=\\\'ui active inline text large loader\\\'>' . esc_html__( 'Loading category', 'video-share-vod' ) . '...</div>\')">' . esc_html__( 'All Categories', 'video-share-vod' ) . '</a> ';
+				echo '  <a class="' . ( $category == 0 ? 'active' : '' ) . ' item" onclick="' . esc_attr( self::listing_event( $id, self::listing_url( array( 'cat' => 0 ), $ajaxurlO ), __( 'Loading category', 'video-share-vod' ) ) ) . '">' . esc_html__( 'All Categories', 'video-share-vod' ) . '</a> ';
 
 				foreach ( $categories as $cat ) {
-					echo '  <a class="' . ( $category == $cat->term_id ? 'active' : '' ) . ' item" onclick="aurl' . esc_attr( $id ) . '=\'' . esc_js( add_query_arg( array( 'cat' => $cat->term_id, 'nonce' => esc_js( wp_create_nonce( 'vwvs_videos_nonce' ) ) ), $ajaxurlO ) ) . '\'; loadVideos' . esc_attr( $id ) . '(\'<div class=\\\'ui active inline text large loader\\\'>' . esc_html__( 'Loading category', 'video-share-vod' ) . '...</div>\')">' . esc_html( $cat->name ) . '</a> ';
+					echo '  <a class="' . ( $category == $cat->term_id ? 'active' : '' ) . ' item" onclick="' . esc_attr( self::listing_event( $id, self::listing_url( array( 'cat' => $cat->term_id ), $ajaxurlO ), __( 'Loading category', 'video-share-vod' ) ) ) . '">' . esc_html( $cat->name ) . '</a> ';
 				}
 
 				echo '</div>
@@ -592,7 +606,7 @@ if ( $menu ) {
   ';
 
 				foreach ( $optionsOrders as $key => $value ) {
-					echo '  <a class="' . ( $order_by == $key ? 'active' : '' ) . ' item" onclick="aurl' . esc_attr( $id ) . '=\'' . esc_js( add_query_arg( array( 'ob' => $key, 'nonce' => esc_js( wp_create_nonce( 'vwvs_videos_nonce' ) ) ), $ajaxurlC ) ) . '\'; loadVideos' . esc_attr( $id ) . '(\'<div class=\\\'ui active inline text large loader\\\'>' . esc_html__( 'Ordering Videos', 'video-share-vod' ) . '...</div>\')">' . esc_html( $value ) . '</a> ';
+					echo '  <a class="' . ( $order_by == $key ? 'active' : '' ) . ' item" onclick="' . esc_attr( self::listing_event( $id, self::listing_url( array( 'ob' => $key ), $ajaxurlC ), __( 'Ordering Videos', 'video-share-vod' ) ) ) . '">' . esc_html( $value ) . '</a> ';
 				}
 
 				echo '</div>
@@ -623,7 +637,7 @@ jQuery(".ui.accordion").accordion({exclusive:false});
 			echo '<div class="ui ' . esc_attr( $options['interfaceClass'] ) . ' equal width form tiny" style="z-index: 20;"><div class="inline fields">';
 
 			if ( $selectCategory && ! $menu ) {
-				echo '<div class="field"><select name="category' . esc_attr( $id ) . '" id="category' . esc_attr( $id ) . '" class="ui dropdown v-select" style="min-width:180px" onchange="aurl' . esc_attr( $id ) . '=\'' . esc_js( $ajaxurlO ) . '&cat=\'+ this.value + \'&nonce=' . esc_js( wp_create_nonce( 'vwvs_videos_nonce' ) ) . '\'; loadVideos' . esc_attr( $id ) . '(\'<div class=\\\'ui active inline text large loader\\\'>Loading category...</div>\')">'; 
+				echo '<div class="field"><select name="category' . esc_attr( $id ) . '" id="category' . esc_attr( $id ) . '" class="ui dropdown v-select" style="min-width:180px" onchange="' . esc_attr( self::listing_event( $id, $ajaxurlO, __( 'Loading category', 'video-share-vod' ), '+ "&cat=" + encodeURIComponent(String(this.value))' ) ) . '">';
 				echo '<option value="0"' . selected( $category, 0, false ) . '>' . esc_html__( 'All', 'video-share-vod' ) . '</option>';
 				foreach ( $categories as $cat ) {
 					$cat_count = isset( $playlist_term_counts[ $cat->term_id ] ) ? $playlist_term_counts[ $cat->term_id ] : intval( $cat->count );
@@ -633,7 +647,7 @@ jQuery(".ui.accordion").accordion({exclusive:false});
 			}
 
 			if ( $selectOrder && ! $menu ) {
-				echo '<div class="field"><select class="ui dropdown v-select" id="order_by' . esc_attr( $id ) . '" name="order_by' . esc_attr( $id ) . '" onchange="aurl' . esc_attr( $id ) . '=\'' . esc_js( $ajaxurlC ) . '&ob=\'+ this.value + \'&nonce=' . esc_js( wp_create_nonce( 'vwvs_videos_nonce' ) ) . '\'; loadVideos' . esc_attr( $id ) . '(\'<div class=\\\'ui active inline text large loader\\\'>Ordering videos...</div>\')">';
+				echo '<div class="field"><select class="ui dropdown v-select" id="order_by' . esc_attr( $id ) . '" name="order_by' . esc_attr( $id ) . '" onchange="' . esc_attr( self::listing_event( $id, $ajaxurlC, __( 'Ordering Videos', 'video-share-vod' ), '+ "&ob=" + encodeURIComponent(String(this.value))' ) ) . '">';
 				echo '<option value="">' . esc_html__( 'Order By', 'video-share-vod' ) . ':</option>';
 				echo '<option value="post_date"' . ( $order_by == 'post_date' ? ' selected' : '' ) . '>' . esc_html__( 'Added Recently', 'video-share-vod' ) . '</option>';
 				echo '<option value="video-views"' . ( $order_by == 'video-views' ? ' selected' : '' ) . '>' . esc_html__( 'Views', 'video-share-vod' ) . '</option>';
@@ -667,13 +681,13 @@ jQuery(".ui.accordion").accordion({exclusive:false});
 				}
 
 				// search button
-				echo '<div class="field" data-tooltip="Search by Tags and/or Name"><button class="ui icon button" type="submit" name="submit" id="submit" value="' . esc_html__( 'Search', 'video-share-vod' ) . '" onclick="aurl' . esc_attr( $id ) . '=\'' . esc_js( $ajaxurlCO ) . '&tags=\' + document.getElementById(\'tags\').value +\'&name=\' + document.getElementById(\'name\').value + \'&nonce=' . esc_js( wp_create_nonce( 'vwvs_videos_nonce' ) ) . '\'; loadVideos' . esc_attr( $id ) . '(\'<div class=\\\'ui active inline text large loader\\\'>Searching Videos...</div>\')"><i class="search icon"></i></button></div>';
+				echo '<div class="field" data-tooltip="Search by Tags and/or Name"><button class="ui icon button" type="submit" name="submit" id="submit" value="' . esc_attr__( 'Search', 'video-share-vod' ) . '" onclick="' . esc_attr( self::listing_event( $id, $ajaxurlCO, __( 'Search', 'video-share-vod' ), '+ "&tags=" + encodeURIComponent((document.getElementById("tags") || {value:""}).value) + "&name=" + encodeURIComponent((document.getElementById("name") || {value:""}).value)' ) ) . '"><i class="search icon"></i></button></div>';
 
 			}
 
 			// reload button
 			if ( $selectCategory || $selectOrder || $selectTags || $selectName ) {
-				echo '<div class="field"></div> <div class="field" data-tooltip="Reload"><button class="ui icon button" type="submit" name="reload" id="reload" value="' . esc_html__( 'Reload', 'video-share-vod' ) . '" onclick="aurl' . esc_attr( $id ) . '=\'' . esc_js( $ajaxurlA ) . '&nonce=' . esc_js( wp_create_nonce( 'vwvs_videos_nonce' ) ) . '\'; loadVideos' . esc_attr( $id ) . '(\'<div class=\\\'ui active inline text large loader\\\'>Reloading Videos List...</div>\')"><i class="sync icon"></i></button></div>';
+				echo '<div class="field"></div> <div class="field" data-tooltip="Reload"><button class="ui icon button" type="submit" name="reload" id="reload" value="' . esc_attr__( 'Reload', 'video-share-vod' ) . '" onclick="' . esc_attr( self::listing_event( $id, $ajaxurlA, __( 'Reload', 'video-share-vod' ) ) ) . '"><i class="sync icon"></i></button></div>';
 			}
 
 			// echo '</div>';
@@ -846,13 +860,13 @@ function outVideoWhisper(e) {
 				echo '<div class="ui ' . esc_attr( $options['interfaceClass'] ) . ' form"><div class="inline fields">';
 
 				if ( $page > 0 ) {
-					echo ' <a class="ui labeled icon button black" href="JavaScript: void(0)" onclick="aurl' . esc_attr( $id ) . '=\'' . esc_js( add_query_arg( array( 'p' => intval( $page - 1 ), 'nonce' => esc_js( wp_create_nonce( 'vwvs_videos_nonce' ) ) ), $ajaxurlA ) ) . '\'; loadVideos' . esc_attr( $id ) . '(\'<div class=\\\'ui active inline text large loader\\\'>' . esc_html__( 'Loading previous page...', 'video-share-vod' ) . '</div>\');"><i class="left arrow icon"></i> ' . esc_html__( 'Previous', 'video-share-vod' ) . '</a> ';
+					echo ' <a class="ui labeled icon button black" href="javascript:void(0)" onclick="' . esc_attr( self::listing_event( $id, self::listing_url( array( 'p' => intval( $page - 1 ) ), $ajaxurlA ), __( 'Loading previous page...', 'video-share-vod' ) ) ) . '"><i class="left arrow icon"></i> ' . esc_html__( 'Previous', 'video-share-vod' ) . '</a> ';
 				}
 
 				echo '<a class="ui button black" href="#"> ' . esc_html__( 'Page', 'video-share-vod' ) . ' ' . intval( $page + 1 ) . ' </a>';
 
 				if ( count( $postslist ) >= $perPage ) {
-					echo ' <a class="ui right labeled icon button black" href="JavaScript: void(0)" onclick="aurl' . esc_attr( $id ) . '=\'' . esc_js( add_query_arg( array( 'p' => intval( $page + 1 ), 'nonce' => esc_js( wp_create_nonce( 'vwvs_videos_nonce' ) ) ), $ajaxurlA ) ) . '\'; loadVideos' . esc_attr( $id ) . '(\'<div class=\\\'ui active inline text large loader\\\'>' . esc_html__( 'Loading next page...', 'video-share-vod' ) . '...</div>\');">' . esc_html__( 'Next', 'video-share-vod' ) . ' <i class="right arrow icon"></i></a> ';
+					echo ' <a class="ui right labeled icon button black" href="javascript:void(0)" onclick="' . esc_attr( self::listing_event( $id, self::listing_url( array( 'p' => intval( $page + 1 ) ), $ajaxurlA ), __( 'Loading next page...', 'video-share-vod' ) ) ) . '">' . esc_html__( 'Next', 'video-share-vod' ) . ' <i class="right arrow icon"></i></a> ';
 				}
 
 				echo '</div></div>';
@@ -869,7 +883,6 @@ function outVideoWhisper(e) {
 			die;
 
 		}
-
 		static function scriptThemeMode($options)
 		{
 			$theme_mode = '';
@@ -2504,10 +2517,10 @@ function outVideoWhisper(e) {
 				'videowhisper_videos'
 			);
 
-			$atts = array_map( 'esc_attr', $atts );
+			$atts = array_map( static function ( $value ) { return is_scalar( $value ) ? (string) $value : ''; }, $atts );
 			$atts['perrow'] = intval( $atts['perrow'] );
 			
-			$id = sanitize_text_field($atts['id']);
+			$id = preg_replace( '/[^A-Za-z0-9_]/', '', $atts['id'] );
 			if ( ! $id ) {
 				$id = uniqid();
 			}
@@ -2517,7 +2530,7 @@ function outVideoWhisper(e) {
 			self::enqueueUI( [ 'button', 'dropdown', 'loader', 'icon', 'message', 'segment', 'card', 'header', 'rating', 'label', 'menu', 'form', 'grid', 'transition' ] );
 
 			// Generate fresh nonce for this request
-			$ajax_nonce = esc_js( wp_create_nonce( 'vwvs_videos_nonce' ) );
+			$ajax_nonce = wp_create_nonce( 'vwvs_videos_nonce' );
 
 			// Build the AJAX URL with wp_nonce parameter
 			// Important: We're not using esc_url() here since it converts & to HTML entities
@@ -2542,12 +2555,13 @@ function outVideoWhisper(e) {
 				'nonce' => $ajax_nonce
 			]);
 			$ajaxurl = $ajax_base_url . '?' . $ajax_params;
+			$ajaxurl_json = wp_json_encode( $ajaxurl, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT );
 
 			// phpcs:ignore PluginCheck.CodeAnalysis.Heredoc.NotAllowed -- Interpolated shortcode template.
 			$htmlCode  = <<<HTMLCODE
 <!-- VideoShareVOD: videowhisper_videos -->
 <script type="text/javascript">
-var aurl$id = '$ajaxurl';
+var aurl$id = $ajaxurl_json;
 var loader$id;
 
 	function loadVideos$id(message){
