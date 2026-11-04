@@ -10,12 +10,21 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 trait Shortcodes {
 
-	/** Apply the same source and membership checks to players and manifests. */
-	static function video_access_error( $video, $options ) {
-		if ( ! $video || $video->post_type !== ( $options['custom_post'] ?? 'video' )
+	/** Native object visibility is also required before exposing a preview poster. */
+	private static function video_visibility_error( $video, $options ) {
+		if ( ! $video instanceof \WP_Post || $video->post_type !== ( $options['custom_post'] ?? 'video' )
 			|| ( 'publish' !== $video->post_status && ! current_user_can( 'read_post', $video->ID ) )
 			|| post_password_required( $video ) ) {
-			return 'This video is not available.';
+			return __( 'This video is not available.', 'video-share-vod' );
+		}
+		return '';
+	}
+
+	/** Apply the same source and membership checks to players and manifests. */
+	static function video_access_error( $video, $options ) {
+		$visibility = self::video_visibility_error( $video, $options );
+		if ( $visibility ) {
+			return $visibility;
 		}
 			// VOD
 			$deny = '';
@@ -65,9 +74,127 @@ trait Shortcodes {
 				$deny = 'This video has been unpublished.';
 			}
 
-		return $deny;
+		return $deny ? $deny : self::video_paid_access_error( $video, $options );
 	}
 
+	/** Read-only native channel receipts, scoped to a verified site-local default account. */
+	private static function channel_mycred_entitlement( $channel_id, $sale ) {
+		global $wpdb, $mycred_log_table;
+		foreach ( array( 'mycred', 'mycred_centralize_log', 'mycred_get_meta_key', 'mycred_sell_content_settings', 'mycred_user_paid_for_content' ) as $function ) {
+			if ( ! function_exists( $function ) ) { return null; }
+		}
+		$type = defined( 'MYCRED_DEFAULT_TYPE_KEY' ) ? MYCRED_DEFAULT_TYPE_KEY : '';
+		if ( ! is_string( $type ) || ! preg_match( '/\A[A-Za-z0-9_-]{1,100}\z/', $type ) || ! is_array( $GLOBALS['mycred_types'] ?? null ) || ! array_key_exists( $type, $GLOBALS['mycred_types'] ) || 'enabled' !== ( $sale['status'] ?? '' ) ) { return null; }
+		$expire = $sale['expire'] ?? 0;
+		if ( ! is_numeric( $expire ) || ! is_finite( (float) $expire ) || (float) $expire < 0 || (float) $expire * HOUR_IN_SECONDS > PHP_INT_MAX ) { return null; }
+		try {
+			// Shared native logs do not distinguish colliding content IDs across sites.
+			if ( is_multisite() && mycred_centralize_log() ) { return null; }
+			$account = mycred( $type );
+			$expected_meta = $type . ( is_multisite() && get_current_blog_id() > 1 ? '_' . get_current_blog_id() : '' );
+			$tables = array( $wpdb->prefix . 'myCRED_log', $wpdb->prefix . 'mycred_log' );
+			if ( ! is_object( $account ) || mycred_get_meta_key( $type ) !== $expected_meta || ! is_string( $account->log_table ?? null ) || ! in_array( $account->log_table, $tables, true ) || $mycred_log_table !== $account->log_table ) { return null; }
+			$settings = mycred_sell_content_settings();
+			$channel_type = get_post_type( $channel_id );
+			if ( ! is_array( $settings ) || ! is_array( $settings['type'] ?? null ) || array_values( $settings['type'] ) !== array( $type ) || ! is_array( $settings['filters'][ $channel_type ] ?? null ) || 'manual' !== ( $settings['filters'][ $channel_type ]['by'] ?? '' ) ) { return null; }
+			$user_id = get_current_user_id();
+			if ( ! $user_id ) { return false; }
+			// Native expiry/history reads alone can retain cached or other-point-type receipts.
+			// Require a negative purchase in this exact site's/default type's log as well.
+			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Current entitlement must not reuse a stale cached receipt.
+			$receipt = $wpdb->get_var( $wpdb->prepare( "SELECT id FROM %i WHERE user_id=%d AND ref='buy_content' AND ref_id=%d AND creds<0 AND ctype=%s ORDER BY time DESC,id DESC LIMIT 1", $account->log_table, $user_id, $channel_id, $type ) );
+			if ( $wpdb->last_error ) { return null; }
+			return $receipt && true === mycred_user_paid_for_content( $user_id, $channel_id, $type );
+		} catch ( \Throwable $error ) { return null; }
+	}
+
+	/** Read entitlements only; never render content, purchase, renew or alter grants. */
+	private static function video_paid_access_error( $video, $options ) {
+		$price         = get_post_meta( $video->ID, 'micropayments_price', true );
+		$tier          = get_post_meta( $video->ID, 'vw_subscription_tier', true );
+		$product       = get_post_meta( $video->ID, 'vw_micropay_productid', true );
+		$product_price = get_post_meta( $video->ID, 'vw_micropay_price', true );
+		$roles         = get_post_meta( $video->ID, 'vwpm_roles', true );
+		$mycred        = get_post_meta( $video->ID, 'myCRED_sell_content', true );
+		// Only an explicitly disabled, zero-price configuration establishes that this record is inactive.
+		$mycred_paid   = $mycred && ! ( is_array( $mycred ) && 'disabled' === ( $mycred['status'] ?? null ) && is_numeric( $mycred['price'] ?? null ) && 0.0 === (float) $mycred['price'] );
+		$recognized    = $price || $tier || ( $product && $product_price ) || ( is_array( $roles ) && $roles );
+		$restricted    = $recognized || $roles || $product_price || $mycred_paid || get_post_meta( $video->ID, 'vw_premium', true ) || get_post_meta( $video->ID, 'vw_paid', true );
+		$unverified    = __( 'Access to this video could not be verified.', 'video-share-vod' );
+
+		if ( $roles && ( ! is_array( $roles ) || count( $roles ) > 100 || count( array_filter( $roles, 'is_string' ) ) !== count( $roles ) ) ) {
+			return $unverified;
+		}
+		// No vetted read-only myCRED entitlement adapter is available, including mixed local/external restrictions.
+		if ( $mycred_paid ) {
+			return $unverified;
+		}
+		if ( is_callable( array( '\\VWpaidMembership', 'can_read_protected_post' ) ) ) {
+			try {
+				if ( true !== \VWpaidMembership::can_read_protected_post( $video->ID ) ) {
+					return __( 'This video requires a current content entitlement.', 'video-share-vod' );
+				}
+			} catch ( \Throwable $error ) {
+				return $unverified;
+			}
+			// The provider helper does not recognize standalone legacy paid flags or myCRED records.
+			if ( $restricted && ! $recognized ) {
+				return $unverified;
+			}
+		} elseif ( $restricted ) {
+			// Deactivating or downgrading the provider must not publish previously paid media.
+			return $unverified;
+		}
+
+		// Resolve retained associations even while Broadcast is inactive; absence of its helper is not a grant.
+		if ( ! empty( $options['vwls_channel'] ) ) {
+			$terms = get_the_terms( $video->ID, $options['custom_taxonomy'] );
+			$terms = false === $terms ? array() : $terms;
+			if ( ! is_array( $terms ) || count( $terms ) > 100 ) {
+				return $unverified;
+			}
+			global $wpdb;
+			foreach ( $terms as $term ) {
+				if ( ! $term instanceof \WP_Term || ! is_string( $term->slug ) || '' === trim( $term->slug ) || strlen( $term->slug ) > 200 || str_contains( $term->slug, chr( 0 ) ) || $term->taxonomy !== $options['custom_taxonomy'] ) {
+					return $unverified;
+				}
+				// Preserve the existing playlist-slug to channel association from the video page.
+				// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Read-only channel lookup for an already authorized video's playlist.
+				$channel_id = $wpdb->get_var( $wpdb->prepare( "SELECT ID FROM $wpdb->posts WHERE post_name = %s AND post_type = 'channel' LIMIT 0,1", $term->slug ) );
+				if ( $wpdb->last_error ) {
+					return $unverified;
+				}
+				if ( $channel_id ) {
+					if ( ! is_callable( array( '\\VWliveStreaming', 'userPaidAccess' ) ) ) {
+						return $unverified;
+					}
+					$sale = get_post_meta( (int) $channel_id, 'myCRED_sell_content', true );
+					if ( $sale ) {
+						if ( ! is_array( $sale ) || ! is_numeric( $sale['price'] ?? null ) || ! is_finite( (float) $sale['price'] ) || (float) $sale['price'] < 0 ) {
+							return $unverified;
+						}
+						// Broadcast's helper returns true when this module is missing, even for retained paid channels.
+						if ( $sale['price'] && ! class_exists( '\\myCRED_Sell_Content_Module' ) ) {
+							return $unverified;
+						}
+						if ( $sale['price'] ) {
+							$entitlement = self::channel_mycred_entitlement( (int) $channel_id, $sale );
+							if ( null === $entitlement ) { return $unverified; }
+							if ( true !== $entitlement ) { return __( 'This video requires paid channel access.', 'video-share-vod' ); }
+						}
+					}
+					try {
+						if ( true !== \VWliveStreaming::userPaidAccess( get_current_user_id(), (int) $channel_id ) ) {
+							return __( 'This video requires paid channel access.', 'video-share-vod' );
+						}
+					} catch ( \Throwable $error ) {
+						return $unverified;
+					}
+				}
+			}
+		}
+		return '';
+	}
 
 	/** Staging is scoped to the authenticated uploader, including publication. */
 	static function plupload_directory( $options ) {
@@ -817,7 +944,7 @@ function outVideoWhisper(e) {
 			// frontend available on privacy-restricted/offline sites and complies
 			// with WordPress.org's no-offloading rule.
 			$use_cdn     = false;
-			$fui_version = '2.9.4';
+			$fui_version = '2.9.4-vw1';
 
 			// ---------------------------------------------------------------
 			// Verified component manifest for Fomantic UI 2.9.4
@@ -897,6 +1024,7 @@ function outVideoWhisper(e) {
 		}
 
 		static function videowhisper_player( $atts ) {
+			$htmlCode = '';
 
 			$atts = shortcode_atts(
 				array(
@@ -1451,8 +1579,8 @@ function outVideoWhisper(e) {
 					break;
 
 				case 'video-js':
-						wp_enqueue_script( 'video-js', dirname( plugin_dir_url( __FILE__ ) ) . '/video-js/video.min.js', array(), '8.21.0', true );
-						wp_enqueue_style( 'video-js', dirname( plugin_dir_url( __FILE__ ) ) . '/video-js/video-js.min.css', array(), '8.21.0' );
+						wp_enqueue_script( 'video-js', dirname( plugin_dir_url( __FILE__ ) ) . '/video-js/video.min.js', array(), '8.23.7', true );
+						wp_enqueue_style( 'video-js', dirname( plugin_dir_url( __FILE__ ) ) . '/video-js/video-js.min.css', array(), '8.23.7' );
 
 					// wp_enqueue_script('video-js-quality', plugin_dir_url(__FILE__) .'video-js/quality/videojs-contrib-quality-levels.min.js', array( 'video-js') );
 
@@ -1495,7 +1623,7 @@ function outVideoWhisper(e) {
 							wp_enqueue_style( 'video-js-ads', dirname( plugin_dir_url( __FILE__ ) ) . '/video-js/ads/videojs-contrib-ads.css', array(), '7.5.2' );
 
 						if ( $options['vastLib'] == 'vast' ) {
-								wp_enqueue_script( 'video-js-vastclient', dirname( plugin_dir_url( __FILE__ ) ) . '/video-js/ads/vast-client.min.js', array( 'video-js' ), '3.2.0', true );
+								wp_enqueue_script( 'video-js-vastclient', dirname( plugin_dir_url( __FILE__ ) ) . '/video-js/ads/vast-client.min.js', array( 'video-js' ), '2.2.3', true );
 
 								wp_enqueue_script( 'video-js3', dirname( plugin_dir_url( __FILE__ ) ) . '/video-js/3/videojs.vast.js', array( 'video-js', 'video-js-vastclient', 'video-js-ads' ), '0.4.0', true );
 								wp_enqueue_style( 'video-js3', dirname( plugin_dir_url( __FILE__ ) ) . '/video-js/3/videojs.vast.css', array(), '0.4.0' );
@@ -2805,12 +2933,14 @@ EOHTML;
 				return 'shortcode_preview: Missing video id!';
 			}
 
-			$video = get_post( $video_id );
-			if ( ! $video ) {
-				return 'shortcode_preview: Video #' . $video_id . ' not found!';
-			}
-
+			$video   = get_post( $video_id );
 			$options = get_option( 'VWvideoShareOptions' );
+			$denied  = self::video_visibility_error( $video, $options );
+			$terms   = $denied ? array() : wp_get_post_terms( $video_id, $options['custom_taxonomy'], array( 'fields' => 'names', 'number' => 101 ) );
+			if ( $denied || is_wp_error( $terms ) || count( $terms ) > 100 || in_array( 'unpublished', array_map( 'strtolower', array_map( 'trim', $terms ) ), true ) ) {
+				return esc_html__( 'This video is not available.', 'video-share-vod' );
+			}
+			// Published paid videos deliberately retain a poster; this never grants playback access.
 
 			// res
 			$vWidth  = esc_attr( get_post_meta( $video_id, 'video-width', true ) );
@@ -2824,19 +2954,11 @@ EOHTML;
 
 			// snap
 			$imagePath = get_post_meta( $video_id, 'video-snapshot', true );
-			if ( $imagePath ) {
-				if ( file_exists( $imagePath ) ) {
-					$imageURL = self::path2url( $imagePath );
-				} else {
-					self::updatePostThumbnail( $update_id );
-				}
-			}
-
-			if ( ! $imagePath ) {
-				$imageURL = self::path2url( plugin_dir_path( __FILE__ ) . 'no_video.png' );
-			}
-				$video_url = get_permalink( $video_id );
-			$htmlCode      = "<a href='$video_url'><IMG SRC='$imageURL' width='$vWidth' height='$vHeight'></a>";
+			$imageURL  = is_string( $imagePath ) && $imagePath && strlen( $imagePath ) <= 4096 && ! str_contains( $imagePath, chr( 0 ) ) && is_file( $imagePath )
+				? self::path2url( $imagePath )
+				: plugins_url( 'no_video.png', dirname( __DIR__ ) . '/video-share-vod.php' );
+			$video_url = get_permalink( $video_id );
+			$htmlCode  = '<a href="' . esc_url( $video_url ) . '"><img src="' . esc_url( $imageURL ) . '" width="' . esc_attr( $vWidth ) . '" height="' . esc_attr( $vHeight ) . '" alt="' . esc_attr( wp_strip_all_tags( $video->post_title ) ) . '"></a>';
 
 			return $htmlCode;
 		}
@@ -2937,8 +3059,8 @@ EOHTML;
 					}
 
 						// video-js
-					wp_enqueue_style( 'video-js', dirname( plugin_dir_url( __FILE__ ) ) . '/video-js/video-js.min.css', array(), '8.21.0' );
-					wp_enqueue_script( 'video-js', dirname( plugin_dir_url( __FILE__ ) ) . '/video-js/video.min.js', array(), '8.21.0', true );
+					wp_enqueue_style( 'video-js', dirname( plugin_dir_url( __FILE__ ) ) . '/video-js/video-js.min.css', array(), '8.23.7' );
+					wp_enqueue_script( 'video-js', dirname( plugin_dir_url( __FILE__ ) ) . '/video-js/video.min.js', array(), '8.23.7', true );
 
 					// video-js playlist
 					wp_enqueue_script( 'video-js-playlist', dirname( plugin_dir_url( __FILE__ ) ) . '/video-js/playlist/videojs-playlist.min.js', array( 'video-js' ), '5.0.0', true );

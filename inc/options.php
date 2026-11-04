@@ -3249,6 +3249,10 @@ Solution was tested and developed in combination with <a href="https://wordpress
 <br> - Pay per Video: This plugin also allows users to sell individual videos (will get an edit button to set price and duration).
 <br> - Pay per Channel: When using Broadcast Live Video - Live Streaming plugin, videos are associated to channel using a playlist with same name as channel. If channel requires payment, channel videos are only accessible if user paid for the channel.
 
+<p><?php esc_html_e( 'Video media access supports current MicroPayments item purchases and creator subscriptions. Direct myCred Sell Content restrictions on video posts are unavailable in this version; configure MicroPayments item purchases or creator subscriptions instead. Existing sale records are retained.', 'video-share-vod' ); ?></p>
+<p><?php esc_html_e( 'Paid Broadcast channel access requires the myCred Sell Content add-on, manual channel offers, the default point type only and a site-local native log. Current timed and lifetime receipts are checked without purchasing or renewing. Missing modules, shared logs, other point types and unverified configurations remain unavailable.', 'video-share-vod' ); ?></p>
+<p><?php esc_html_e( 'These checks protect application output, not ordinary public upload or HLS URLs. Configure a private media origin separately before promising private delivery.', 'video-share-vod' ); ?></p>
+
 <BR>Paid Membership and Content:
 							<?php
 

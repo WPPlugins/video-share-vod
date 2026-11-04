@@ -2,16 +2,16 @@
 /*
 Plugin Name: Video Share VOD - Turnkey Video Site Builder Script
 Plugin URI: https://videosharevod.com
-Description: <strong>Video Share / Video on Demand (VOD) - Turnkey Video Site Builder Script</strong> plugin enables users to share videos and others to watch on demand. Allows publishing archived VideoWhisper Live Streaming broadcasts and recorded videochat streams.  <a href='https://consult.videowhisper.com/'>Contact Support</a>
-Version: 3.1.9
-Requires at least: 5.7
+Description: Upload, organize and play on-demand videos with playlists, FFmpeg processing, configurable access and VideoWhisper integrations.
+Version: 3.1.10
+Requires at least: 6.9
 Author: VideoWhisper.com
 Author URI: https://videowhisper.com/
 Contributors: videowhisper, VideoWhisper.com
 Text Domain: video-share-vod
 Domain Path: /languages/
-Requires PHP: 7.4
-License: GPLv2
+Requires PHP: 8.2
+License: GPL-2.0-or-later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 */
 
@@ -992,6 +992,7 @@ if ( ! class_exists( 'VWvideoShare' ) ) {
 
 		static function vwvs_mbr() {
 			// mbr/$protocol/$id.$type
+			nocache_headers();
 
 			// phpcs:ignore WordPress.Security.NonceVerification.Missing,WordPress.Security.NonceVerification.Recommended -- This public, read-only media URL must work for unauthenticated player requests.
 			$video_id = isset( $_GET['id'] ) ? absint( wp_unslash( $_GET['id'] ) ) : 0;
@@ -1117,6 +1118,7 @@ if ( ! class_exists( 'VWvideoShare' ) ) {
 
 
 		static function vwvs_embed() {
+			nocache_headers();
 			header( 'Content-Type: application/javascript' );
 			$htmlCode = '';
 
@@ -1145,6 +1147,7 @@ if ( ! class_exists( 'VWvideoShare' ) ) {
 
 
 		static function vwvs_playlist_m3u() {
+			nocache_headers();
 			$options = get_option( 'VWvideoShareOptions' );
 
 			// phpcs:ignore WordPress.Security.NonceVerification.Missing,WordPress.Security.NonceVerification.Recommended -- Public M3U playlists are read-only and consumed by media players.

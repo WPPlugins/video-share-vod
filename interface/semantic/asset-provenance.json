@@ -1,0 +1,64 @@
+{
+  "upstream": "Fomantic UI2.9.4",
+  "source": "https://github.com/fomantic/Fomantic-UI/tree/2.9.4",
+  "modification": "Native Unicode glyphs replace remote Twemoji SVG mappings; other CSS/fonts/JS retained",
+  "patch": [
+    {
+      "file": "semantic.min.css",
+      "native_glyph_mappings": 4072,
+      "before_sha256": "c65a775db5c256570a60ca570e7ce20b543337d8f44908838d1899d2abba20e7",
+      "after_sha256": "49e05c5deecc017ef50eb049409cb0e83dcfd493f4e1bd726350191fce7c7137"
+    },
+    {
+      "file": "components/emoji.min.css",
+      "native_glyph_mappings": 3808,
+      "before_sha256": "b8ef0fc1dfcba055ec362a48ff8fd4ca12fc6fc8732828344ccdc41ec336e7c7",
+      "after_sha256": "d0f953e649869bf8c546d4290ddb5242ed9b06df5267b1c0493eebfd539b3f0a"
+    },
+    {
+      "file": "components/flag.min.css",
+      "native_glyph_mappings": 264,
+      "before_sha256": "5a3c39534f75f2c5c1297bdf9c8cbe582cbc2d5dabaf9442138b302cfd79a2c7",
+      "after_sha256": "2fcc63c1d71384de7fbf67b5117fec6e39b4ee19c6043d6e4d78a6c6a0700d87"
+    }
+  ],
+  "sha256": {
+    "LICENSE.md": "20a7cde0809fde6bf497360ba56ab2c08c9f39631415170e09d8c2ff5d00dc23",
+    "semantic.min.css": "49e05c5deecc017ef50eb049409cb0e83dcfd493f4e1bd726350191fce7c7137",
+    "semantic.min.js": "661e8d6708f379f2d7b6421827282406ec08c548598ce3e0c4a1ef9463e8ebcf",
+    "themes/material/assets/fonts/icons.woff2": "a87d66c91b2e7dc5530aef76c03bd6a3d25ea5826110bf4803b561b811cc8726",
+    "themes/material/assets/fonts/icons.woff": "c4a1baec300d09e03a8380b85918267ee80faae8e00c6c56b48e2e74b1d9b38d",
+    "themes/github/assets/fonts/octicons.woff": "d1f6e5a79e67d6de3908e18e13796b707592b476d1d770c1dea0d3b30ae9bbc6",
+    "themes/github/assets/fonts/octicons.woff2": "8fd2dd0602ebfd46c3640287737340f27a5780cb4b580c477a1b3655bad5c0f9",
+    "themes/default/assets/fonts/Lato-BoldItalic.woff": "c774134e3a65c41c42a1866ff3b25827e544465bab436f3676d476e57e2f1b92",
+    "themes/default/assets/fonts/brand-icons.woff": "f9217f66874b0c01cd8c10b6a295dbc4f609acb6f5adc41c37da46641b57eb02",
+    "themes/default/assets/fonts/outline-icons.ttf": "f32b94a29060dfec0c797a1dfe111357eb1d682f1aca4ac4b95cf0f4c3e2bfa9",
+    "themes/default/assets/fonts/icons.eot": "32501727bb23fc77615b1ec76b5f298ec22198c0f3d6a3e7d6fe4ac3cf315db9",
+    "themes/default/assets/fonts/LatoLatin-Italic.woff2": "fb5c3963ac864443411ae075eb8b74224a6eddd41cf037bfd5ec68dfa48d6956",
+    "themes/default/assets/fonts/Lato-Italic.woff2": "a607a7af5d6b3005de84dc6da924c2621e924abc63ef2ffc02dd7ff381b08994",
+    "themes/default/assets/fonts/brand-icons.ttf": "a0c145382acfe59767d1487d6505f349665b685c2885cd91b621d141a292b0f8",
+    "themes/default/assets/fonts/icons.woff2": "9834b82ad26e2a37583d22676a12dd2eb0fe7c80356a2114d0db1aa8b3899537",
+    "themes/default/assets/fonts/icons.woff": "3f6d3488cf65374f6f676c315340b0ac2be832bd55240c809448e36ef9b96326",
+    "themes/default/assets/fonts/LatoLatin-Bold.woff": "a350a0d2ecd3f3164c56a9d8ed9a42e3c5cc0ef5033cd2f0d93c0a15920f63d0",
+    "themes/default/assets/fonts/LatoLatin-BoldItalic.woff2": "667bf7ed0a1384d9e40ad9556c5d581e7c9cfe63bb8731e2e37cf522544b3ccf",
+    "themes/default/assets/fonts/Lato-BoldItalic.woff2": "bc7ed640ece5151a15f42554a6c2a2e4dc04ae91aa0a6fc7d4a04bb44319cb3d",
+    "themes/default/assets/fonts/Lato-Italic.woff": "b0161773893b0f45fdb0ca0156319bb8b529373039ccdb0c6676fa143241d234",
+    "themes/default/assets/fonts/outline-icons.eot": "01f4416f5db59e2dd6b6fbd9dc32336d99db18f7eb623a49f584d04afd279473",
+    "themes/default/assets/fonts/icons.ttf": "231d68cefbc6846fb78cafca8467401a4f371e226418662e8900e3d52adc00ab",
+    "themes/default/assets/fonts/outline-icons.woff2": "e42a88444448ac3d60549cc7c1ff2c8a9cac721034c073d80a14a44e79730cca",
+    "themes/default/assets/fonts/brand-icons.eot": "811e1577184066108ceca86d5a624a9012303df5206c5cb0b27d5e3fedcba5a3",
+    "themes/default/assets/fonts/Lato-Bold.woff": "c32aab68ff9c1dac8a9f707711d572e770eab317b24d4db481175c3f177d30b8",
+    "themes/default/assets/fonts/LatoLatin-BoldItalic.woff": "ca42f6395c59db1923de0e75ec71978ff3a4287ba288d439e48ce35654e63956",
+    "themes/default/assets/fonts/LatoLatin-Regular.woff2": "f1a5932ac70017fcf8343f1a8f7415b9409fb7b8441cebd5b1f2a9e9c3e7539e",
+    "themes/default/assets/fonts/Lato-Regular.woff2": "f7847d2a13c0176076d2c7cd3e9b146e07e6b469f0ff98d7a99056b65c007679",
+    "themes/default/assets/fonts/brand-icons.woff2": "8ea8791754915a898a3100e63e32978a6d1763be6df8e73a39d3a90d691cdeef",
+    "themes/default/assets/fonts/outline-icons.woff": "cb9e9e693192413cde2b1f21c1dc1d44b6fe7b27cc2b458e8b359d18f9ff8f4e",
+    "themes/default/assets/fonts/LatoLatin-Italic.woff": "6ac434bd07180877f7be6e1e897f896d20510b8f9ac31e53e35726af6a5ad9f0",
+    "themes/default/assets/fonts/Lato-Regular.woff": "2c8b10c6333130bba491b4883e072440aae883f0ce7dcffad725d37d7a717fff",
+    "themes/default/assets/fonts/Lato-Bold.woff2": "33a783a2593ac76850821c34af6c72be73b519c7d499c3acdc836e1072916e1c",
+    "themes/default/assets/fonts/LatoLatin-Regular.woff": "44a264a95857534f6e8941a054f1f443285f83d0d871609b69a2d373e4a98ff7",
+    "themes/default/assets/fonts/LatoLatin-Bold.woff2": "d952174432302829bdc762952b19b7865f62b6310959c83e99d742252d7e1791",
+    "themes/basic/assets/fonts/icons.woff2": "f5fb300acd5ef0bd503b2174e91b06eb90edf05fa67bf7877316d04c3f6c93da",
+    "themes/basic/assets/fonts/icons.woff": "8fd3ec704039a10dd8baa15b7e7d98e0c704154e1ba89cfef66abdfa90bc6414"
+  }
+}

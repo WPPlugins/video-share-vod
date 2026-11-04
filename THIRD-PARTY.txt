@@ -1,0 +1,32 @@
+Video Share VOD licensing and source inventory
+
+VideoWhisper-authored plugin code is Copyright VideoWhisper.com and is
+licensed under GNU GPL version 2 or any later version. See LICENSE.txt.
+This explicit grant concerns VideoWhisper code; it does not replace the
+separate copyrights and license notices of bundled components below.
+
+Fomantic UI 2.9.4: MIT; interface/semantic/LICENSE.md and SOURCE.txt.
+Local CSS patches remove external Twemoji asset requests and retain Unicode.
+Fonts keep their separate notices: Lato (SIL Open Font License 1.1),
+Font Awesome (font SIL OFL 1.1; icon CC BY 4.0; code MIT), and the basic,
+GitHub and Material theme font licenses in each themes/*/assets/fonts folder.
+No Twemoji SVG asset is bundled or loaded by the patched CSS.
+
+Video.js 8.23.7 and contrib-ads/playlist/playlist-ui/quality-levels:
+Apache License 2.0; video-js/LICENSE and embedded notices.
+Google videojs-ima 1.5.2: Apache License 2.0; ads/LICENSE-videojs-ima.txt.
+Dailymotion VAST client 2.2.3: MIT; ads/LICENSE-vast-client.txt.
+Legacy readable videojs.vast.js: MIT; video-js/3/LICENSE.
+Exact upstream sources and public build instructions are in video-js/SOURCE.txt.
+
+Plupload's retained jQuery UI widget: Copyright 2013 Moxiecode Systems AB;
+its readable jquery.ui.plupload.js retains the original GPL notice and source
+links. The plugin uses WordPress's Plupload engine; it does not bundle a new
+Plupload engine or its old Flash/Silverlight executables. The historical
+license is documented at https://www.plupload.com/license.php and its public
+source at https://github.com/moxiecode/plupload . The retained 2013 widget is
+not identified as the later AGPL releases by the current vendor website.
+
+jQuery UI stylesheet: MIT; original notices retained in the stylesheet.
+WordPress supplies the jQuery, jQuery UI and Plupload JavaScript engines.
+No bundled component is relicensed by this inventory.

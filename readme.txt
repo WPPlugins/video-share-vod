@@ -6,10 +6,10 @@ Plugin Name: Video Share VOD - Turnkey Video Site Builder Script
 Plugin URI: https://videosharevod.com
 Donate link: https://videowhisper.com/hosting/
 Tags: video on demand, video hosting, pay per view, video gallery, ffmpeg
-License: GPLv2
+License: GPL-2.0-or-later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
-Requires at least: 5.7
-Requires PHP: 7.4
+Requires at least: 6.9
+Requires PHP: 8.2
 Tested up to: 7.1
 Stable tag: trunk
 
@@ -17,7 +17,7 @@ Build your own VOD platform with Video Share VOD, featuring extensive video mana
 
 == Description ==
 
-Launch a fully featured video on demand (VOD) platform with the Video Share VOD plugin. This turnkey solution for WordPress allows users to upload, manage, and publish videos effortlessly. From live streaming integration to advanced video management with FFmpeg support, this plugin offers everything needed to create a modern VOD service like Netflix or Hulu. Enhance your site with capabilities for playlists, ads, and video monetization, ensuring a rich viewing experience on any device.
+Build an on-demand video library with uploads, server imports, playlists and configurable access. FFmpeg processing can create HTML5 renditions, HLS segments, snapshots and short previews on compatible hosting. Optional MicroPayments integration adds item purchases and creator subscriptions; Broadcast Live Video integration associates archived videos with channels.
 
 [Live Video Site Demo](https://demo.videosharevod.com/)
 
@@ -72,6 +72,14 @@ Special Requirements: This plugin requires FFmpeg access on the web host. Main f
 * read more about [Video On Demand](https://videosharevod.com/features/video-on-demand/ "Video On Demand") ...
 * integrates [MicroPayments - Content, Membership, Downloads](https://wordpress.org/plugins/paid-membership/ "Paid Membership and Content") plugin to allow selling items
 
+Player, generated manifest, playlist and embed responses also check the current MicroPayments read-only entitlement helper and associated paid-channel access when enabled. Stored paid-content restrictions remain unavailable if a required entitlement provider is absent or cannot verify them. Public paid-video posters remain available as previews; unpublished videos, videos with unmet passwords and unauthorized private videos do not expose preview posters.
+
+Application access checks do not make ordinary upload files or an external HLS origin private. Configure independent origin protection for private media, including HLS child playlists and segments. Previously delivered public URLs and bytes cannot be revoked by hiding a page or player.
+
+MicroPayments must provide its read-only content entitlement helper for protected item purchases and creator tiers. Keep the supplying plugin active; deactivating it does not publish retained paid media. Direct myCred Sell Content restrictions stored on video posts are not supported by the media authorizer in this release and remain unavailable, including for a user with another role grant. Use MicroPayments item purchases or creator subscriptions instead; existing sale records are retained.
+
+Paid Broadcast channel access supports the native myCred Sell Content add-on with one default point type, manual channel offers and a verified site-local log. Current timed and lifetime receipts are checked, while expired or removed receipts do not grant video access. Shared network logs, additional payment types, missing modules and unverified native contexts remain unavailable. Do not move or duplicate historical receipts between sites to bypass this requirement. These checks do not purchase, renew, issue refunds or settle payments.
+
 = Players =
 * HTML5 video conversion and playback support
 * HLS playback support
@@ -88,7 +96,7 @@ Special Requirements: This plugin requires FFmpeg access on the web host. Main f
 * fallback to standard upload for older browsers
 * mobile video upload (iOS6+, Android 3+)
 * backend multi upload menu
-* read more about [Video Uploader](http:s//videosharevod.com/features/video-uploader/ "Video Uploader") ...
+* read more about [Video Uploader](https://videosharevod.com/features/video-uploader/ "Video Uploader") ...
 
 = Plugin Integrations =
 * [Paid Videochat](https://paidvideochat.com/ "Paid Videochat Site Builder") turnkey pay per minute cam site builder: publish streaming recordings, videos on room profile, teaser loop video
@@ -113,8 +121,16 @@ Special Requirements: This plugin requires FFmpeg access on the web host. Main f
 * read more about [Video Posts Webcam Recorder](https://www.videowhisper.com/?p=WordPress+Video+Recorder+Posts+Comments "Video Posts Webcam Recorder") ...
 
 = External Service Dependencies =
-Google Interactive Media Ads libraries are required to load from Google domains when feature is enabled, to prevent "Error: IMA SDK is either not loaded from a google domain or is not a supported version." .
-Service terms: https://developers.google.com/interactive-media-ads/docs/sdks/html5/client-side/terms
+Video management and playback do not require a VideoWhisper hosting account. Media processing requires compatible hosting with FFmpeg; separately purchased hosting or installation is optional.
+
+Advertising is disabled until an administrator supplies an ad tag. With Google IMA selected, the visitor's browser loads Google's IMA SDK from https://imasdk.googleapis.com/ and requests ads from the configured ad tag. These requests can send IP address, browser/device information, referring/page URLs, ad identifiers and playback/ad interaction events to Google and the configured advertising provider. Configure the site's consent/privacy choices before enabling ads. Google requires the SDK to be loaded from its own domain. [IMA service terms](https://developers.google.com/interactive-media-ads/docs/sdks/html5/client-side/terms), [Google privacy policy](https://policies.google.com/privacy).
+
+The VAST option contacts the administrator-configured advertising endpoint from the visitor's browser instead of loading the IMA service. That provider's terms, privacy policy, tracking and eligibility depend on the selected endpoint. Optional HLS/streaming servers likewise receive playback requests, IP/browser details and requested media URLs. The site operator configures these services and their policies; no provider account is created automatically by this plugin. Optional payment plugins communicate with their own selected providers under their respective documentation.
+
+Bundled UI/player scripts and fonts load locally. Fomantic's remote Twemoji image mappings use native Unicode glyphs instead, so selecting an emoji or flag does not request a third-party image. Native glyph appearance varies by platform. Source/build/license references are in interface/semantic/SOURCE.txt and video-js/SOURCE.txt.
+
+= Localization =
+This release is English-first and includes a current translation template, with no bundled translated locale catalogs. The old generic English PO/MO from 2017 are not a complete locale and are retained outside the release as development history. Existing WordPress.org/community or site-supplied language packs may still translate some messages. Video.js supplies its own player-language resources; those do not establish full plugin translation coverage. Future bundled translations may be generated and reviewed by AI agents and should be reviewed for the site's use, especially access, billing and consent wording.
 
 = Special Hosting Requirements =
 * FFmpeg and HTML5 codecs are required to generate snapshots, preview clips and convert videos to HTML5 formats. Latest FFmpeg is recommended with video & audio codecs for HTML5 & video types you plan to upload.
@@ -128,14 +144,9 @@ Security Warning: Hosts that include FFmpeg access should also have specific sec
 
 
 == Screenshots ==
-1. Video list (AJAX load and update, pagination, info)
-2. HTML5 video upload (Multi file, AJAX, Drag & Drop, fallback (standard upload as backup), iOS & Android support)
-3. RTMP player support (fast search, no direct file access, HD)
-4. HTML5 player (plain and HLS, video conversion for mobile)
-5. Admin settings (VOD setup)
-6. VOD access roles playlists, custom message
-7. Live Streaming channel management (with archive import and video upload)
-8. Select category, order by date/views/watch time, move to another page with AJAX
+1. Video library with neutral generated demo posters, shown in a configured WordPress block theme.
+2. Native HTML5 playback of a five-second generated-art sample with silent audio.
+3. Paid video access denied to an unentitled visitor, with a deliberately public poster.
 
 == Documentation ==
 * [Video Site Plugin Homepage](https://videosharevod.com)
@@ -163,8 +174,7 @@ For more details see Video Share VOD - Documentation menu after installing plugi
 A: This plugin is FREE. 
 
 * Q: Does this video plugin work on mobiles?
-A: Yes, videos are converted to formats accessible on mobiles and displayed with special players.
-Uploading videos also works on latest mobiles. In example on iOS6+ user will be prompted to record a video or select on from camera roll when pressing Choose Files button.
+A: HTML5-compatible renditions can play in supported mobile browsers. Available codecs, upload limits and playback behavior depend on the host and device. Test the site's actual MP4/HLS renditions and chosen player on the devices it supports.
 
 * Q: Can I run this video site plugin on my shared hosting plan?
 A: Only if plan includes FFMPEG with support for codecs you use in your videos and H264, AAC for html5 conversion. Also resource limits should permit running FFMPEG and good bitrate for delivering your videos - may not work on low cost budget hosting.
@@ -181,6 +191,15 @@ Please report security bugs found in the source code of the Video Share VOD plug
 
 
 == Changelog ==
+
+= 3.1.10 =
+* Apply read-only MicroPayments and associated paid-channel access checks before player, generated manifest, playlist and embed media output; retain the existing role and playlist rules.
+* Keep stored paid restrictions closed when their entitlement provider cannot verify access, and prevent unavailable videos from exposing preview posters.
+* Disable shared caching of generated manifest, playlist and embed responses. Public media origins still need independent protection.
+* Check native paid-channel receipt expiry and site/default-point-type context before accepting an associated channel grant; keep direct video Sell Content restrictions unavailable until a separate adapter is qualified.
+* Replace remote Fomantic emoji/flag image mappings with native glyphs, preserve local fonts and document optional advertising data/services.
+* Distribute an English-first template instead of stale generic English catalogs; preserve original development drafts separately.
+* Require WordPress 6.9 and PHP 8.2 or newer.
 
 = 3.1.9 =
 * Security: bind staged uploads to their uploader and apply video access checks to media playlists and manifests; restrict legacy data readers.
@@ -318,6 +337,9 @@ Please report security bugs found in the source code of the Video Share VOD plug
 
 
 == Upgrade Notice ==
+
+= 3.1.10 =
+Requires WordPress 6.9/PHP 8.2. Paid videos need the current entitlement provider; direct video Sell Content and shared channel logs remain unavailable. Protect private media at its origin.
 
 = 3.1.9 =
 Security update for upload ownership and protected video access. Upload any unfinished legacy staged files again.
