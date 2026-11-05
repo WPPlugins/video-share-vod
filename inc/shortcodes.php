@@ -225,6 +225,16 @@ trait Shortcodes {
 		return 'aurl' . $id . '=' . wp_json_encode( $url, $flags ) . $suffix . '; loadVideos' . $id . '(' . wp_json_encode( $loader, $flags ) . ');';
 	}
 
+	/** Presentation keys shared by settings and the optional frontend controls. */
+	public static function listing_layouts() {
+		return array( 'legacy' => __( 'Styled tiles', 'video-share-vod' ), 'grid' => __( 'Cards', 'video-share-vod' ), 'list' => __( 'List', 'video-share-vod' ), 'feed' => __( 'Creator feed', 'video-share-vod' ), 'justified' => __( 'Justified', 'video-share-vod' ) );
+	}
+
+	private static function listing_layout( $value, $options ) {
+		$default = is_string( $options['catalogLayout'] ?? null ) && isset( self::listing_layouts()[ $options['catalogLayout'] ] ) ? $options['catalogLayout'] : 'legacy';
+		return is_string( $value ) && isset( self::listing_layouts()[ $value ] ) ? $value : $default;
+	}
+
 		static function vwvs_videos() {
 			$options = get_option( 'VWvideoShareOptions' );
 			$playlist_taxonomy = sanitize_key( $options['custom_taxonomy'] ?? 'playlist' );
@@ -276,6 +286,8 @@ trait Shortcodes {
 			}
 
 			$menu = (bool) absint( $get( 'menu' ) );
+			$layout = self::listing_layout( $get( 'layout' ), $options );
+			$selectLayout = '' !== $get( 'sl' ) ? (bool) absint( $get( 'sl' ) ) : ! empty( $options['showLayoutSelector'] ?? 1 );
 
 			// order
 			$order_by = sanitize_file_name( $get( 'ob' ) );
@@ -413,13 +425,15 @@ trait Shortcodes {
 
 			$postslist = get_posts( $args );
 
-			ob_clean();
+			if ( ob_get_level() > 0 ) { ob_clean(); }
 			// output
 
 			$ajaxurl = self::listing_url(
 				array(
 					'action'   => 'vwvs_videos',
 					'menu'     => $menu,
+					'layout'   => $layout,
+					'sl'       => (int) $selectLayout,
 					'pp'       => $perPage,
 					'pr'       => $perRow,
 					'playlist' => $playlist,
@@ -634,7 +648,7 @@ jQuery(".ui.accordion").accordion({exclusive:false});
 			// echo '<div class="videowhisperListOptions">';
 			// echo '<div class="ui ' . esc_attr( $options['interfaceClass'] ) .' form"><div class="inline fields">';
 			echo '<style>.ui.dropdown.v-select{min-width:180px}</style>';
-			echo '<div class="ui ' . esc_attr( $options['interfaceClass'] ) . ' equal width form tiny" style="z-index: 20;"><div class="inline fields">';
+			echo '<div class="ui ' . esc_attr( $options['interfaceClass'] ) . ' form tiny vwvs-listing-filters" style="z-index: 20;"><div class="inline fields">';
 
 			if ( $selectCategory && ! $menu ) {
 				echo '<div class="field"><select name="category' . esc_attr( $id ) . '" id="category' . esc_attr( $id ) . '" class="ui dropdown v-select" style="min-width:180px" onchange="' . esc_attr( self::listing_event( $id, $ajaxurlO, __( 'Loading category', 'video-share-vod' ), '+ "&cat=" + encodeURIComponent(String(this.value))' ) ) . '">';
@@ -693,21 +707,17 @@ jQuery(".ui.accordion").accordion({exclusive:false});
 			// echo '</div>';
 			echo '</div></div>';
 
+			if ( $selectLayout ) {
+				echo '<nav class="ui tiny buttons vwvs-layout-selector" aria-label="' . esc_attr__( 'Layout', 'video-share-vod' ) . '">';
+				foreach ( self::listing_layouts() as $key => $label ) {
+					echo '<button type="button" class="ui button' . ( $layout === $key ? ' active' : '' ) . '" aria-pressed="' . ( $layout === $key ? 'true' : 'false' ) . '" onclick="' . esc_attr( self::listing_event( $id, self::listing_url( array( 'layout' => $key, 'p' => 0 ), $ajaxurlA ), __( 'Loading videos', 'video-share-vod' ) ) ) . '">' . esc_html( $label ) . '</button>';
+				}
+				echo '</nav>';
+			}
+
 			// list
 			if ( count( $postslist ) > 0 ) {
-				echo '<style>
-.videowhisperVideos { display: flex; flex-wrap: wrap; gap: 10px; margin: 10px 0; align-items: flex-start; }
-.videowhisperVideos > br { display: none; }
-.videowhisperVideo { vertical-align: top; overflow: hidden; border-radius: 6px; transition: transform 0.15s ease, box-shadow 0.15s ease; }
-.videowhisperVideo:hover { transform: translateY(-2px); box-shadow: 0 4px 16px rgba(0,0,0,0.25); }
-.videowhisperVideoTitle { font-size: 0.85em; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 160px; }
-.videowhisperVideoDuration { font-size: 0.75em; font-weight: 600; }
-.videowhisperVideoDate, .videowhisperVideoViews { font-size: 0.72em; opacity: 0.8; }
-.videowhisperVideoResolution { font-size: 0.72em; opacity: 0.7; }
-.videowhisperVideo img, .videowhisperPreviewVideo { max-width: 100%; height: auto; display: block; }
-.videowhisperVideoRating { margin-top: 2px; }
-</style>';
-				echo '<div class="videowhisperVideos">';
+				echo '<div class="videowhisperVideos vwvs-layout-' . esc_attr( $layout ) . '" data-vwvs-listing>';
 				$k = 0;
 
 				foreach ( $postslist as $item ) {
@@ -763,28 +773,46 @@ jQuery(".ui.accordion").accordion({exclusive:false});
 							$info = '' . esc_html__( 'Title', 'video-share-vod' ) . ': ' . esc_html( $item->post_title ) . "\r\n" . esc_html__( 'Duration', 'video-share-vod' ) . ': ' . esc_html( $duration ) . "\r\n" . esc_html__( 'Added', 'video-share-vod' ) . ': ' . esc_html( $age ) . "\r\n" . esc_html__( 'Views', 'video-share-vod' ) . ': ' . esc_html( $views );
 						$views   .= ' ' . esc_html__( 'views', 'video-share-vod' );
 
-						echo '<div class="videowhisperVideo">';
+					$width = (int) get_post_meta( $item->ID, 'video-width', true );
+					$ratio = $width > 0 && (int) $height > 0 ? min( 4, max( .25, $width / (int) $height ) ) : 16 / 9;
+					$overlay = in_array( $layout, array( 'legacy', 'justified' ), true );
+					echo '<article class="videowhisperVideo" style="--vwvs-ratio:' . esc_attr( (string) $ratio ) . '" data-vwvs-ratio="' . esc_attr( (string) $ratio ) . '">';
+					if ( ! $overlay ) {
+						echo '<div class="vwvs-card-body"><a class="vwvs-creator" href="' . esc_url( get_author_posts_url( (int) $item->post_author ) ) . '">' . esc_html( get_the_author_meta( 'display_name', (int) $item->post_author ) ) . '</a>';
+					}
+
 						echo '<a href="' . esc_url( get_permalink( $item->ID ) ) . '" title="' . esc_attr( $info ) . '"><div class="videowhisperVideoTitle">' . esc_html( $item->post_title ) . '</div></a>';
 						echo '<div class="videowhisperVideoDuration">' . esc_html( $duration ) . '</div>';
 						echo '<div class="videowhisperVideoDate">' . esc_html( $age ) . '</div>';
 						echo '<div class="videowhisperVideoViews">' . esc_html( $views ) . '</div>';
 						echo '<div class="videowhisperVideoResolution">' . esc_html( $height ) . 'p</div>';
 
-						$ratingCode = '';
-					if ( $options['rateStarReview'] ) {
-						$rating = floatval( get_post_meta( $item->ID, 'rateStarReview_rating', true ) );
-						$max    = 5;
-						if ( $rating > 0 ) {
-							echo '<div class="videowhisperVideoRating"><div class="ui yellow star rating readonly" data-rating="' . esc_attr( round( $rating * $max ) ) . '" data-max-rating="' . esc_attr( $max ) . '"></div></div>';
+					if ( ! empty( $options['rateStarReview'] ) ) {
+						$stars = ! empty( $options['listingStars'] ?? 1 );
+						$likes = ! empty( $options['listingLikes'] ?? 1 );
+						if ( is_callable( array( '\\VWrateStarReview', 'listing_summary' ) ) ) {
+							// phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Provider escapes its own fixed listing markup and checks visibility.
+							echo '<div class="videowhisperVideoRating">' . \VWrateStarReview::listing_summary( $item->ID, array( 'stars' => $stars, 'likes' => $likes ) ) . '</div>';
+						} elseif ( $stars ) {
+							$rating = max( 0, min( 1, (float) get_post_meta( $item->ID, 'rateStarReview_rating', true ) ) );
+							if ( $rating > 0 ) {
+								echo '<div class="videowhisperVideoRating"><div class="ui yellow star rating readonly" data-rating="' . esc_attr( round( $rating * 5 ) ) . '" data-max-rating="5"></div></div>';
+							}
 						}
 					}
 
 					if ( $pmEnabled && $canEdit ) {
-						echo '<a style="z-index:10" href="' . esc_url( $options['editURL'] ) . esc_attr( $item->ID ) . '"><span class="videowhisperVideoEdit">' . esc_html__( 'EDIT', 'video-share-vod' ) . ' </span></a>';
+						echo '<a class="ui tiny compact button videowhisperVideoEdit" href="' . esc_url( $options['editURL'] . $item->ID ) . '">' . esc_html__( 'Edit', 'video-share-vod' ) . '</a>';
+					}
+
+					if ( ! $overlay ) {
+						$excerpt = wp_trim_words( wp_strip_all_tags( $item->post_excerpt ), 28, '…' );
+						if ( $excerpt ) { echo '<p class="vwvs-excerpt">' . esc_html( $excerpt ) . '</p>'; }
+						echo '</div>';
 					}
 
 					if ( ! $imagePath || ! file_exists( $imagePath ) ) {
-						$imagePath = plugin_dir_path( __FILE__ ) . 'no_video.png';
+						$imagePath = dirname( __DIR__ ) . '/no_video.png';
 						if ( ! $is_playground_demo ) {
 							self::updatePostThumbnail( $item->ID );
 						}
@@ -805,18 +833,19 @@ jQuery(".ui.accordion").accordion({exclusive:false});
 						$thumbnail_size = ' width="' . intval( $options['thumbWidth'] ) . 'px" height="' . intval( $options['thumbHeight'] ) . 'px"';
 						$previewCode = '<IMG src="' . esc_url( $thumbURL ) . '"' . $thumbnail_size . ' ALT="' . esc_attr( $info ) . '">';
 
-					if ( $previewVideo && ! $isMobile ) {
-						$previewCode = '<video class="videowhisperPreviewVideo" ' . esc_attr( $previewMuted ) . ' poster="' . esc_url( $thumbURL ) . '" preload="none" width="' . intval( $options['thumbWidth'] ) . '" height="' . intval( $options['thumbHeight'] ) . '"><source src="' . self::path2url( $previewVideo ) . '" type="video/mp4">' . $previewCode . '</video>'; //$previewCode image escaped above
+					$public_preview = Public_Preview::resolve( $item->ID );
+					$preview_url = $public_preview ? $public_preview['url'] : ( $previewVideo ? self::path2url( $previewVideo ) : '' );
+					if ( $preview_url && ! $isMobile ) {
+						$previewCode = '<video class="videowhisperPreviewVideo" muted playsinline loop poster="' . esc_url( $thumbURL ) . '" preload="none" width="' . intval( $options['thumbWidth'] ) . '" height="' . intval( $options['thumbHeight'] ) . '"><source src="' . esc_url( $preview_url ) . '" type="video/mp4">' . $previewCode . '</video>'; //$previewCode image escaped above
 
 					}
 
 						// phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Built exclusively from escaped plugin URLs, attributes, and allowed media markup above.
-						echo '<a href="' . esc_url( get_permalink( $item->ID ) ) . '" title="' . esc_attr( $info ) . '">' . $previewCode . '</a>'; //$previewCode escaped above
+						echo '<a class="vwvs-preview" href="' . esc_url( get_permalink( $item->ID ) ) . '" title="' . esc_attr( $info ) . '">' . $previewCode . '</a>'; //$previewCode escaped above
 
 						// <div class="videowhisperPreview" style="background-image: url(\'' . $thumbURL . '\'); width: ' . $options['thumbWidth'] . 'px; height: ' . $options['thumbHeight'] . 'px; padding: 0px; margin: 0px; overflow: hidden; display: block;"> </div>
 
-						echo '</div>
-					';
+						echo '</article>';
 
 						$k++;
 				}
@@ -831,29 +860,8 @@ jQuery(".ui.accordion").accordion({exclusive:false});
 				echo '<div class="ui segment">Warning: Server Command Execution is disabled from plugin settings and FFmpeg can NOT run to generate snapshots (required to list videos). Generating snapshots and converting videos requires <a href="https://videosharevod.com/hosting/">web hosting with FFmpeg support</a>.</div>';
 			}
 
-			if ( ! $isMobile ) {
-				echo '
-<SCRIPT language="JavaScript">
+			echo '<script>document.dispatchEvent(new CustomEvent("vwvs:listings"));</script>';
 
-jQuery(document).ready(function()
-{
-
-var hHandlers = jQuery(".videowhisperVideo").hover( hoverVideoWhisper, outVideoWhisper );
-
-function hoverVideoWhisper(e) {
-   var vid = jQuery(\'video\', this).get(0);
-   if (vid) vid.play();
-}
-
-function outVideoWhisper(e) {
-     var vid = jQuery(\'video\', this).get(0);
-     if (vid) vid.pause();
-}
-});
-</SCRIPT>
-';
-
-			}
 			// pagination
 			if ( $selectPage ) {
 				echo '<BR>';
@@ -2509,6 +2517,8 @@ function outVideoWhisper(e) {
 					'select_order'    => '1',
 					'select_page'     => '1',
 					'include_css'     => '1',
+					'layout'          => $options['catalogLayout'] ?? 'legacy',
+					'select_layout'   => $options['showLayoutSelector'] ?? 1,
 					'tags'            => '',
 					'name'            => '',
 					'user_id'         => '0',
@@ -2528,7 +2538,11 @@ function outVideoWhisper(e) {
 
 			// button, dropdown, loader: listing controls; card/header/label/segment: listing items;
 			// rating: star reviews; menu/form/grid: sidebar filter menu; transition: dropdown/rating animations.
-			self::enqueueUI( [ 'button', 'dropdown', 'loader', 'icon', 'message', 'segment', 'card', 'header', 'rating', 'label', 'menu', 'form', 'grid', 'transition' ] );
+			self::enqueueUI( [ 'button', 'dropdown', 'loader', 'icon', 'message', 'segment', 'card', 'header', 'rating', 'label', 'menu', 'form', 'input', 'grid', 'transition' ] );
+
+			wp_enqueue_style( 'vwvs-listings', plugins_url( 'interface/listings.css', dirname( __DIR__ ) . '/video-share-vod.php' ), array(), '3.2.0' );
+			wp_enqueue_script( 'vwvs-listings', plugins_url( 'interface/listings.js', dirname( __DIR__ ) . '/video-share-vod.php' ), array(), '3.2.0', true );
+			if ( ! empty( $options['rateStarReview'] ) && is_callable( array( '\\VWrateStarReview', 'enqueue_listing_assets' ) ) ) { \VWrateStarReview::enqueue_listing_assets(); }
 
 			// Generate fresh nonce for this request
 			$ajax_nonce = wp_create_nonce( 'vwvs_videos_nonce' );
@@ -2539,6 +2553,8 @@ function outVideoWhisper(e) {
 			$ajax_params = http_build_query([
 				'action' => 'vwvs_videos',
 				'menu' => $atts['menu'],
+				'layout' => self::listing_layout( $atts['layout'], $options ),
+				'sl' => ! empty( $atts['select_layout'] ) ? 1 : 0,
 				'pp' => $atts['perpage'],
 				'pr' => $atts['perrow'],
 				'playlist' => $atts['playlist'],

@@ -1635,6 +1635,10 @@ static function adminOptionsDefault() {
 		'bpActivityInsert' => 1,
 		'bpActivityRepairSchedule' => 'off',
 	
+		'catalogLayout' => 'legacy',
+		'showLayoutSelector' => 1,
+		'listingStars' => 1,
+		'listingLikes' => 1,
 		'listingsMenu'                    => 1, //show menu section for listings
 		'fomantic_cdn'                    => '0', // 1 = load Fomantic UI from jsDelivr CDN (opt-in)
 
@@ -1953,8 +1957,14 @@ static function adminOptions() {
 			}
 
 			foreach ( $options as $key => $value ) {
-				if ( isset( $_POST[ $key ] ) ) {
-					$options[ $key ] = trim( sanitize_textarea_field( wp_unslash( $_POST[ $key ] ) ) );
+				if ( isset( $_POST[ $key ] ) && is_string( $_POST[ $key ] ) ) {
+					if ( 'catalogLayout' === $key ) {
+						$options[ $key ] = self::listing_layout( sanitize_key( wp_unslash( $_POST[ $key ] ) ), $options );
+					} elseif ( in_array( $key, array( 'showLayoutSelector', 'listingStars', 'listingLikes' ), true ) ) {
+						$options[ $key ] = '1' === wp_unslash( $_POST[ $key ] ) ? 1 : 0;
+					} else {
+						$options[ $key ] = trim( sanitize_textarea_field( wp_unslash( $_POST[ $key ] ) ) );
+					}
 				}
 			}
 			
@@ -3018,6 +3028,13 @@ List videos on channel page.
 
 							?>
 <h3><?php esc_html_e( 'Listings', 'video-share-vod' ); ?></h3>
+<h4><?php esc_html_e( 'Default listing layout', 'video-share-vod' ); ?></h4>
+<select name="catalogLayout"><?php foreach ( self::listing_layouts() as $key => $label ) { echo '<option value="' . esc_attr( $key ) . '" ' . selected( $options['catalogLayout'] ?? 'legacy', $key, false ) . '>' . esc_html( $label ) . '</option>'; } ?></select>
+<?php foreach ( array( 'showLayoutSelector' => __( 'Frontend layout selector', 'video-share-vod' ), 'listingStars' => __( 'Star ratings in listings', 'video-share-vod' ), 'listingLikes' => __( 'Likes in listings', 'video-share-vod' ) ) as $key => $label ) : ?>
+<p><label><?php echo esc_html( $label ); ?> <select name="<?php echo esc_attr( $key ); ?>"><option value="1" <?php selected( $options[ $key ] ?? 1, 1 ); ?>><?php esc_html_e( 'Enabled', 'video-share-vod' ); ?></option><option value="0" <?php selected( $options[ $key ] ?? 1, 0 ); ?>><?php esc_html_e( 'Disabled', 'video-share-vod' ); ?></option></select></label></p>
+<?php endforeach; ?>
+<p><?php esc_html_e( 'Disable the selector for a fixed presentation. Justified rows preserve portrait and landscape aspect ratios. Star ratings and likes require Rate Star Review integration; its voting rules still apply.', 'video-share-vod' ); ?></p>
+
 
 <h4>Theme Mode (Dark/Light/Auto)</h4> 
 <select name="themeMode" id="themeMode">

@@ -3,7 +3,7 @@
 Plugin Name: Video Share VOD - Turnkey Video Site Builder Script
 Plugin URI: https://videosharevod.com
 Description: Upload, organize and play on-demand videos with playlists, FFmpeg processing, configurable access and VideoWhisper integrations.
-Version: 3.1.13
+Version: 3.2.0
 Requires at least: 6.9
 Author: VideoWhisper.com
 Author URI: https://videowhisper.com/
@@ -20,6 +20,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 require_once plugin_dir_path( __FILE__ ) . '/inc/shortcodes.php';
+require_once plugin_dir_path( __FILE__ ) . '/inc/class-public-preview.php';
 require_once plugin_dir_path( __FILE__ ) . '/inc/options.php';
 
 use VideoWhisper\VideoShareVOD;

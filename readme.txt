@@ -57,6 +57,9 @@ Special Requirements: This plugin requires FFmpeg access on the web host. Main f
  "Video Share VOD Features") ...
  
 = Listings = 
+* Styled tiles, Cards, List, Creator feed and aspect-preserving Justified layouts.
+* Optional small Fomantic frontend layout selector and configured default layout.
+* Independent listing stars and likes controls with the optional Rate Star Review plugin.
 * AJAX display and update of video list (does not reload site for filter, sort, next page)
 * video preview in list (play on hover)
 * Filter by category, tags, name search
@@ -147,6 +150,8 @@ Security Warning: Hosts that include FFmpeg access should also have specific sec
 1. Video library with neutral generated demo posters, shown in a configured WordPress block theme.
 2. Native HTML5 playback of a five-second generated-art sample with silent audio.
 3. Paid video access denied to an unentitled visitor, with a deliberately public poster.
+4. Justified video listings with compact Fomantic layout controls, stars and likes.
+5. Video cards in dark mode with an optional frontend layout selector.
 
 == Documentation ==
 * [Video Site Plugin Homepage](https://videosharevod.com)
@@ -170,6 +175,12 @@ For more details see Video Share VOD - Documentation menu after installing plugi
 
 == Frequently Asked Questions ==
 
+= How do I choose a fixed listing layout? =
+Under Listings, select the default layout and disable Frontend layout selector. Shortcodes can override layout and select_layout.
+
+= Can hover previews be used in MicroPayments catalogs? =
+Edit a video and use Public hover preview to approve an independent promotional MP4 attachment. The plugin publishes a separate copy of a clip up to 30 seconds, 8 MB and 1280 pixels on its longest side. Public preview copies can be viewed by anyone with their link. Disabling approval stops new catalog use; previously shared or cached bytes may remain available. Full videos and adaptive playback files cannot be selected as the independent clip. Existing VOD-generated preview clips remain supported in VOD listings.
+
 * Q: How much does this video plugin cost?
 A: This plugin is FREE. 
 
@@ -189,8 +200,13 @@ A: By selling access to individual videos, subscriptions / membership to access 
 = Where do I report security bugs found in this plugin? =
 Please report security bugs found in the source code of the Video Share VOD plugin through the [Patchstack Vulnerability Disclosure Program](https://patchstack.com/database/vdp/9e5fc598-4934-4094-b6af-0e119f47c7fc). The Patchstack team will assist you with verification, CVE assignment, and notify the developers of this plugin.
 
-
 == Changelog ==
+
+= 3.2.0 =
+* Choose Styled tiles, Cards, List, Creator feed or Justified rows, with compact Fomantic layout buttons and an optional frontend selector.
+* Display independent star ratings and likes in listings with Rate Star Review, retaining its voting rules.
+* Explicitly approve a separate short MP4 promotional clip for public hover previews in VOD and MicroPayments catalogs.
+* Keep existing video purchases, memberships, uploads and playback access behavior.
 
 = 3.1.13 =
 * Render uploader filenames, renamed files and error details as text while preserving notification formatting.
@@ -350,6 +366,9 @@ Please report security bugs found in the source code of the Video Share VOD plug
 
 
 == Upgrade Notice ==
+
+= 3.2.0 =
+Adds configurable video layouts, compact controls, ratings/likes and explicitly approved independent public hover clips. Existing purchases and video access are retained.
 
 = 3.1.13 =
 Uploader maintenance: filename and error text are escaped in the upload queue. Existing upload ownership, file validation and video access rules are retained.
