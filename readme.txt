@@ -22,6 +22,8 @@ Build an on-demand video library with uploads, server imports, playlists and con
 [Live Video Site Demo](https://demo.videosharevod.com/)
 
 = Benefits = 
+* Draft-first creator intake: optionally send accepted uploads or recordings from Media Capture to a native Video Share VOD draft, retaining the original Media Library attachment.
+* Creator setup: preview and save presentation/publication choices without resetting roles, access policies, prices, pages or provider credentials.
 *  Comprehensive Video Management: Upload, import, and manage videos with powerful tools and user-friendly interfaces.
 *  HTML5 and HLS Support: Ensures compatibility across all devices and browsers, including mobile platforms.
 * Ad Integration: Monetize your videos through HTML5 VAST support for ads, including Google DoubleClick and AdSense.
@@ -152,6 +154,7 @@ Security Warning: Hosts that include FFmpeg access should also have specific sec
 3. Paid video access denied to an unentitled visitor, with a deliberately public poster.
 4. Justified video listings with compact Fomantic layout controls, stars and likes.
 5. Video cards in dark mode with an optional frontend layout selector.
+6. Creator video setup with reviewed publication choices, listing defaults and links to advanced native settings.
 
 == Documentation ==
 * [Video Site Plugin Homepage](https://videosharevod.com)
@@ -200,7 +203,23 @@ A: By selling access to individual videos, subscriptions / membership to access 
 = Where do I report security bugs found in this plugin? =
 Please report security bugs found in the source code of the Video Share VOD plugin through the [Patchstack Vulnerability Disclosure Program](https://patchstack.com/database/vdp/9e5fc598-4934-4094-b6af-0e119f47c7fc). The Patchstack team will assist you with verification, CVE assignment, and notify the developers of this plugin.
 
+= Creator upload and recording workflow =
+
+Video Share VOD remains usable on its own with existing upload, import, listings, editor and player tools. Optional Media Capture integration can send an accepted video attachment into a native VOD draft. The adapter validates current ownership, sharing/native upload/edit permission and actual video metadata, then keeps a separate provider-owned copy while retaining the original.
+
+Open **Video Share VOD > Creator setup** for short review-first presentation presets, a concrete preview before saving and links to advanced native settings/integrations. Presets fill fields only. Only the displayed layout, selector and new-workflow publication choice are saved; they do not configure offers or grant capabilities.
+
+New workflow videos default to **Review draft first**. Administrators may explicitly choose direct publication, but it still requires native publishing permission, the configured sharing/publishing policy and playable media. The first draft snapshots the publication choice, so selecting Direct later cannot promote old review drafts on a retry. Unsupported/processing-required media and publication refusals remain drafts with an editor link. A native editor can explicitly review/publish a review draft using normal WordPress permissions.
+
+This integration adds no automatic price, subscription tier, purchase, balance or access grant. It does not change existing standalone upload/import publication behavior. Publicly reachable upload files still require separate origin protection if private storage is needed.
+
 == Changelog ==
+
+= 3.3.0 =
+* Add an optional draft-first creator-media provider for accepted video uploads/recordings, with owned copies and retained source attachments.
+* Resolve existing handoffs without repeating media intake; direct publication requires the reviewed first-draft choice, current native permissions/policy and media readiness.
+* Add concise Creator setup presets with explicit preview/save, advanced settings and active/inactive optional integration links.
+* Preserve standalone upload/import handlers and existing content, purchases and access rules.
 
 = 3.2.0 =
 * Choose Styled tiles, Cards, List, Creator feed or Justified rows, with compact Fomantic layout buttons and an optional frontend selector.
@@ -366,6 +385,9 @@ Please report security bugs found in the source code of the Video Share VOD plug
 
 
 == Upgrade Notice ==
+
+= 3.3.0 =
+Adds optional reviewed creator intake and Creator setup. Existing upload/import publication choices, media, access and financial records are retained. New workflow publication defaults to review.
 
 = 3.2.0 =
 Adds configurable video layouts, compact controls, ratings/likes and explicitly approved independent public hover clips. Existing purchases and video access are retained.

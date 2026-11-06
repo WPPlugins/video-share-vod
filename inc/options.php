@@ -1635,6 +1635,7 @@ static function adminOptionsDefault() {
 		'bpActivityInsert' => 1,
 		'bpActivityRepairSchedule' => 'off',
 	
+		'creatorPublishMode' => 'review',
 		'catalogLayout' => 'legacy',
 		'showLayoutSelector' => 1,
 		'listingStars' => 1,
@@ -1958,7 +1959,9 @@ static function adminOptions() {
 
 			foreach ( $options as $key => $value ) {
 				if ( isset( $_POST[ $key ] ) && is_string( $_POST[ $key ] ) ) {
-					if ( 'catalogLayout' === $key ) {
+					if ( 'creatorPublishMode' === $key ) {
+						$options[ $key ] = 'direct' === wp_unslash( $_POST[ $key ] ) ? 'direct' : 'review';
+					} elseif ( 'catalogLayout' === $key ) {
 						$options[ $key ] = self::listing_layout( sanitize_key( wp_unslash( $_POST[ $key ] ) ), $options );
 					} elseif ( in_array( $key, array( 'showLayoutSelector', 'listingStars', 'listingLikes' ), true ) ) {
 						$options[ $key ] = '1' === wp_unslash( $_POST[ $key ] ) ? 1 : 0;
@@ -2001,6 +2004,7 @@ static function adminOptions() {
 <div class="wrap">
 <h2>Video Share / Video on Demand (VOD)</h2>
 <h2 class="nav-tab-wrapper">
+	<a href="admin.php?page=video-share-creator" class="nav-tab"><?php esc_html_e( 'Creator setup', 'video-share-vod' ); ?></a>
 	<a href="admin.php?page=video-share&tab=server" class="nav-tab <?php echo $active_tab == 'server' ? 'nav-tab-active' : ''; ?>"><?php esc_html_e( 'Server', 'video-share-vod' ); ?></a>
 	<a href="admin.php?page=video-share&tab=pages" class="nav-tab <?php echo $active_tab == 'pages' ? 'nav-tab-active' : ''; ?>"><?php esc_html_e( 'Pages', 'video-share-vod' ); ?></a>
 	<a href="admin.php?page=video-share&tab=convert" class="nav-tab <?php echo $active_tab == 'convert' ? 'nav-tab-active' : ''; ?>"><?php esc_html_e( 'Convert', 'video-share-vod' ); ?></a>
