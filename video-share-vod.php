@@ -3,7 +3,7 @@
 Plugin Name: Video Share VOD - Turnkey Video Site Builder Script
 Plugin URI: https://videosharevod.com
 Description: Upload, organize and play on-demand videos with playlists, FFmpeg processing, configurable access and VideoWhisper integrations.
-Version: 3.3.0
+Version: 3.7.0
 Requires at least: 6.9
 Author: VideoWhisper.com
 Author URI: https://videowhisper.com/
@@ -19,11 +19,22 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit; // Exit if accessed directly
 }
 
+require_once plugin_dir_path( __FILE__ ) . '/inc/class-private-origin-v1.php';
+require_once __DIR__ . '/inc/class-media-approval-v1.php';
+require_once __DIR__ . '/inc/class-media-jobs-v1.php';
+require_once __DIR__ . '/inc/class-media-privacy-v1.php';
+require_once __DIR__ . '/inc/class-media-privacy-admin.php';
+require_once __DIR__ . '/inc/class-media-workflow-admin.php';
 require_once plugin_dir_path( __FILE__ ) . '/inc/shortcodes.php';
 require_once plugin_dir_path( __FILE__ ) . '/inc/class-public-preview.php';
 require_once plugin_dir_path( __FILE__ ) . '/inc/options.php';
 require_once plugin_dir_path( __FILE__ ) . '/inc/class-creator-media.php';
+require_once __DIR__ . '/inc/class-promotional-origin-v1.php';
+require_once __DIR__ . '/inc/class-media-promotions.php';
 require_once plugin_dir_path( __FILE__ ) . '/inc/class-creator-onboarding.php';
+require_once plugin_dir_path( __FILE__ ) . '/inc/class-video-experience.php';
+require_once plugin_dir_path( __FILE__ ) . '/inc/class-reader-media.php';
+require_once plugin_dir_path( __FILE__ ) . '/inc/class-private-delivery.php';
 
 use VideoWhisper\VideoShareVOD;
 

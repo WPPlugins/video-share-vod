@@ -17,6 +17,13 @@ Build your own VOD platform with Video Share VOD, featuring extensive video mana
 
 == Description ==
 
+= Creator publishing and returning fans =
+
+* Create video posts from uploads or the optional shared recorder workspace, with private-origin progressive delivery when hosting is configured.
+* Durable background preparation retains originals and shows status/retry. Review private generated posters and short trailers before selecting separate public copies for listings.
+* Connect optional creator storefronts, curated series, fan bookmarks and opt-in full-video resume without replacing native video or purchase access.
+
+
 Build an on-demand video library with uploads, server imports, playlists and configurable access. FFmpeg processing can create HTML5 renditions, HLS segments, snapshots and short previews on compatible hosting. Optional MicroPayments integration adds item purchases and creator subscriptions; Broadcast Live Video integration associates archived videos with channels.
 
 [Live Video Site Demo](https://demo.videosharevod.com/)
@@ -148,6 +155,14 @@ This release is English-first and includes a current translation template, with 
 Security Warning: Hosts that include FFmpeg access should also have specific security configuration in place. That can include CageFS and other restriction/isolation tools. 
 
 
+= Private audio and video workflow =
+
+Use Add media, Review and Save in the optional shared creator workspace. Video and audio can use private originals when hosting is configured; photos and screenshots retain the native image workflow with an explicit standard-storage choice. Choose a title and content type, preview your accepted audio/video, save for native review, then set the price and audience in the destination editor. Review mode remains the default. Direct publishing still requires existing native permissions and a playback-ready source.
+
+Private storage requires VIDEOWHISPER_PRIVATE_MEDIA_ROOT to name a readable, writable folder outside every public web root. The plugin rejects known public roots and keeps separate site/creator folders. Hosting must also ensure that no web-server alias exposes that folder. For recorder WebM, configure VIDEOWHISPER_FFMPEG_BINARY and VIDEOWHISPER_FFPROBE_BINARY as trusted local executables. A stream-copy remux supplies duration/seek metadata without transcoding. Missing preparation tools retain the original privately and block handoff until it can be prepared and reviewed.
+
+Creators and authorized staff can preview private drafts using native read/edit permissions; this does not allow staff to claim another creator’s original. Draft review is excluded from playback history. Private delivery supports qualified local progressive media using current native item access on each GET/HEAD or byte-range request. Public samples and posters require their own separate, approved files. Existing public originals are not moved, removed or made private by enabling this feature. Private HLS, CDN/remote delivery, older-source migration and universal browser/codec support are not included. Files already received cannot be recalled.
+
 == Screenshots ==
 1. Video library with neutral generated demo posters, shown in a configured WordPress block theme.
 2. Native HTML5 playback of a five-second generated-art sample with silent audio.
@@ -155,6 +170,7 @@ Security Warning: Hosts that include FFmpeg access should also have specific sec
 4. Justified video listings with compact Fomantic layout controls, stars and likes.
 5. Video cards in dark mode with an optional frontend layout selector.
 6. Creator video setup with reviewed publication choices, listing defaults and links to advanced native settings.
+7. Private poster and trailer review requires a separate, explicit public-preview approval.
 
 == Documentation ==
 * [Video Site Plugin Homepage](https://videosharevod.com)
@@ -177,6 +193,26 @@ For more details see Video Share VOD - Documentation menu after installing plugi
 
 
 == Frequently Asked Questions ==
+
+= What happens to media workflow data in a privacy request? =
+
+Use WordPress Tools > Export Personal Data or Erase Personal Data. Exports include your site-local job and approval details without server paths, credentials, source tokens or other people’s content. Erasure minimizes redundant workflow titles/descriptions and actor references, revokes individual future-publishing approval and stops pending work. Minimal ownership/source references and necessary public-approval evidence remain. Physical originals, prepared media, native posts, prices, purchases and access grants are retained for separate native ownership and retention review.
+
+Settings > Media workflow links to these tools and the privacy policy guide. Workflow details are kept by default. Administrators can review and enable minimization of finished-job details after 30, 90 or 365 days. Active jobs are excluded. A retained job cannot retry or recreate a publication; use its native item or retained original for further review.
+
+= What does private media hosting require? =
+
+The host must configure VIDEOWHISPER_PRIVATE_MEDIA_ROOT outside all public web roots and aliases. WebM preparation and video promotional generation require host-configured local FFmpeg and FFprobe executables. Durable jobs need WordPress cron or a hosting scheduler; the settings show an action notice when automatic WordPress cron is disabled. Server quotas, current creator permissions and native content access still apply. Existing public originals are not migrated by enabling private storage. Browser codec support varies; a native download remains available where appropriate.
+
+
+= How do media approval and background preparation work? =
+
+Open Settings > Media workflow to review approval modes. Existing plugin review settings remain effective until an administrator explicitly saves a shared mode. Recommended selected roles are administrators and editors. An administrator with user-management permission can approve a creator's future publishing and revoke that approval from the user's profile. Existing drafts are not automatically published. Native capabilities, seller/upload lists and content access rules still apply.
+
+Private video/audio intake through the optional shared creator workspace is saved as a durable job. WordPress cron runs preparation; configure a hosting cron when automatic WordPress cron is disabled. Results and errors survive navigation. Check Preparation in the workspace, the native editor or Settings > Media workflow before retrying. Originals are retained. Interrupted native creation or public-copy approval may require manual review rather than repeated creation.
+
+Private creator videos can prepare a JPEG poster and an optional MP4 trailer in the native video editor, or in `[videowhisper_video_promotions post_id="123"]`. Review the private outputs, select individual assets, and explicitly approve public use. Automatic creator publishing never automatically approves promotional assets. Anyone with an approved copy's link can view it; previously shared or cached copies may remain available. Generated trailers are capped at 15 seconds, 8 MB, 1280 pixels and one quarter of the source duration. Zero trailer length prepares a poster only. Full-video access and retained originals remain separate.
+
 
 = How do I choose a fixed listing layout? =
 Under Listings, select the default layout and disable Frontend layout selector. Shortcodes can override layout and select_layout.
@@ -213,7 +249,46 @@ New workflow videos default to **Review draft first**. Administrators may explic
 
 This integration adds no automatic price, subscription tier, purchase, balance or access grant. It does not change existing standalone upload/import publication behavior. Publicly reachable upload files still require separate origin protection if private storage is needed.
 
+= Viewing context and processing feedback =
+
+Open **Video Share VOD > Viewing experience** to choose the contextual video page or Classic presentation. The contextual page retains the native player, description, reviews and final access checks, adds creator and duration context, and suggests up to four currently accessible videos from the same creator. Related images use approved MicroPayments public library posters when available; original media are not used as promotional covers.
+
+Add `[videowhisper_video_status]` to a page for creators to inspect their own videos. A manual **Check status again** reads current file presence and publication status; it does not start conversion, retry jobs or publish drafts. Files being present do not prove conversion completed. The native editor and administrator conversion review remain the recovery tools. Remote sources may require native import review. The private status response contains no paths, commands, media URLs or other creators' records.
+
+This is processing feedback, not a resumable upload transport or a replacement conversion worker. Captions and protected-origin delivery remain separate integration work.
+
+= Optional private playback memory =
+
+With MicroPayments' matching reader-state integration, ordinary full HTML5 players can offer private, explicitly enabled playback memory. The current user must still pass VOD's complete native access check. Resume requires a click, seeks without autoplay and is suppressed when source identity, duration, current access or the owning provider cannot be confirmed.
+
+This adapter marks only the current video's full HTML5 player. Public samples, hover clips, embeds, arbitrary embedded media and ads/Video.js timelines are not registered for automatic position tracking. A server-generated marker binds the player to the matching private controls; it is not an access grant. Position data contains an opaque identity and seconds, not a media URL or path. Native playback/access and conversion jobs are unchanged; no recording or processing starts from this integration. VOD remains standalone when MicroPayments is absent or older.
+
 == Changelog ==
+
+= 3.7.0 =
+* Qualified private videos now use the native private-delivery source check in creator status, avoiding a misleading missing-source warning.
+* Added native WordPress privacy export/erasure, reviewed retention settings and stopped-job safeguards. Originals, native content and existing purchase/access records are retained.
+* Added durable private video preparation and revocable creator approval, with native publishing and access checks retained.
+* Added private poster/trailer generation, authenticated review and explicit approval of selected separate public copies. Generated trailers are limited to 15 seconds and one quarter of the source duration.
+* Added hosting cron status, retry controls and native editor/front-end review. Originals and prior public copies are retained; cached public copies cannot be recalled.
+
+= 3.6.0 =
+* Add private progressive video delivery that rechecks native publication, purchase and membership access for each request.
+* Support private recorder handoffs with retained originals and owner previews; keep unknown-duration or unsupported media in review.
+* Recognize recorder VP9 metadata and preserve fractional-duration rounding for playback readiness.
+* Show private storage and WebM preparation requirements in creator setup.
+
+
+= 3.5.0 =
+* Add versioned full-player markup and private reader-media descriptor hooks.
+* Support explicitly enabled MicroPayments resume for ordinary full HTML5 playback, retaining native access and source ownership.
+* Keep previews, embedded media and unsupported player timelines outside automatic tracking; preserve standalone playback.
+
+
+= 3.4.0 =
+* Add an optional contextual video page with creator, duration and authorized related-video links.
+* Add an owner-scoped processing/publication workspace with manual private status refresh and native editor recovery links.
+* Retain player/access decisions and conversion jobs; file observations never claim verified completion.
 
 = 3.3.0 =
 * Add an optional draft-first creator-media provider for accepted video uploads/recordings, with owned copies and retained source attachments.
@@ -385,6 +460,16 @@ This integration adds no automatic price, subscription tier, purchase, balance o
 
 
 == Upgrade Notice ==
+
+= 3.7.0 =
+Background preparation and reviewed public video promotions. Review hosting cron and media approval settings before enabling the new workflows.
+
+= 3.5.0 =
+Optional reader integration retains native playback and access. No tracking is enabled without the reader’s explicit choice in the matching companion.
+
+
+= 3.4.0 =
+Review the new presentation options. Existing content, permissions and commerce records are retained.
 
 = 3.3.0 =
 Adds optional reviewed creator intake and Creator setup. Existing upload/import publication choices, media, access and financial records are retained. New workflow publication defaults to review.

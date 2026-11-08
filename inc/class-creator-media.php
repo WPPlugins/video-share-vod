@@ -7,6 +7,7 @@ final class Creator_Media {
 	const RECORD = '_vwvs_creator_media_v1';
 
 	public static function register() {
+        add_action( 'init', array( __CLASS__, 'approval' ), 99 );
 		add_filter( 'videowhisper_creator_media_providers_v1', array( __CLASS__, 'providers' ) );
 	}
 
@@ -14,7 +15,7 @@ final class Creator_Media {
 		$providers = is_array( $providers ) ? $providers : array();
 		$o = self::options();
 		$providers['video-share-vod'] = array(
-			'label' => __( 'Video Share VOD', 'video-share-vod' ), 'kind' => 'video',
+			'label' => __( 'Video Share VOD', 'video-share-vod' ), 'kind' => 'video', 'private_origin' => (bool) \VideoWhisper\Media\Private_Origin_V1::root(),
 			'post_type' => $o['custom_post'] ?? 'video', 'publish_mode' => self::mode(),
 			'allowed' => array( __CLASS__, 'allowed' ), 'create' => array( __CLASS__, 'create' ),
 			'resolve' => array( __CLASS__, 'resolve' ), 'publish' => array( __CLASS__, 'publish' ),
@@ -24,10 +25,21 @@ final class Creator_Media {
 		return $providers;
 	}
 
+    public static function approval() {
+        $o = self::options();
+        \VideoWhisper\Media\Approval_V1::register( 'video-share-vod', $o['custom_post'] ?? 'video', static function( $post ) { $o = self::options(); return self::allowed() && \VWvideoShare::hasPriviledge( is_string( $o['publishList'] ?? null ) ? $o['publishList'] : '' ); }, array( __CLASS__, 'prepared' ), null, array( __CLASS__, 'mode' ) );
+    }
+    public static function prepared( $post ) {
+        if ( ! metadata_exists( 'post', $post->ID, '_vwvs_private_origin_v1' ) ) { return true; }
+        $r = get_post_meta( $post->ID, self::RECORD, true ); $owner = (int) $post->post_author;
+        $path = \VideoWhisper\Media\Private_Origin_V1::file( get_post_meta( $post->ID, 'video-source-file', true ), $owner );
+        return $path && is_array( $r ) && $owner === ( $r['owner_id'] ?? null ) && get_current_blog_id() === ( $r['blog_id'] ?? null ) && 'accepted' === ( $r['state'] ?? '' ) && true === ( $r['playable'] ?? false ) && filesize( $path ) === ( $r['size'] ?? null ) && is_string( $r['sha256'] ?? null ) && hash_equals( $r['sha256'], hash_file( 'sha256', $path ) ) && self::playable( self::media( $path ) ?: array() );
+    }
+
 	private static function options() { $options = \VWvideoShare::getOptions(); return is_array( $options ) ? $options : array(); }
 
 	public static function mode() {
-		return 'direct' === ( self::options()['creatorPublishMode'] ?? 'review' ) ? 'direct' : 'review';
+		return \VideoWhisper\Media\Approval_V1::mode( get_current_user_id(), 'direct' === ( self::options()['creatorPublishMode'] ?? 'review' ) ? 'direct' : 'review' );
 	}
 
 	/** The owned legacy CPT suppresses native Add New with create_posts=false. */
@@ -63,7 +75,8 @@ final class Creator_Media {
 		$real = realpath( $path ); return $real && is_file( $real ) ? wp_normalize_path( $real ) : false;
 	}
 
-	private static function root( $create = false ) {
+	private static function root( $create = false, $private = false ) {
+		if ( $private ) { return \VideoWhisper\Media\Private_Origin_V1::scope( get_current_user_id(), $create ); }
 		$o = self::options(); $path = $o['uploadsPath'] ?? '';
 		if ( ! is_string( $path ) || '' === $path || strlen( $path ) > 4096 || str_contains( $path, chr( 0 ) ) ) { return false; }
 		if ( $create && ! is_dir( $path ) && ! wp_mkdir_p( $path ) ) { return false; }
@@ -73,7 +86,13 @@ final class Creator_Media {
 	/** WordPress parses real video streams; filename/browser kind alone is insufficient. */
 	private static function media( $path ) {
 		if ( ! function_exists( 'wp_read_video_metadata' ) ) { require_once ABSPATH . 'wp-admin/includes/media.php'; }
-		$data = wp_read_video_metadata( $path );
+        $seconds = null;
+        $observer = static function( $metadata, $file, $format, $raw ) use ( $path, &$seconds ) { if ( wp_normalize_path( $file ) === wp_normalize_path( $path ) && is_array( $raw ) ) { $seconds = $raw['playtime_seconds'] ?? null; } return $metadata; };
+        add_filter( 'wp_read_video_metadata', $observer, PHP_INT_MAX, 4 );
+        try { $data = wp_read_video_metadata( $path ); }
+        finally { remove_filter( 'wp_read_video_metadata', $observer, PHP_INT_MAX ); }
+        if ( is_array( $data ) && is_numeric( $seconds ) && is_finite( (float) $seconds ) && $seconds > 0 && $seconds <= 604800 ) { $data['length'] = (int) ceil( $seconds ); }
+
 		if ( ! is_array( $data ) || ! in_array( $data['mime_type'] ?? '', array( 'video/mp4', 'video/webm', 'video/ogg', 'video/quicktime' ), true ) || ! is_numeric( $data['width'] ?? null ) || ! is_numeric( $data['height'] ?? null ) || min( (int) $data['width'], (int) $data['height'] ) < 1 || max( (int) $data['width'], (int) $data['height'] ) > 16384 ) { return false; }
 		// WordPress 6.9 omits codec. Its bundled parser still identifies fourcc.
 		if ( empty( $data['codec'] ) ) {
@@ -92,20 +111,21 @@ final class Creator_Media {
 
 	private static function playable( $data ) {
 		$mime = $data['mime_type'] ?? ''; $codec = strtolower( (string) ( $data['codec'] ?? '' ) ); $format = strtolower( (string) ( $data['dataformat'] ?? '' ) );
-		return 'video/mp4' === $mime && ( str_contains( $codec, 'h.264' ) || str_contains( $codec, 'h264' ) || str_contains( $codec, 'avc' ) ) || 'video/webm' === $mime && in_array( $format, array( 'vp8', 'vp9', 'webm' ), true ) || 'video/ogg' === $mime && ( 'theora' === $format || str_contains( $codec, 'theora' ) );
+		return is_numeric( $data['length'] ?? null ) && (float) $data['length'] > 0 && ( 'video/mp4' === $mime && ( str_contains( $codec, 'h.264' ) || str_contains( $codec, 'h264' ) || str_contains( $codec, 'avc' ) ) || 'video/webm' === $mime && in_array( $format, array( 'vp8', 'vp9', 'v_vp8', 'v_vp9', 'webm' ), true ) || 'video/ogg' === $mime && ( 'theora' === $format || str_contains( $codec, 'theora' ) ) );
 	}
 
 	private static function source( $attachment_id ) {
+		$private = \VideoWhisper\Media\Private_Origin_V1::attachment( $attachment_id );
 		$post = get_post( $attachment_id ); $uploads = wp_get_upload_dir();
 		$root = is_string( $uploads['basedir'] ?? null ) && ! str_contains( $uploads['basedir'], chr( 0 ) ) ? realpath( $uploads['basedir'] ) : false;
-		$path = $post instanceof \WP_Post && 'attachment' === $post->post_type && (int) $post->post_author === get_current_user_id() && ! $post->post_parent && 'inherit' === $post->post_status && current_user_can( 'edit_post', $attachment_id ) ? self::canonical( get_attached_file( $attachment_id, true ) ) : false;
-		if ( ! $root || ! $path || ! str_starts_with( $path, trailingslashit( wp_normalize_path( $root ) ) ) || ! is_readable( $path ) || filesize( $path ) < 1 || filesize( $path ) > wp_max_upload_size() ) { return false; }
+		$path = $post instanceof \WP_Post && 'attachment' === $post->post_type && (int) $post->post_author === get_current_user_id() && ! $post->post_parent && ( 'inherit' === $post->post_status || $private ) && current_user_can( 'edit_post', $attachment_id ) ? self::canonical( get_attached_file( $attachment_id, true ) ) : false;
+		if ( ! $path || ( ! $private && ( ! $root || ! str_starts_with( $path, trailingslashit( wp_normalize_path( $root ) ) ) ) ) || ! is_readable( $path ) || filesize( $path ) < 1 || filesize( $path ) > wp_max_upload_size() ) { return false; }
 		$ext = strtolower( pathinfo( $path, PATHINFO_EXTENSION ) );
 		if ( ! in_array( $ext, array( 'mp4', 'm4v', 'webm', 'ogv', 'ogg', 'mov' ), true ) ) { return false; }
 		$data = self::media( $path );
 		$mimes = array( 'mp4' => 'video/mp4', 'm4v' => 'video/mp4', 'webm' => 'video/webm', 'ogv' => 'video/ogg', 'ogg' => 'video/ogg', 'mov' => 'video/quicktime' );
 		if ( ! $data || ( $data['mime_type'] ?? '' ) !== $mimes[ $ext ] || ! str_starts_with( (string) $post->post_mime_type, 'video/' ) ) { return false; }
-		return array( 'path' => $path, 'ext' => $ext, 'data' => $data );
+		return array( 'private' => (bool) $private, 'path' => $path, 'ext' => $ext, 'data' => $data );
 	}
 
 	private static function result( $post, $ready ) {
@@ -131,11 +151,11 @@ final class Creator_Media {
 		$original = get_post( $attachment_id );
 		$original_path = $original instanceof \WP_Post && 'attachment' === $original->post_type && (int) $original->post_author === get_current_user_id() ? self::canonical( get_attached_file( $attachment_id, true ) ) : false;
 		if ( ! $original_path || ! is_string( $record['source_path_sha256'] ?? null ) || ! hash_equals( $record['source_path_sha256'], hash( 'sha256', $original_path ) ) ) { return self::error( 'changed', $post ); }
-		$root = self::root(); $path = self::canonical( get_post_meta( $post->ID, 'video-source-file', true ) );
+		$root = self::root( false, 'private' === ( $record['storage'] ?? '' ) ); $path = self::canonical( get_post_meta( $post->ID, 'video-source-file', true ) );
 		$relative = 'creator-media/site-' . get_current_blog_id() . '/owner-' . get_current_user_id() . '/' . $context['token'] . '/source.' . ( $record['ext'] ?? '' );
 		if ( ! $root || ! $path || $path !== $root . '/' . $relative || ( $record['file'] ?? null ) !== $relative || ! is_string( $record['root_id'] ?? null ) || ! hash_equals( hash( 'sha256', $root ), $record['root_id'] ) || ! is_int( $record['size'] ?? null ) || filesize( $path ) !== $record['size'] || ! is_string( $record['sha256'] ?? null ) || ! preg_match( '/\A[a-f0-9]{64}\z/', $record['sha256'] ) || ! hash_equals( $record['sha256'], hash_file( 'sha256', $path ) ) ) { return self::error( 'missing', $post ); }
 		$ready = ! empty( $record['playable'] );
-		if ( ! $ready ) {
+		if ( ! $ready && 'private' !== ( $record['storage'] ?? '' ) ) {
 			$adaptive = get_post_meta( $post->ID, 'video-adaptive', true );
 			foreach ( is_array( $adaptive ) ? $adaptive : array() as $key => $format ) {
 				if ( ! in_array( $key, array( 'high', 'mobile' ), true ) || ! is_array( $format ) ) { continue; }
@@ -162,16 +182,17 @@ final class Creator_Media {
 		$source = ! $used ? self::source( $attachment_id ) : false;
 		if ( ! $source ) { return self::error( 'source' ); }
 		$relative = 'creator-media/site-' . get_current_blog_id() . '/owner-' . get_current_user_id() . '/' . $context['token'] . '/source.' . $source['ext'];
-		$record = array( 'schema' => 1, 'owner_id' => get_current_user_id(), 'blog_id' => get_current_blog_id(), 'attachment_id' => $attachment_id, 'token' => $context['token'], 'kind' => 'video', 'source' => $context['source'], 'state' => 'creating', 'publish_mode' => $context['publish_mode'], 'source_path_sha256' => hash( 'sha256', $source['path'] ), 'ext' => $source['ext'], 'file' => $relative );
+		$record = array( 'storage' => ! empty( $source['private'] ) ? 'private' : 'standard', 'schema' => 1, 'owner_id' => get_current_user_id(), 'blog_id' => get_current_blog_id(), 'attachment_id' => $attachment_id, 'token' => $context['token'], 'kind' => 'video', 'source' => $context['source'], 'state' => 'creating', 'publish_mode' => $context['publish_mode'], 'source_path_sha256' => hash( 'sha256', $source['path'] ), 'ext' => $source['ext'], 'file' => $relative );
 		$post_id = wp_insert_post( wp_slash( array( 'post_type' => $o['custom_post'] ?? 'video', 'post_status' => 'draft', 'post_author' => get_current_user_id(), 'post_title' => sanitize_text_field( $context['title'] ), 'post_content' => sanitize_textarea_field( $context['description'] ), 'meta_input' => array( '_vw_creator_media_token' => $context['token'], '_vw_creator_media_attachment' => $attachment_id, self::RECORD => $record ) ) ), true );
 		if ( is_wp_error( $post_id ) || ! $post_id ) { return self::error( 'draft' ); }
-		$post = get_post( $post_id ); $root = self::root( true );
+		$post = get_post( $post_id ); $root = self::root( true, ! empty( $source['private'] ) );
 		if ( ! $root || ! self::allowed() || ! current_user_can( 'edit_post', $post_id ) || is_multisite() && ! get_site_option( 'upload_space_check_disabled' ) && get_upload_space_available() < filesize( $source['path'] ) ) { return self::error( 'storage', $post ); }
 		$target = $root . '/' . $relative; $folder = dirname( $target );
-		if ( file_exists( $folder ) || ! wp_mkdir_p( $folder ) || wp_normalize_path( realpath( $folder ) ) !== $folder || file_exists( $target ) || ! copy( $source['path'], $target ) ) { return self::error( 'copy', $post ); }
+		if ( file_exists( $folder ) || ! wp_mkdir_p( $folder ) || wp_normalize_path( realpath( $folder ) ) !== $folder || file_exists( $target ) || ! ( ! empty( $source['private'] ) ? \VideoWhisper\Media\Private_Origin_V1::copy( $source['path'], $target ) : copy( $source['path'], $target ) ) ) { return self::error( 'copy', $post ); }
 		$hash = hash_file( 'sha256', $target );
 		if ( ! is_string( $hash ) || ! hash_equals( hash_file( 'sha256', $source['path'] ), $hash ) || ! self::allowed() || ! current_user_can( 'edit_post', $post_id ) ) { return self::error( 'copy', $post ); }
 		$record = array_merge( $record, array( 'state' => 'accepted', 'root_id' => hash( 'sha256', $root ), 'sha256' => $hash, 'size' => filesize( $target ), 'playable' => self::playable( $source['data'] ) ) );
+		if ( ! empty( $source['private'] ) ) { update_post_meta( $post_id, '_vwvs_private_origin_v1', array( 'v' => 1, 'site_id' => get_current_blog_id(), 'owner_id' => get_current_user_id(), 'attachment_id' => $attachment_id ) ); }
 		update_post_meta( $post_id, 'video-source-file', $target );
 		update_post_meta( $post_id, 'video-adaptive', array() );
 		foreach ( array( 'video-width' => 'width', 'video-height' => 'height', 'video-duration' => 'length', 'video-bitrate' => 'bitrate' ) as $key => $field ) { update_post_meta( $post_id, $key, (int) ( $source['data'][ $field ] ?? 0 ) ); }
@@ -181,7 +202,7 @@ final class Creator_Media {
 		$default_category = (int) get_option( 'default_category' );
 		if ( $default_category ) { wp_set_post_categories( $post_id, array( $default_category ) ); }
 		// Only this explicit intake runs processing; resolve/discovery never process media.
-		if ( ! empty( $o['enable_exec'] ) ) { \VWvideoShare::updateVideo( $post_id, true ); \VWvideoShare::updatePostThumbnail( $post_id, true ); }
+		if ( empty( $source['private'] ) && ! empty( $o['enable_exec'] ) ) { \VWvideoShare::updateVideo( $post_id, true ); \VWvideoShare::updatePostThumbnail( $post_id, true ); }
 		if ( is_multisite() ) { clean_dirsize_cache( $target ); }
 		return self::resolve( $attachment_id, $context );
 	}

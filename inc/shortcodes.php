@@ -1085,6 +1085,8 @@ jQuery(".ui.accordion").accordion({exclusive:false});
 				return $htmlCode;
 			}
 
+			if ( Private_Delivery::marked( $video_id ) ) { return Private_Delivery::player( $video, $options ); }
+
 			// update stats
 			$views = get_post_meta( $video_id, 'video-views', true );
 			if ( ! $views ) {
@@ -1416,7 +1418,7 @@ jQuery(".ui.accordion").accordion({exclusive:false});
 
 			}
 
-				return $htmlCode . self::poweredBy();
+				return apply_filters( 'videowhisper_vod_player_markup_v1', $htmlCode . self::poweredBy(), $video_id, $player, $options );
 		}
 
 

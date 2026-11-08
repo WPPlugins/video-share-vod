@@ -97,7 +97,11 @@ final class Public_Preview {
 		$source = $uploads && $attachment_id ? self::source( $post, $attachment_id, $uploads ) : false;
 		if ( ! $source || ! current_user_can( 'edit_post', $attachment_id ) || ! is_readable( $source['path'] ) || filesize( $source['path'] ) > self::MAX_BYTES || filesize( $source['path'] ) < 1 ) { return self::error(); }
 		if ( ! function_exists( 'wp_read_video_metadata' ) ) { require_once ABSPATH . 'wp-admin/includes/media.php'; }
-		$metadata = wp_read_video_metadata( $source['path'] );
+        $seconds = null;
+        $observer = static function( $metadata, $file, $format, $raw ) use ( $source, &$seconds ) { if ( wp_normalize_path( $file ) === wp_normalize_path( $source['path'] ) && is_array( $raw ) ) { $seconds = $raw['playtime_seconds'] ?? null; } return $metadata; };
+        add_filter( 'wp_read_video_metadata', $observer, PHP_INT_MAX, 4 );
+        try { $metadata = wp_read_video_metadata( $source['path'] ); } finally { remove_filter( 'wp_read_video_metadata', $observer, PHP_INT_MAX ); }
+        if ( is_array( $metadata ) && is_numeric( $seconds ) && is_finite( (float) $seconds ) && $seconds > 0 ) { $metadata['length'] = (float) $seconds; }
 		$width = (int) ( $metadata['width'] ?? 0 ); $height = (int) ( $metadata['height'] ?? 0 ); $duration = (float) ( $metadata['length'] ?? 0 );
 		if ( ! is_array( $metadata ) || min( $width, $height ) < 1 || max( $width, $height ) > 1280 || ! is_finite( $duration ) || $duration <= 0 || $duration > 30 || 'video/mp4' !== ( $metadata['mime_type'] ?? '' ) ) { return self::error(); }
 		$before = get_post_meta( $id, self::META_KEY, true );

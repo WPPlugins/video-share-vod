@@ -2,14 +2,14 @@
 # This file is distributed under the GPL-2.0-or-later.
 msgid ""
 msgstr ""
-"Project-Id-Version: Video Share VOD - Turnkey Video Site Builder Script 3.3.0\n"
+"Project-Id-Version: Video Share VOD - Turnkey Video Site Builder Script 3.7.0\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/video-share-vod\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-11-06T10:36:58+00:00\n"
+"POT-Creation-Date: 2026-11-08T17:08:01+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: video-share-vod\n"
@@ -39,11 +39,11 @@ msgstr ""
 msgid "https://videowhisper.com/"
 msgstr ""
 
-#: inc/class-creator-media.php:17
+#: inc/class-creator-media.php:18
 msgid "Video Share VOD"
 msgstr ""
 
-#: inc/class-creator-media.php:45
+#: inc/class-creator-media.php:57
 msgid "The video needs review before this action can continue. Open its editor if a draft is available."
 msgstr ""
 
@@ -252,28 +252,660 @@ msgstr ""
 msgid "A creator needs native upload/edit permission as well as the configured sharing policy. Existing standalone upload/import publication choices remain unchanged."
 msgstr ""
 
+#: inc/class-creator-onboarding.php:131
+msgid "Viewing layout and processing workspace"
+msgstr ""
+
+#: inc/class-creator-onboarding.php:132
+msgid "Private media readiness"
+msgstr ""
+
+#: inc/class-creator-onboarding.php:132
+msgid "New audio and video can use private originals outside the web root. Existing files keep their current storage and access settings."
+msgstr ""
+
+#: inc/class-creator-onboarding.php:133
+msgid "Private storage is configured."
+msgstr ""
+
+#: inc/class-creator-onboarding.php:133
+msgid "Private storage needs hosting setup before it can be selected."
+msgstr ""
+
+#: inc/class-creator-onboarding.php:134
+msgid "WebM preparation tools are available. Each recording is checked before it is marked ready."
+msgstr ""
+
+#: inc/class-creator-onboarding.php:134
+msgid "Recorder WebM needs host-configured FFmpeg and FFprobe before playback preparation can complete."
+msgstr ""
+
+#: inc/class-creator-onboarding.php:134
+msgid "Use Add media, Review and Save in the creator workspace. Set the price and audience in the destination editor. Samples and posters must be separate files approved for public use."
+msgstr ""
+
+#: inc/class-creator-onboarding.php:134
+msgid "Hosting requirements"
+msgstr ""
+
+#: inc/class-creator-onboarding.php:134
+msgid "Configure VIDEOWHISPER_PRIVATE_MEDIA_ROOT outside every public web root, with access for the site’s PHP service. For recorder WebM, configure VIDEOWHISPER_FFMPEG_BINARY and VIDEOWHISPER_FFPROBE_BINARY as local executable paths. Confirm that no hosting alias serves the private folder. Failed preparation retains the original privately for review and retry."
+msgstr ""
+
+#: inc/class-creator-onboarding.php:134
+msgid "Private delivery currently supports native progressive audio and video. Private HLS, remote storage and automatic migration of older public files need separate qualification."
+msgstr ""
+
+#: inc/class-media-privacy-admin.php:9
+msgid "Media workflows store creator and reviewer references, job status, source associations and publishing approvals on this site. Export Personal Data includes permitted workflow details without server paths, credentials or other people’s content. Erase Personal Data minimizes workflow copies, revokes individual future-publishing approval and stops pending jobs. Originals, prepared media, native content, purchases, access grants and necessary ownership/public-approval evidence are retained for separate native review. Finished workflow details are kept unless the administrator enables age-based minimization."
+msgstr ""
+
+#: inc/class-media-privacy-admin.php:11
+#: inc/class-media-privacy-admin.php:12
+#: inc/class-media-privacy-admin.php:20
+msgid "Media jobs and publishing approvals"
+msgstr ""
+
+#: inc/class-media-privacy-admin.php:13
+msgid "The workflow record changed or this privacy batch expired. Restart the WordPress privacy request to review the remaining records."
+msgstr ""
+
+#: inc/class-media-privacy-admin.php:16
+msgid "Record type"
+msgstr ""
+
+#: inc/class-media-privacy-admin.php:16
+msgid "Your relationship"
+msgstr ""
+
+#: inc/class-media-privacy-admin.php:16
+msgid "Workflow state"
+msgstr ""
+
+#: inc/class-media-privacy-admin.php:16
+msgid "Created timestamp"
+msgstr ""
+
+#: inc/class-media-privacy-admin.php:16
+msgid "Updated timestamp"
+msgstr ""
+
+#: inc/class-media-privacy-admin.php:16
+msgid "Job identifier"
+msgstr ""
+
+#: inc/class-media-privacy-admin.php:16
+msgid "Content identifier"
+msgstr ""
+
+#: inc/class-media-privacy-admin.php:16
+msgid "Operation key"
+msgstr ""
+
+#: inc/class-media-privacy-admin.php:16
+msgid "Workflow title"
+msgstr ""
+
+#: inc/class-media-privacy-admin.php:16
+msgid "Workflow description"
+msgstr ""
+
+#: inc/class-media-privacy-admin.php:16
+msgid "Retention days"
+msgstr ""
+
+#: inc/class-media-privacy-admin.php:16
+msgid "Retention"
+msgstr ""
+
+#: inc/class-media-privacy-admin.php:19
+msgid "Minimal ownership, source and approval references are retained with native content."
+msgstr ""
+
+#: inc/class-media-privacy-admin.php:19
+msgid "Content owner"
+msgstr ""
+
+#: inc/class-media-privacy-admin.php:19
+msgid "Workflow or approval actor"
+msgstr ""
+
+#: inc/class-media-privacy-admin.php:26
+msgid "Workflow details were minimized and individual future-publishing approval was revoked where applicable. Pending work is stopped. Originals, prepared media, native content, purchases, access grants and minimal ownership/public-approval evidence remain for separate native review."
+msgstr ""
+
+#: inc/class-media-privacy-admin.php:28
+msgid "Keep workflow details"
+msgstr ""
+
+#: inc/class-media-privacy-admin.php:28
+msgid "Minimize finished-job details after 30 days"
+msgstr ""
+
+#: inc/class-media-privacy-admin.php:28
+msgid "Minimize finished-job details after 90 days"
+msgstr ""
+
+#: inc/class-media-privacy-admin.php:28
+msgid "Minimize finished-job details after 365 days"
+msgstr ""
+
+#: inc/class-media-privacy-admin.php:35
+msgid "Retention settings saved."
+msgstr ""
+
+#: inc/class-media-privacy-admin.php:35
+msgid "The retention setting changed or this preview expired. Review the current setting and try again."
+msgstr ""
+
+#: inc/class-media-privacy-admin.php:36
+msgid "Choose a valid retention setting."
+msgstr ""
+
+#: inc/class-media-privacy-admin.php:38
+#: inc/class-media-workflow-admin.php:44
+msgid "Privacy and retention"
+msgstr ""
+
+#: inc/class-media-privacy-admin.php:38
+msgid "Use the native WordPress tools for confirmed personal-data requests. Workflow exports omit server paths and credentials. Erasure minimizes workflow copies and stops pending work; native content and media remain available for ownership and retention review."
+msgstr ""
+
+#: inc/class-media-privacy-admin.php:38
+msgid "Export Personal Data"
+msgstr ""
+
+#: inc/class-media-privacy-admin.php:38
+msgid "Erase Personal Data"
+msgstr ""
+
+#: inc/class-media-privacy-admin.php:38
+msgid "Privacy policy guide"
+msgstr ""
+
+#: inc/class-media-privacy-admin.php:41
+#: inc/class-media-workflow-admin.php:48
+msgid "Current setting"
+msgstr ""
+
+#: inc/class-media-privacy-admin.php:41
+msgid "Minimization keeps originals, prepared files, saved content, prices and access grants. It removes redundant workflow details and disables replay or retry from retained job records. Active jobs are excluded. The source associations needed to prevent duplicate publishing remain."
+msgstr ""
+
+#: inc/class-media-privacy-admin.php:43
+#: inc/class-media-workflow-admin.php:51
+msgid "Proposed setting"
+msgstr ""
+
+#: inc/class-media-privacy-admin.php:43
+msgid "Apply this reviewed policy to eligible finished jobs on the next scheduled retention pass. Minimized details cannot be reconstructed from this workflow record. Native content and retained files are unchanged."
+msgstr ""
+
+#: inc/class-media-privacy-admin.php:43
+msgid "Apply reviewed retention"
+msgstr ""
+
+#: inc/class-media-privacy-admin.php:43
+#: inc/class-media-workflow-admin.php:52
+msgid "Cancel"
+msgstr ""
+
+#: inc/class-media-privacy-admin.php:45
+msgid "Finished workflow details"
+msgstr ""
+
+#: inc/class-media-privacy-admin.php:45
+msgid "Review retention change"
+msgstr ""
+
+#: inc/class-media-promotions.php:21
+msgid "Promotional preparation needs review. The original and private results are retained. Refresh the item and check permissions or hosting tools before trying again."
+msgstr ""
+
+#: inc/class-media-promotions.php:107
+#: inc/class-media-promotions.php:114
+msgid "Public poster and trailer"
+msgstr ""
+
+#: inc/class-media-promotions.php:114
+msgid "Prepare private promotional files, review them here, then choose which may be public. The full video keeps its existing access rules."
+msgstr ""
+
+#: inc/class-media-promotions.php:117
+msgid "Poster position in seconds"
+msgstr ""
+
+#: inc/class-media-promotions.php:117
+msgid "Trailer start in seconds"
+msgstr ""
+
+#: inc/class-media-promotions.php:117
+msgid "Trailer length in seconds"
+msgstr ""
+
+#: inc/class-media-promotions.php:117
+msgid "Use zero for a poster only. A trailer may be up to 15 seconds and one quarter of the full video, whichever is shorter."
+msgstr ""
+
+#: inc/class-media-promotions.php:117
+msgid "Prepare private previews"
+msgstr ""
+
+#: inc/class-media-promotions.php:123
+msgid "Check the retained source, current permissions and hosting tools, then retry preparation."
+msgstr ""
+
+#: inc/class-media-promotions.php:123
+#: inc/class-media-workflow-admin.php:69
+msgid "Retry preparation"
+msgstr ""
+
+#: inc/class-media-promotions.php:126
+msgid "Private poster for review"
+msgstr ""
+
+#: inc/class-media-promotions.php:127
+msgid "Selected promotional copies were approved for public use."
+msgstr ""
+
+#: inc/class-media-promotions.php:127
+msgid "Public approval was interrupted. Review the Media Library and current preview settings before continuing."
+msgstr ""
+
+#: inc/class-media-promotions.php:130
+msgid "Publish this poster"
+msgstr ""
+
+#: inc/class-media-promotions.php:130
+msgid "Publish this trailer"
+msgstr ""
+
+#: inc/class-media-promotions.php:131
+msgid "I approve the selected files for public use. Anyone with their links can view them; shared or cached copies may remain available."
+msgstr ""
+
+#: inc/class-media-promotions.php:131
+msgid "Approve selected public previews"
+msgstr ""
+
+#: inc/class-media-promotions.php:132
+msgid "Ask a reviewer to approve public promotional copies."
+msgstr ""
+
+#: inc/class-media-promotions.php:136
+msgid "Preparation status and approval settings"
+msgstr ""
+
+#: inc/class-media-promotions.php:140
+#: inc/class-media-workflow-admin.php:89
+msgid "Use the media review form to continue."
+msgstr ""
+
+#: inc/class-media-promotions.php:143
+msgid "Invalid media review request."
+msgstr ""
+
+#: inc/class-media-workflow-admin.php:11
+#: inc/class-media-workflow-admin.php:38
+msgid "Media workflow"
+msgstr ""
+
+#: inc/class-media-workflow-admin.php:23
+msgid "Review publishing approval modes and background preparation"
+msgstr ""
+
+#: inc/class-media-workflow-admin.php:25
+msgid "Keep each plugin’s current review setting"
+msgstr ""
+
+#: inc/class-media-workflow-admin.php:25
+msgid "Automatically approve selected roles and approved users"
+msgstr ""
+
+#: inc/class-media-workflow-admin.php:25
+msgid "Review everyone except administrators and approved users"
+msgstr ""
+
+#: inc/class-media-workflow-admin.php:25
+msgid "No moderation: testing or trusted sites"
+msgstr ""
+
+#: inc/class-media-workflow-admin.php:27
+msgid "Review required"
+msgstr ""
+
+#: inc/class-media-workflow-admin.php:31
+msgid "You do not have permission to manage media approval."
+msgstr ""
+
+#: inc/class-media-workflow-admin.php:35
+msgid "Approval settings saved."
+msgstr ""
+
+#: inc/class-media-workflow-admin.php:35
+msgid "Settings changed or the preview expired. Review the current settings and try again."
+msgstr ""
+
+#: inc/class-media-workflow-admin.php:36
+msgid "Choose a valid approval mode and roles."
+msgstr ""
+
+#: inc/class-media-workflow-admin.php:44
+#: inc/class-media-workflow-admin.php:48
+#: inc/class-media-workflow-admin.php:75
+msgid "Publishing approval"
+msgstr ""
+
+#: inc/class-media-workflow-admin.php:44
+#: inc/class-media-workflow-admin.php:63
+msgid "Preparation jobs"
+msgstr ""
+
+#: inc/class-media-workflow-admin.php:48
+msgid "These settings cover registered video and audio destinations and posts made by the shared creator workspace. Native upload, publishing, ownership and audience permissions still apply. Picture Gallery and other destinations keep their own review settings."
+msgstr ""
+
+#: inc/class-media-workflow-admin.php:52
+msgid "This changes future publishing. Earlier drafts and published items are retained. Individual approvals remain until revoked from the user’s profile."
+msgstr ""
+
+#: inc/class-media-workflow-admin.php:52
+msgid "Apply reviewed settings"
+msgstr ""
+
+#: inc/class-media-workflow-admin.php:56
+msgid "Automatically approved roles"
+msgstr ""
+
+#: inc/class-media-workflow-admin.php:58
+msgid "Administrators and editors are the recommended starting roles. Changing approval never grants a WordPress role or bypasses a plugin’s publishing rules."
+msgstr ""
+
+#: inc/class-media-workflow-admin.php:58
+msgid "Review changes"
+msgstr ""
+
+#: inc/class-media-workflow-admin.php:63
+msgid "Originals and private preparation results are retained. A completed job does not approve public posters or trailers."
+msgstr ""
+
+#: inc/class-media-workflow-admin.php:64
+msgid "Automatic WordPress cron is disabled on this site. Configure a hosting cron task to run due WordPress events so preparation can continue in the background."
+msgstr ""
+
+#: inc/class-media-workflow-admin.php:65
+msgid "Item"
+msgstr ""
+
+#: inc/class-media-workflow-admin.php:65
+msgid "Status"
+msgstr ""
+
+#: inc/class-media-workflow-admin.php:65
+msgid "Actions"
+msgstr ""
+
+#: inc/class-media-workflow-admin.php:68
+msgid "Review item"
+msgstr ""
+
+#: inc/class-media-workflow-admin.php:69
+msgid "Preparation stopped. Check hosting tools, destination permissions and the retained source before retrying."
+msgstr ""
+
+#: inc/class-media-workflow-admin.php:74
+msgid "Waiting for preparation"
+msgstr ""
+
+#: inc/class-media-workflow-admin.php:74
+msgid "Preparing"
+msgstr ""
+
+#: inc/class-media-workflow-admin.php:74
+msgid "Ready for review"
+msgstr ""
+
+#: inc/class-media-workflow-admin.php:74
+msgid "Needs attention"
+msgstr ""
+
+#: inc/class-media-workflow-admin.php:74
+msgid "Retained record"
+msgstr ""
+
+#: inc/class-media-workflow-admin.php:78
+#: inc/class-media-workflow-admin.php:105
+msgid "Review site approval settings"
+msgstr ""
+
+#: inc/class-media-workflow-admin.php:79
+msgid "Prepare the retained source before approving publication."
+msgstr ""
+
+#: inc/class-media-workflow-admin.php:84
+msgid "Approve and allow future publishing"
+msgstr ""
+
+#: inc/class-media-workflow-admin.php:84
+msgid "Approve this item"
+msgstr ""
+
+#: inc/class-media-workflow-admin.php:86
+msgid "Future approval can be revoked from the creator’s user profile. Earlier drafts are not published automatically."
+msgstr ""
+
+#: inc/class-media-workflow-admin.php:92
+msgid "Invalid review request."
+msgstr ""
+
+#: inc/class-media-workflow-admin.php:94
+msgid "Review the item and creator’s profile before trying again. The item may already be published; no second copy was created."
+msgstr ""
+
+#: inc/class-media-workflow-admin.php:100
+msgid "This job changed or cannot be retried by this account. Refresh its status."
+msgstr ""
+
+#: inc/class-media-workflow-admin.php:105
+msgid "Media publishing approval"
+msgstr ""
+
+#: inc/class-media-workflow-admin.php:105
+msgid "Allow this user’s future media publishing without moderation"
+msgstr ""
+
+#: inc/class-media-workflow-admin.php:105
+msgid "Clear this approval to return the user to the site’s approval mode. Publishing and upload permissions still apply. Earlier drafts and published items are retained."
+msgstr ""
+
+#: inc/class-media-workflow-admin.php:111
+msgid "The approval changed or could not be saved. Reload the user’s profile and review it again."
+msgstr ""
+
+#: inc/class-private-delivery.php:30
+msgid "This private video needs playback preparation or storage review before it can play."
+msgstr ""
+
+#: inc/class-private-delivery.php:33
+msgid "Watch video"
+msgstr ""
+
+#: inc/class-private-delivery.php:33
+msgid "Full video"
+msgstr ""
+
 #: inc/class-public-preview.php:86
 msgid "The public preview could not be saved. Choose a separate MP4 clip up to 30 seconds, 8 MB and 1280 pixels on its longest side."
 msgstr ""
 
-#: inc/class-public-preview.php:121
+#: inc/class-public-preview.php:125
 msgid "Public hover preview"
 msgstr ""
 
-#: inc/class-public-preview.php:134
+#: inc/class-public-preview.php:138
 msgid "Promotional clip attachment ID"
 msgstr ""
 
-#: inc/class-public-preview.php:134
+#: inc/class-public-preview.php:138
 msgid "Publish this independent promotional clip for hover previews"
 msgstr ""
 
-#: inc/class-public-preview.php:134
+#: inc/class-public-preview.php:138
 msgid "Upload a separate MP4 clip to Media Library, then enter its attachment ID. Maximum 30 seconds, 8 MB and 1280 pixels on the longest side. Do not select private content or a full-length video."
 msgstr ""
 
-#: inc/class-public-preview.php:134
+#: inc/class-public-preview.php:138
 msgid "Saving publishes a separate copy that anyone with its link can view. Turning this off stops new listings from using it; shared or cached copies may remain public."
+msgstr ""
+
+#: inc/class-video-experience.php:49
+msgid "Checking current files…"
+msgstr ""
+
+#: inc/class-video-experience.php:49
+msgid "Status could not be checked. Reload this page and try again."
+msgstr ""
+
+#: inc/class-video-experience.php:49
+msgid "Status checked. No processing jobs were started."
+msgstr ""
+
+#: inc/class-video-experience.php:67
+msgid "You cannot review this video."
+msgstr ""
+
+#: inc/class-video-experience.php:81
+msgid "Playback file detected"
+msgstr ""
+
+#: inc/class-video-experience.php:82
+msgid "Open the native preview to verify playback before publishing. A file being present does not prove that conversion has finished."
+msgstr ""
+
+#: inc/class-video-experience.php:84
+msgid "Processing needs review"
+msgstr ""
+
+#: inc/class-video-experience.php:85
+msgid "The source is retained, but a playback rendition has not been confirmed. Check again later or ask an administrator to review the native conversion queue. Do not upload a duplicate while processing is being reviewed."
+msgstr ""
+
+#: inc/class-video-experience.php:87
+msgid "Source needs attention"
+msgstr ""
+
+#: inc/class-video-experience.php:88
+msgid "A local source could not be confirmed. Open the native editor to review the source or remote-import configuration. Existing content and purchase records have been retained."
+msgstr ""
+
+#: inc/class-video-experience.php:91
+msgid "Review publication status"
+msgstr ""
+
+#: inc/class-video-experience.php:96
+msgid "Review in native editor"
+msgstr ""
+
+#: inc/class-video-experience.php:101
+msgid "Use the status controls to check a video."
+msgstr ""
+
+#: inc/class-video-experience.php:104
+msgid "Reload the page before checking status."
+msgstr ""
+
+#: inc/class-video-experience.php:106
+msgid "Choose up to ten videos to check."
+msgstr ""
+
+#: inc/class-video-experience.php:109
+msgid "Choose valid video identifiers."
+msgstr ""
+
+#: inc/class-video-experience.php:118
+msgid "Sign in with permission to edit your videos to review processing."
+msgstr ""
+
+#: inc/class-video-experience.php:123
+msgid "Video processing and publication"
+msgstr ""
+
+#: inc/class-video-experience.php:123
+msgid "These checks read current files and publication status. They do not start conversion, retry a job or publish a draft."
+msgstr ""
+
+#: inc/class-video-experience.php:125
+msgid "No videos on this page. Your existing uploads remain in their native workspace."
+msgstr ""
+
+#: inc/class-video-experience.php:126
+msgid "Check status again"
+msgstr ""
+
+#: inc/class-video-experience.php:126
+msgid "Video status pages"
+msgstr ""
+
+#: inc/class-video-experience.php:128
+msgid "Previous videos"
+msgstr ""
+
+#: inc/class-video-experience.php:129
+msgid "More videos"
+msgstr ""
+
+#: inc/class-video-experience.php:139
+msgid "About this video"
+msgstr ""
+
+#. translators: %s: Video duration in minutes and seconds.
+#: inc/class-video-experience.php:144
+#, php-format
+msgid "Duration: %s"
+msgstr ""
+
+#: inc/class-video-experience.php:161
+msgid "More from this creator"
+msgstr ""
+
+#: inc/class-video-experience.php:163
+msgid "Viewing experience"
+msgstr ""
+
+#: inc/class-video-experience.php:165
+msgid "You cannot change the viewing presentation."
+msgstr ""
+
+#: inc/class-video-experience.php:171
+msgid "Choose a valid viewing presentation."
+msgstr ""
+
+#: inc/class-video-experience.php:177
+msgid "Video viewing experience"
+msgstr ""
+
+#: inc/class-video-experience.php:177
+msgid "The contextual layout retains the native player, description, reviews and final access checks. Choose Classic to retain the existing presentation."
+msgstr ""
+
+#: inc/class-video-experience.php:179
+msgid "Video detail layout"
+msgstr ""
+
+#: inc/class-video-experience.php:180
+msgid "Contextual video page"
+msgstr ""
+
+#: inc/class-video-experience.php:180
+msgid "Classic"
+msgstr ""
+
+#: inc/class-video-experience.php:181
+msgid "Creator processing workspace"
+msgstr ""
+
+#: inc/class-video-experience.php:181
+msgid "Add this shortcode to a page for creators to review their own files and publication status. It never starts a conversion job or publishes a video."
 msgstr ""
 
 #: inc/options.php:228
@@ -385,7 +1017,7 @@ msgid "Contact"
 msgstr ""
 
 #: inc/options.php:399
-#: inc/shortcodes.php:2726
+#: inc/shortcodes.php:2728
 msgid "Import Videos"
 msgstr ""
 
@@ -433,7 +1065,7 @@ msgstr ""
 #: inc/shortcodes.php:594
 #: inc/shortcodes.php:667
 #: inc/shortcodes.php:773
-#: video-share-vod.php:832
+#: video-share-vod.php:843
 msgid "Views"
 msgstr ""
 
@@ -507,8 +1139,8 @@ msgstr ""
 
 #: inc/options.php:2016
 #: inc/options.php:2509
-#: video-share-vod.php:179
-#: video-share-vod.php:194
+#: video-share-vod.php:190
+#: video-share-vod.php:205
 msgid "TV Shows"
 msgstr ""
 
@@ -788,13 +1420,13 @@ msgstr ""
 #: inc/shortcodes.php:600
 #: inc/shortcodes.php:605
 #: inc/shortcodes.php:671
-#: video-share-vod.php:836
+#: video-share-vod.php:847
 msgid "Rating"
 msgstr ""
 
 #: inc/options.php:3112
 #: inc/shortcodes.php:672
-#: video-share-vod.php:837
+#: video-share-vod.php:848
 msgid "Most Rated"
 msgstr ""
 
@@ -802,7 +1434,7 @@ msgstr ""
 #: inc/shortcodes.php:602
 #: inc/shortcodes.php:607
 #: inc/shortcodes.php:673
-#: video-share-vod.php:838
+#: video-share-vod.php:849
 msgid "Rate Popularity"
 msgstr ""
 
@@ -895,7 +1527,7 @@ msgid "These checks protect application output, not ordinary public upload or HL
 msgstr ""
 
 #: inc/shortcodes.php:18
-#: inc/shortcodes.php:2972
+#: inc/shortcodes.php:2974
 msgid "This video is not available."
 msgstr ""
 
@@ -929,10 +1561,10 @@ msgid "Justified"
 msgstr ""
 
 #: inc/shortcodes.php:572
-#: inc/shortcodes.php:2447
-#: inc/shortcodes.php:2691
-#: inc/shortcodes.php:2798
-#: inc/shortcodes.php:3205
+#: inc/shortcodes.php:2449
+#: inc/shortcodes.php:2693
+#: inc/shortcodes.php:2800
+#: inc/shortcodes.php:3207
 msgid "Category"
 msgstr ""
 
@@ -958,7 +1590,7 @@ msgstr ""
 
 #: inc/shortcodes.php:596
 #: inc/shortcodes.php:676
-#: video-share-vod.php:841
+#: video-share-vod.php:852
 msgid "Random"
 msgstr ""
 
@@ -975,7 +1607,7 @@ msgstr ""
 
 #: inc/shortcodes.php:616
 #: inc/shortcodes.php:665
-#: video-share-vod.php:829
+#: video-share-vod.php:840
 msgid "Order By"
 msgstr ""
 
@@ -989,9 +1621,9 @@ msgid "All"
 msgstr ""
 
 #: inc/shortcodes.php:685
-#: inc/shortcodes.php:2710
-#: inc/shortcodes.php:2817
-#: inc/shortcodes.php:3224
+#: inc/shortcodes.php:2712
+#: inc/shortcodes.php:2819
+#: inc/shortcodes.php:3226
 msgid "Tags"
 msgstr ""
 
@@ -1000,7 +1632,7 @@ msgid "Name"
 msgstr ""
 
 #: inc/shortcodes.php:698
-#: inc/shortcodes.php:2430
+#: inc/shortcodes.php:2432
 msgid "Search"
 msgstr ""
 
@@ -1017,8 +1649,8 @@ msgid "Loading videos"
 msgstr ""
 
 #: inc/shortcodes.php:773
-#: inc/shortcodes.php:2447
-#: video-share-vod.php:817
+#: inc/shortcodes.php:2449
+#: video-share-vod.php:828
 msgid "Title"
 msgstr ""
 
@@ -1062,356 +1694,356 @@ msgstr ""
 msgid "Next"
 msgstr ""
 
-#: inc/shortcodes.php:1257
+#: inc/shortcodes.php:1259
 msgid "No HTML5-compatible video is currently available for this video. Conversion processing takes some time. If the issue persists, contact the site administrator because the required FFmpeg version/configuration, file permissions, or process limits may not be available on the current web host."
 msgstr ""
 
-#: inc/shortcodes.php:1344
+#: inc/shortcodes.php:1346
 msgid "No HTML5-compatible video is currently available for this video. Conversion processing takes some time."
 msgstr ""
 
-#: inc/shortcodes.php:1465
+#: inc/shortcodes.php:1467
 msgid "This browser does not report support for the original WebM video. Try a current Chrome, Firefox, or Edge browser. Full WebM support on iPhone and iPad requires iOS/iPadOS 17.4 or later. An H.264/AAC MP4 conversion provides the broadest playback compatibility."
 msgstr ""
 
-#: inc/shortcodes.php:1466
+#: inc/shortcodes.php:1468
 msgid "This browser could not play the original WebM video. Its audio/video codecs or browser version may be unsupported. Try a current browser or use the MP4 conversion when it is ready."
 msgstr ""
 
-#: inc/shortcodes.php:1513
+#: inc/shortcodes.php:1515
 msgid "Download Video File"
 msgstr ""
 
-#: inc/shortcodes.php:1513
+#: inc/shortcodes.php:1515
 msgid "right click and Save As.."
 msgstr ""
 
-#: inc/shortcodes.php:1517
+#: inc/shortcodes.php:1519
 msgid "Embed Video HTML Code"
 msgstr ""
 
-#: inc/shortcodes.php:1517
+#: inc/shortcodes.php:1519
 msgid "Copy and Paste to your Page"
 msgstr ""
 
-#: inc/shortcodes.php:2134
+#: inc/shortcodes.php:2136
 msgid "Close"
 msgstr ""
 
-#: inc/shortcodes.php:2136
+#: inc/shortcodes.php:2138
 msgid "Manage Channel Videos"
 msgstr ""
 
 #. translators: %d: number of videos in the channel.
-#: inc/shortcodes.php:2139
+#: inc/shortcodes.php:2141
 #, php-format
 msgid "%d in this channel"
 msgstr ""
 
 #. translators: %d: number of archived video files.
-#: inc/shortcodes.php:2141
+#: inc/shortcodes.php:2143
 #, php-format
 msgid "%d archived files"
 msgstr ""
 
-#: inc/shortcodes.php:2145
+#: inc/shortcodes.php:2147
 msgid "Back to Channel Videos"
 msgstr ""
 
-#: inc/shortcodes.php:2146
+#: inc/shortcodes.php:2148
 msgid "Choose how to add videos"
 msgstr ""
 
-#: inc/shortcodes.php:2146
-msgid "Upload creates new video posts from files on your computer. Import creates new video posts from archived server files. Assign reuses existing site videos and can move them from another channel into this one."
-msgstr ""
-
 #: inc/shortcodes.php:2148
-#: inc/shortcodes.php:2155
-msgid "Upload"
-msgstr ""
-
-#: inc/shortcodes.php:2149
-#: inc/shortcodes.php:2156
-msgid "Import"
+msgid "Upload creates new video posts from files on your computer. Import creates new video posts from archived server files. Assign reuses existing site videos and can move them from another channel into this one."
 msgstr ""
 
 #: inc/shortcodes.php:2150
 #: inc/shortcodes.php:2157
+msgid "Upload"
+msgstr ""
+
+#: inc/shortcodes.php:2151
+#: inc/shortcodes.php:2158
+msgid "Import"
+msgstr ""
+
+#: inc/shortcodes.php:2152
+#: inc/shortcodes.php:2159
 msgid "Assign"
 msgstr ""
 
-#: inc/shortcodes.php:2155
+#: inc/shortcodes.php:2157
 msgid "Upload New Videos"
 msgstr ""
 
-#: inc/shortcodes.php:2155
+#: inc/shortcodes.php:2157
 msgid "Add one or more files from your computer. Playlist, tags and description are applied to every uploaded file in this batch."
 msgstr ""
 
-#: inc/shortcodes.php:2156
+#: inc/shortcodes.php:2158
 msgid "Import Archived Files"
 msgstr ""
 
-#: inc/shortcodes.php:2156
+#: inc/shortcodes.php:2158
 msgid "Create channel videos from files that already exist on the server archive path for this channel."
 msgstr ""
 
-#: inc/shortcodes.php:2157
-#: inc/shortcodes.php:2421
+#: inc/shortcodes.php:2159
+#: inc/shortcodes.php:2423
 msgid "Assign Existing Videos"
 msgstr ""
 
-#: inc/shortcodes.php:2157
+#: inc/shortcodes.php:2159
 msgid "Reuse videos that already exist on the site. You can either add this channel playlist or move a video here from another channel."
 msgstr ""
 
-#: inc/shortcodes.php:2168
-#: video-share-vod.php:86
-#: video-share-vod.php:100
+#: inc/shortcodes.php:2170
+#: video-share-vod.php:97
+#: video-share-vod.php:111
 msgid "Videos"
 msgstr ""
 
-#: inc/shortcodes.php:2221
+#: inc/shortcodes.php:2223
 msgid "Import archived videos into this channel"
 msgstr ""
 
-#: inc/shortcodes.php:2221
+#: inc/shortcodes.php:2223
 msgid "Select files already stored on the server. Each selected file becomes a new video post assigned to this channel playlist."
 msgstr ""
 
-#: inc/shortcodes.php:2323
+#: inc/shortcodes.php:2325
 msgid "The target playlist term could not be resolved for this channel."
 msgstr ""
 
-#: inc/shortcodes.php:2325
+#: inc/shortcodes.php:2327
 msgid "Select at least one existing video to assign."
 msgstr ""
 
 #. translators: %d: video post ID.
-#: inc/shortcodes.php:2336
+#: inc/shortcodes.php:2338
 #, php-format
 msgid "Could not read playlists for video #%d."
 msgstr ""
 
 #. translators: %d: video post ID.
-#: inc/shortcodes.php:2355
+#: inc/shortcodes.php:2357
 #, php-format
 msgid "Could not update playlists for video #%d."
 msgstr ""
 
 #. translators: 1: number of assigned videos, 2: number skipped for permissions.
-#: inc/shortcodes.php:2365
+#: inc/shortcodes.php:2367
 msgid "Existing videos updated"
 msgstr ""
 
 #. translators: 1: number of assigned videos, 2: number skipped for permissions.
-#: inc/shortcodes.php:2365
+#: inc/shortcodes.php:2367
 #, php-format
 msgid "%d video(s) were assigned to this channel."
 msgstr ""
 
 #. translators: 1: number of assigned videos, 2: number skipped for permissions.
-#: inc/shortcodes.php:2365
+#: inc/shortcodes.php:2367
 #, php-format
 msgid "%d skipped because of permissions."
 msgstr ""
 
-#: inc/shortcodes.php:2369
+#: inc/shortcodes.php:2371
 msgid "Assignment issues"
 msgstr ""
 
 #. translators: 1: video post ID, 2: playlist slug.
-#: inc/shortcodes.php:2391
+#: inc/shortcodes.php:2393
 #, php-format
 msgid "Removed video #%1$d from playlist \"%2$s\"."
 msgstr ""
 
-#: inc/shortcodes.php:2394
+#: inc/shortcodes.php:2396
 msgid "Permission denied."
 msgstr ""
 
-#: inc/shortcodes.php:2418
+#: inc/shortcodes.php:2420
 msgid "Uncategorized"
 msgstr ""
 
-#: inc/shortcodes.php:2422
+#: inc/shortcodes.php:2424
 msgid "Reuse videos already on the site"
 msgstr ""
 
-#: inc/shortcodes.php:2422
+#: inc/shortcodes.php:2424
 msgid "Search existing videos, select the ones you want, then either add this channel playlist or move those videos here from another channel."
 msgstr ""
 
-#: inc/shortcodes.php:2429
+#: inc/shortcodes.php:2431
 msgid "Search Existing Videos"
 msgstr ""
 
-#: inc/shortcodes.php:2429
+#: inc/shortcodes.php:2431
 msgid "Search by video title"
 msgstr ""
 
-#: inc/shortcodes.php:2440
+#: inc/shortcodes.php:2442
 msgid "Assign Mode"
 msgstr ""
 
-#: inc/shortcodes.php:2440
+#: inc/shortcodes.php:2442
 msgid "Move from another channel to this one"
 msgstr ""
 
-#: inc/shortcodes.php:2440
+#: inc/shortcodes.php:2442
 msgid "Add this channel and keep other playlists"
 msgstr ""
 
-#: inc/shortcodes.php:2441
+#: inc/shortcodes.php:2443
 msgid "Showing the latest matching videos you can edit. Use search to narrow the list before assigning."
 msgstr ""
 
-#: inc/shortcodes.php:2444
+#: inc/shortcodes.php:2446
 msgid "Assign Selected Videos"
 msgstr ""
 
-#: inc/shortcodes.php:2447
+#: inc/shortcodes.php:2449
 msgid "Date"
 msgstr ""
 
-#: inc/shortcodes.php:2447
-#: video-share-vod.php:161
+#: inc/shortcodes.php:2449
+#: video-share-vod.php:172
 msgid "Playlists"
 msgstr ""
 
-#: inc/shortcodes.php:2464
+#: inc/shortcodes.php:2466
 msgid "In channel"
 msgstr ""
 
-#: inc/shortcodes.php:2485
+#: inc/shortcodes.php:2487
 msgid "Remove from playlist"
 msgstr ""
 
-#: inc/shortcodes.php:2493
+#: inc/shortcodes.php:2495
 msgid "No existing videos found"
 msgstr ""
 
-#: inc/shortcodes.php:2493
+#: inc/shortcodes.php:2495
 msgid "Try a different search term or upload/import new files for this channel."
 msgstr ""
 
-#: inc/shortcodes.php:2640
+#: inc/shortcodes.php:2642
 msgid "Login is required to import videos!"
 msgstr ""
 
-#: inc/shortcodes.php:2654
-#: inc/shortcodes.php:2767
-#: inc/shortcodes.php:3171
-#: video-share-vod.php:3290
+#: inc/shortcodes.php:2656
+#: inc/shortcodes.php:2769
+#: inc/shortcodes.php:3173
+#: video-share-vod.php:3301
 msgid "You do not have permissions to share videos!"
 msgstr ""
 
-#: inc/shortcodes.php:2695
-#: inc/shortcodes.php:2699
-#: inc/shortcodes.php:2802
-#: inc/shortcodes.php:2806
-#: inc/shortcodes.php:3209
-#: inc/shortcodes.php:3213
-#: video-share-vod.php:821
-#: video-share-vod.php:1585
+#: inc/shortcodes.php:2697
+#: inc/shortcodes.php:2701
+#: inc/shortcodes.php:2804
+#: inc/shortcodes.php:2808
+#: inc/shortcodes.php:3211
+#: inc/shortcodes.php:3215
+#: video-share-vod.php:832
+#: video-share-vod.php:1596
 msgid "Playlist"
 msgstr ""
 
-#: inc/shortcodes.php:2697
+#: inc/shortcodes.php:2699
 msgid "(comma separated)"
 msgstr ""
 
-#: inc/shortcodes.php:2712
-#: inc/shortcodes.php:2819
-#: inc/shortcodes.php:3226
+#: inc/shortcodes.php:2714
+#: inc/shortcodes.php:2821
+#: inc/shortcodes.php:3228
 msgid "Tag(s)"
 msgstr ""
 
-#: inc/shortcodes.php:2718
 #: inc/shortcodes.php:2720
-#: inc/shortcodes.php:2825
+#: inc/shortcodes.php:2722
 #: inc/shortcodes.php:2827
-#: inc/shortcodes.php:3232
+#: inc/shortcodes.php:2829
 #: inc/shortcodes.php:3234
+#: inc/shortcodes.php:3236
 msgid "Description"
 msgstr ""
 
-#: inc/shortcodes.php:2726
+#: inc/shortcodes.php:2728
 msgid "Create new video posts from files that already exist on the server. Playlist, tags and description apply to each selected file."
 msgstr ""
 
-#: inc/shortcodes.php:2756
-#: inc/shortcodes.php:3160
+#: inc/shortcodes.php:2758
+#: inc/shortcodes.php:3162
 msgid "Login is required to upload videos!"
 msgstr ""
 
-#: inc/shortcodes.php:2804
-#: inc/shortcodes.php:3211
+#: inc/shortcodes.php:2806
+#: inc/shortcodes.php:3213
 msgid "Playlist(s)"
 msgstr ""
 
-#: inc/shortcodes.php:2852
+#: inc/shortcodes.php:2854
 msgid "or Drag & Drop files to this upload area<br>(fill rest of form options first to apply for all uploads)"
 msgstr ""
 
-#: inc/shortcodes.php:2858
+#: inc/shortcodes.php:2860
 msgid "Upload Files"
 msgstr ""
 
-#: inc/shortcodes.php:2876
+#: inc/shortcodes.php:2878
 msgid "Upload new videos"
 msgstr ""
 
-#: inc/shortcodes.php:2876
+#: inc/shortcodes.php:2878
 msgid "Choose one or more files from your device. Playlist, tags and description are applied to every file in this upload batch."
 msgstr ""
 
-#: inc/shortcodes.php:2878
+#: inc/shortcodes.php:2880
 msgid "Video Upload"
 msgstr ""
 
-#: inc/shortcodes.php:2878
+#: inc/shortcodes.php:2880
 msgid "Videos to Upload"
 msgstr ""
 
-#: inc/shortcodes.php:3160
+#: inc/shortcodes.php:3162
 msgid "Login"
 msgstr ""
 
-#: inc/shortcodes.php:3160
+#: inc/shortcodes.php:3162
 msgid "Register"
 msgstr ""
 
-#: inc/shortcodes.php:3245
+#: inc/shortcodes.php:3247
 msgid "Invalid nonce!"
 msgstr ""
 
-#: inc/shortcodes.php:3248
+#: inc/shortcodes.php:3250
 msgid "Submission Results"
 msgstr ""
 
-#: inc/shortcodes.php:3278
+#: inc/shortcodes.php:3280
 msgid "Only admin can upload for other users!"
 msgstr ""
 
-#: inc/shortcodes.php:3285
+#: inc/shortcodes.php:3287
 msgid "Playlist is required!"
 msgstr ""
 
-#: inc/shortcodes.php:3293
+#: inc/shortcodes.php:3295
 msgid "Unable to prepare the upload directory."
 msgstr ""
 
-#: inc/shortcodes.php:3335
+#: inc/shortcodes.php:3337
 msgid "Add Files"
 msgstr ""
 
-#: inc/shortcodes.php:3336
+#: inc/shortcodes.php:3338
 msgid "Add Details"
 msgstr ""
 
-#: inc/shortcodes.php:3337
+#: inc/shortcodes.php:3339
 msgid "Submit"
 msgstr ""
 
@@ -1419,312 +2051,312 @@ msgstr ""
 msgid "We couldn't find any video that matched your query. Please try again."
 msgstr ""
 
-#: video-share-vod.php:84
+#: video-share-vod.php:95
 msgctxt "Post Type General Name"
 msgid "Videos"
 msgstr ""
 
-#: video-share-vod.php:85
+#: video-share-vod.php:96
 msgctxt "Post Type Singular Name"
 msgid "Video"
 msgstr ""
 
-#: video-share-vod.php:87
+#: video-share-vod.php:98
 msgid "Parent Video:"
 msgstr ""
 
-#: video-share-vod.php:88
+#: video-share-vod.php:99
 msgid "All Videos"
 msgstr ""
 
-#: video-share-vod.php:89
+#: video-share-vod.php:100
 msgid "View Video"
 msgstr ""
 
-#: video-share-vod.php:90
+#: video-share-vod.php:101
 msgid "Add New Video"
 msgstr ""
 
-#: video-share-vod.php:91
+#: video-share-vod.php:102
 msgid "New Video"
 msgstr ""
 
-#: video-share-vod.php:92
+#: video-share-vod.php:103
 msgid "Edit Video"
 msgstr ""
 
-#: video-share-vod.php:93
+#: video-share-vod.php:104
 msgid "Update Video"
 msgstr ""
 
-#: video-share-vod.php:94
+#: video-share-vod.php:105
 msgid "Search Videos"
 msgstr ""
 
-#: video-share-vod.php:95
+#: video-share-vod.php:106
 msgid "No Videos found"
 msgstr ""
 
-#: video-share-vod.php:96
+#: video-share-vod.php:107
 msgid "No Videos found in Trash"
 msgstr ""
 
-#: video-share-vod.php:99
+#: video-share-vod.php:110
 msgid "New video published"
 msgstr ""
 
 #. translators: 1: user display name, 2: video URL.
-#: video-share-vod.php:102
+#: video-share-vod.php:113
 #, php-format
 msgid "%1$s posted a new <a href=\"%2$s\">video</a>"
 msgstr ""
 
 #. translators: 1: user display name, 2: video URL, 3: site name.
-#: video-share-vod.php:104
+#: video-share-vod.php:115
 #, php-format
 msgid "%1$s posted a new <a href=\"%2$s\">video</a>, on the site %3$s"
 msgstr ""
 
-#: video-share-vod.php:109
+#: video-share-vod.php:120
 msgid "video"
 msgstr ""
 
-#: video-share-vod.php:110
+#: video-share-vod.php:121
 msgid "Video Videos"
 msgstr ""
 
-#: video-share-vod.php:151
+#: video-share-vod.php:162
 msgctxt "taxonomy general name"
 msgid "Playlists"
 msgstr ""
 
-#: video-share-vod.php:152
+#: video-share-vod.php:163
 msgctxt "taxonomy singular name"
 msgid "Playlist"
 msgstr ""
 
-#: video-share-vod.php:153
+#: video-share-vod.php:164
 msgid "Search Playlists"
 msgstr ""
 
-#: video-share-vod.php:154
+#: video-share-vod.php:165
 msgid "All Playlists"
 msgstr ""
 
-#: video-share-vod.php:155
+#: video-share-vod.php:166
 msgid "Parent Playlist"
 msgstr ""
 
-#: video-share-vod.php:156
+#: video-share-vod.php:167
 msgid "Parent Playlist:"
 msgstr ""
 
-#: video-share-vod.php:157
+#: video-share-vod.php:168
 msgid "Edit Playlist"
 msgstr ""
 
-#: video-share-vod.php:158
+#: video-share-vod.php:169
 msgid "Update Playlist"
 msgstr ""
 
-#: video-share-vod.php:159
+#: video-share-vod.php:170
 msgid "Add New Playlist"
 msgstr ""
 
-#: video-share-vod.php:160
+#: video-share-vod.php:171
 msgid "New Playlist Name"
 msgstr ""
 
-#: video-share-vod.php:177
+#: video-share-vod.php:188
 msgctxt "Post Type General Name"
 msgid "TV Shows"
 msgstr ""
 
-#: video-share-vod.php:178
+#: video-share-vod.php:189
 msgctxt "Post Type Singular Name"
 msgid "TV Show"
 msgstr ""
 
-#: video-share-vod.php:180
+#: video-share-vod.php:191
 msgid "Parent TV Show:"
 msgstr ""
 
-#: video-share-vod.php:181
+#: video-share-vod.php:192
 msgid "All TV Shows"
 msgstr ""
 
-#: video-share-vod.php:182
+#: video-share-vod.php:193
 msgid "View TV Show"
 msgstr ""
 
-#: video-share-vod.php:183
+#: video-share-vod.php:194
 msgid "Add New TV Show"
 msgstr ""
 
-#: video-share-vod.php:184
+#: video-share-vod.php:195
 msgid "New TV Show"
 msgstr ""
 
-#: video-share-vod.php:185
+#: video-share-vod.php:196
 msgid "Edit TV Show"
 msgstr ""
 
-#: video-share-vod.php:186
+#: video-share-vod.php:197
 msgid "Update TV Show"
 msgstr ""
 
-#: video-share-vod.php:187
+#: video-share-vod.php:198
 msgid "Search TV Show"
 msgstr ""
 
-#: video-share-vod.php:188
+#: video-share-vod.php:199
 msgid "No TV Shows found"
 msgstr ""
 
-#: video-share-vod.php:189
+#: video-share-vod.php:200
 msgid "No TV Shows found in Trash"
 msgstr ""
 
-#: video-share-vod.php:193
+#: video-share-vod.php:204
 msgid "TV show"
 msgstr ""
 
-#: video-share-vod.php:436
+#: video-share-vod.php:447
 msgid "Once every four minutes"
 msgstr ""
 
-#: video-share-vod.php:678
+#: video-share-vod.php:689
 msgid "VideoShareVOD Videos"
 msgstr ""
 
-#: video-share-vod.php:682
+#: video-share-vod.php:693
 msgid "List videos and updates using AJAX."
 msgstr ""
 
-#: video-share-vod.php:825
+#: video-share-vod.php:836
 msgid "Category ID"
 msgstr ""
 
-#: video-share-vod.php:831
+#: video-share-vod.php:842
 msgid "Video Date"
 msgstr ""
 
-#: video-share-vod.php:833
+#: video-share-vod.php:844
 msgid "Recently Watched"
 msgstr ""
 
-#: video-share-vod.php:844
+#: video-share-vod.php:855
 msgid "Videos per Page"
 msgstr ""
 
-#: video-share-vod.php:848
+#: video-share-vod.php:859
 msgid "Videos per Row"
 msgstr ""
 
-#: video-share-vod.php:852
+#: video-share-vod.php:863
 msgid "Category Selector"
 msgstr ""
 
-#: video-share-vod.php:858
+#: video-share-vod.php:869
 msgid "Tags Selector"
 msgstr ""
 
-#: video-share-vod.php:864
+#: video-share-vod.php:875
 msgid "Name Selector"
 msgstr ""
 
-#: video-share-vod.php:870
+#: video-share-vod.php:881
 msgid "Order Selector"
 msgstr ""
 
-#: video-share-vod.php:876
+#: video-share-vod.php:887
 msgid "Page Selector"
 msgstr ""
 
-#: video-share-vod.php:882
+#: video-share-vod.php:893
 msgid "Unique List ID"
 msgstr ""
 
-#: video-share-vod.php:886
+#: video-share-vod.php:897
 msgid "Include CSS"
 msgstr ""
 
-#: video-share-vod.php:1227
+#: video-share-vod.php:1238
 msgid "Invalid upload request."
 msgstr ""
 
-#: video-share-vod.php:1308
+#: video-share-vod.php:1319
 msgid "Unable to store the uploaded video."
 msgstr ""
 
-#: video-share-vod.php:1544
+#: video-share-vod.php:1555
 msgid "Static Playground video sample"
 msgstr ""
 
-#: video-share-vod.php:1546
+#: video-share-vod.php:1557
 msgid "This card demonstrates the VOD directory with a supplied poster only. It intentionally does not contain a video file, start playback, run FFmpeg, or contact an external video service."
 msgstr ""
 
-#: video-share-vod.php:1547
+#: video-share-vod.php:1558
 msgid "Back to videos"
 msgstr ""
 
-#: video-share-vod.php:1577
+#: video-share-vod.php:1588
 msgid "Channel"
 msgstr ""
 
-#: video-share-vod.php:1580
+#: video-share-vod.php:1591
 msgid "Paid Channel Video"
 msgstr ""
 
-#: video-share-vod.php:1580
+#: video-share-vod.php:1591
 msgid "This video is only accessible after paying for channel:"
 msgstr ""
 
-#: video-share-vod.php:1580
+#: video-share-vod.php:1591
 msgid "Paid Video Preview"
 msgstr ""
 
-#: video-share-vod.php:1597
+#: video-share-vod.php:1608
 msgid "Video Views"
 msgstr ""
 
-#: video-share-vod.php:1603
+#: video-share-vod.php:1614
 msgid "My Review"
 msgstr ""
 
-#: video-share-vod.php:1609
+#: video-share-vod.php:1620
 msgid "Reviews"
 msgstr ""
 
-#: video-share-vod.php:1631
+#: video-share-vod.php:1642
 msgid "Channel Playlist"
 msgstr ""
 
-#: video-share-vod.php:1662
+#: video-share-vod.php:1673
 msgid "Episodes"
 msgstr ""
 
-#: video-share-vod.php:2612
+#: video-share-vod.php:2623
 msgid "posted a new video"
 msgstr ""
 
-#: video-share-vod.php:3007
+#: video-share-vod.php:3018
 msgid "Invalid import request."
 msgstr ""
 
-#: video-share-vod.php:3412
+#: video-share-vod.php:3423
 msgid "Video was submitted and is pending approval."
 msgstr ""
 
-#: video-share-vod.php:3415
+#: video-share-vod.php:3426
 msgid "Video was published"
 msgstr ""
 
-#: video-share-vod.php:3415
+#: video-share-vod.php:3426
 msgid "Snapshot, video info and thumbnail will be processed shortly."
 msgstr ""
 
-#: video-share-vod.php:3469
+#: video-share-vod.php:3480
 msgid "Video Post"
 msgstr ""
