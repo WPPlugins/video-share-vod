@@ -17,6 +17,7 @@ final class Creator_Media {
 		$providers['video-share-vod'] = array(
 			'label' => __( 'Video Share VOD', 'video-share-vod' ), 'kind' => 'video', 'private_origin' => (bool) \VideoWhisper\Media\Private_Origin_V1::root(),
 			'post_type' => $o['custom_post'] ?? 'video', 'publish_mode' => self::mode(),
+			'preflight_v1' => array( __CLASS__, 'preflight' ), 'requirements_v1' => __( 'Video ownership, accepted formats and native publishing permissions are checked before saving. Private preparation also needs hosting media tools.', 'video-share-vod' ),
 			'allowed' => array( __CLASS__, 'allowed' ), 'create' => array( __CLASS__, 'create' ),
 			'resolve' => array( __CLASS__, 'resolve' ), 'publish' => array( __CLASS__, 'publish' ),
 			'settings_url' => admin_url( 'admin.php?page=video-share-creator' ),
@@ -126,6 +127,14 @@ final class Creator_Media {
 		$mimes = array( 'mp4' => 'video/mp4', 'm4v' => 'video/mp4', 'webm' => 'video/webm', 'ogv' => 'video/ogg', 'ogg' => 'video/ogg', 'mov' => 'video/quicktime' );
 		if ( ! $data || ( $data['mime_type'] ?? '' ) !== $mimes[ $ext ] || ! str_starts_with( (string) $post->post_mime_type, 'video/' ) ) { return false; }
 		return array( 'private' => (bool) $private, 'path' => $path, 'ext' => $ext, 'data' => $data );
+	}
+
+	/** Additive read-only destination check before the shared first-dispatch receipt. */
+	public static function preflight( $attachment, $context, $phase = 'dispatch' ) {
+		if ( ! self::context( $attachment, $context ) || ! self::allowed() ) { return self::error(); }
+		$post = get_post( $attachment ); $path = get_attached_file( $attachment, true );
+		if ( ! $post instanceof \WP_Post || 'attachment' !== $post->post_type || (int) $post->post_author !== get_current_user_id() || ! current_user_can( 'edit_post', $post->ID ) || ! is_string( $path ) || ! in_array( strtolower( pathinfo( $path, PATHINFO_EXTENSION ) ), array( 'mp4', 'm4v', 'webm', 'ogv', 'ogg', 'mov' ), true ) ) { return self::error(); }
+		return 'dispatch' !== $phase || self::source( $attachment ) ? true : self::error();
 	}
 
 	private static function result( $post, $ready ) {

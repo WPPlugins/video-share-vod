@@ -17,6 +17,10 @@ Build your own VOD platform with Video Share VOD, featuring extensive video mana
 
 == Description ==
 
+= Destination checks before saving =
+
+With the current Media Capture plugin, Before saving explains native video requirements and offers Check destination. Private preparation also checks configured storage and local media tools before the first native handoff. Correct a blocked requirement and retry the retained source; earlier uncertain attempts still resolve without another automatic create or publication. Native video permissions and access remain authoritative.
+
 = Creator publishing and returning fans =
 
 * Create video posts from uploads or the optional shared recorder workspace, with private-origin progressive delivery when hosting is configured.
@@ -171,6 +175,7 @@ Creators and authorized staff can preview private drafts using native read/edit 
 5. Video cards in dark mode with an optional frontend layout selector.
 6. Creator video setup with reviewed publication choices, listing defaults and links to advanced native settings.
 7. Private poster and trailer review requires a separate, explicit public-preview approval.
+8. Shared video creation checks destination requirements before saving while native review and access remain authoritative.
 
 == Documentation ==
 * [Video Site Plugin Homepage](https://videosharevod.com)
@@ -264,6 +269,9 @@ With MicroPayments' matching reader-state integration, ordinary full HTML5 playe
 This adapter marks only the current video's full HTML5 player. Public samples, hover clips, embeds, arbitrary embedded media and ads/Video.js timelines are not registered for automatic position tracking. A server-generated marker binds the player to the matching private controls; it is not an access grant. Position data contains an opaque identity and seconds, not a media URL or path. Native playback/access and conversion jobs are unchanged; no recording or processing starts from this integration. VOD remains standalone when MicroPayments is absent or older.
 
 == Changelog ==
+
+= 3.8.0 =
+* Check destination requirements before the first save attempt, retain originals when setup needs attention, and retry after correcting settings without re-creating uncertain earlier attempts.
 
 = 3.7.0 =
 * Qualified private videos now use the native private-delivery source check in creator status, avoiding a misleading missing-source warning.
