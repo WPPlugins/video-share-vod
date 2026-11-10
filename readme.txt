@@ -28,7 +28,7 @@ With the current Media Capture plugin, Before saving explains native video requi
 * Connect optional creator storefronts, curated series, fan bookmarks and opt-in full-video resume without replacing native video or purchase access.
 
 
-Build an on-demand video library with uploads, server imports, playlists and configurable access. FFmpeg processing can create HTML5 renditions, HLS segments, snapshots and short previews on compatible hosting. Optional MicroPayments integration adds item purchases and creator subscriptions; Broadcast Live Video integration associates archived videos with channels.
+Build an on-demand video library with uploads, server imports, playlists and configurable access. FFmpeg processing can create HTML5 renditions, HLS segments, snapshots and short previews on compatible hosting. Optional MicroPayments integration adds item purchases and creator subscriptions and explicit one-time site plans; Broadcast Live Video integration associates archived videos with channels.
 
 [Live Video Site Demo](https://demo.videosharevod.com/)
 
@@ -199,6 +199,14 @@ For more details see Video Share VOD - Documentation menu after installing plugi
 
 == Frequently Asked Questions ==
 
+= Can a one-time site plan include a video? =
+
+With MicroPayments 4.15.0+, an administrator can explicitly select plans in the video editor's **Site membership access** box. A current source-owned plan is an alternative at the supported paid-entitlement gate. Native publication/password, watch/playlist and paid-channel checks still apply. A cancelled, refunded or expired source cannot authorize playback; independent native purchases or creator tiers remain valid under their own rules.
+
+Keep compatible plugins active for selected rules. Retained plan rules fail closed when their membership provider cannot verify them, including public body/excerpt/REST projection. Ordinary videos with no selected plan retain standalone behavior. Review/clear new rules before downgrading both supplying plugins. Existing public originals do not become private through a plan; configured private-origin delivery retains its range and current-access checks. Approved promotional clips stay separate and originals are retained.
+
+
+
 = What happens to media workflow data in a privacy request? =
 
 Use WordPress Tools > Export Personal Data or Erase Personal Data. Exports include your site-local job and approval details without server paths, credentials, source tokens or other people’s content. Erasure minimizes redundant workflow titles/descriptions and actor references, revokes individual future-publishing approval and stops pending work. Minimal ownership/source references and necessary public-approval evidence remain. Physical originals, prepared media, native posts, prices, purchases and access grants are retained for separate native ownership and retention review.
@@ -269,6 +277,12 @@ With MicroPayments' matching reader-state integration, ordinary full HTML5 playe
 This adapter marks only the current video's full HTML5 player. Public samples, hover clips, embeds, arbitrary embedded media and ads/Video.js timelines are not registered for automatic position tracking. A server-generated marker binds the player to the matching private controls; it is not an access grant. Position data contains an opaque identity and seconds, not a media URL or path. Native playback/access and conversion jobs are unchanged; no recording or processing starts from this integration. VOD remains standalone when MicroPayments is absent or older.
 
 == Changelog ==
+
+= 3.9.0 =
+* Add a versioned native paid-gate contract for optional MicroPayments one-time site plans, preserving watch/playlists/channels, native purchases and private-origin delivery.
+* Retain selected plan restrictions when the provider is unavailable; guard body/excerpt/REST projections and exclude plan pages from shared caching.
+* Keep standalone unselected videos, retained originals and separately approved promotional previews unchanged.
+
 
 = 3.8.0 =
 * Check destination requirements before the first save attempt, retain originals when setup needs attention, and retry after correcting settings without re-creating uncertain earlier attempts.

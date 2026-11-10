@@ -9,6 +9,9 @@ if ( ! defined( 'ABSPATH' ) ) {
 // ini_set( 'display_errors', 1 ); // debug only
 
 trait Shortcodes {
+	/** Paid-gate integration version; does not bypass native object/watch/channel checks. */
+	static function site_membership_adapter_v1() { return 1; }
+
 
 	/** Native object visibility is also required before exposing a preview poster. */
 	private static function video_visibility_error( $video, $options ) {
@@ -119,7 +122,9 @@ trait Shortcodes {
 		// Only an explicitly disabled, zero-price configuration establishes that this record is inactive.
 		$mycred_paid   = $mycred && ! ( is_array( $mycred ) && 'disabled' === ( $mycred['status'] ?? null ) && is_numeric( $mycred['price'] ?? null ) && 0.0 === (float) $mycred['price'] );
 		$recognized    = $price || $tier || ( $product && $product_price ) || ( is_array( $roles ) && $roles );
-		$restricted    = $recognized || $roles || $product_price || $mycred_paid || get_post_meta( $video->ID, 'vw_premium', true ) || get_post_meta( $video->ID, 'vw_paid', true );
+		$site_rules = get_post_meta( $video->ID, '_vwpm_site_plans_v1', true );
+		$site_restricted = '' !== $site_rules && array() !== $site_rules;
+		$restricted    = $site_restricted || $recognized || $roles || $product_price || $mycred_paid || get_post_meta( $video->ID, 'vw_premium', true ) || get_post_meta( $video->ID, 'vw_paid', true );
 		$unverified    = __( 'Access to this video could not be verified.', 'video-share-vod' );
 
 		if ( $roles && ( ! is_array( $roles ) || count( $roles ) > 100 || count( array_filter( $roles, 'is_string' ) ) !== count( $roles ) ) ) {
@@ -129,6 +134,7 @@ trait Shortcodes {
 		if ( $mycred_paid ) {
 			return $unverified;
 		}
+		if ( $site_restricted && ( ! is_callable( array( '\\VideoWhisper\\PaidContent\\Site_Memberships', 'media_access_v1' ) ) || true !== \VideoWhisper\PaidContent\Site_Memberships::media_access_v1( $video->ID ) ) ) { return $unverified; }
 		if ( is_callable( array( '\\VWpaidMembership', 'can_read_protected_post' ) ) ) {
 			try {
 				if ( true !== \VWpaidMembership::can_read_protected_post( $video->ID ) ) {
@@ -138,7 +144,7 @@ trait Shortcodes {
 				return $unverified;
 			}
 			// The provider helper does not recognize standalone legacy paid flags or myCRED records.
-			if ( $restricted && ! $recognized ) {
+			if ( $restricted && ! $recognized && ( ! $site_restricted || $product_price || get_post_meta( $video->ID, 'vw_premium', true ) || get_post_meta( $video->ID, 'vw_paid', true ) ) ) {
 				return $unverified;
 			}
 		} elseif ( $restricted ) {

@@ -2,14 +2,14 @@
 # This file is distributed under the GPL-2.0-or-later.
 msgid ""
 msgstr ""
-"Project-Id-Version: Video Share VOD - Turnkey Video Site Builder Script 3.8.0\n"
+"Project-Id-Version: Video Share VOD - Turnkey Video Site Builder Script 3.9.0\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/video-share-vod\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-11-08T21:56:16+00:00\n"
+"POT-Creation-Date: 2026-11-10T19:50:16+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: video-share-vod\n"
@@ -170,7 +170,7 @@ msgid "Review first"
 msgstr ""
 
 #: inc/class-creator-onboarding.php:119
-#: inc/shortcodes.php:230
+#: inc/shortcodes.php:236
 msgid "Creator feed"
 msgstr ""
 
@@ -1130,7 +1130,7 @@ msgid "Contact"
 msgstr ""
 
 #: inc/options.php:399
-#: inc/shortcodes.php:2728
+#: inc/shortcodes.php:2734
 msgid "Import Videos"
 msgstr ""
 
@@ -1175,10 +1175,10 @@ msgid "Update Thumbnail"
 msgstr ""
 
 #: inc/options.php:679
-#: inc/shortcodes.php:594
-#: inc/shortcodes.php:667
-#: inc/shortcodes.php:773
-#: video-share-vod.php:844
+#: inc/shortcodes.php:600
+#: inc/shortcodes.php:673
+#: inc/shortcodes.php:779
+#: video-share-vod.php:845
 msgid "Views"
 msgstr ""
 
@@ -1252,8 +1252,8 @@ msgstr ""
 
 #: inc/options.php:2016
 #: inc/options.php:2509
-#: video-share-vod.php:191
-#: video-share-vod.php:206
+#: video-share-vod.php:192
+#: video-share-vod.php:207
 msgid "TV Shows"
 msgstr ""
 
@@ -1530,24 +1530,24 @@ msgid "Default Order By"
 msgstr ""
 
 #: inc/options.php:3111
-#: inc/shortcodes.php:600
-#: inc/shortcodes.php:605
-#: inc/shortcodes.php:671
-#: video-share-vod.php:848
+#: inc/shortcodes.php:606
+#: inc/shortcodes.php:611
+#: inc/shortcodes.php:677
+#: video-share-vod.php:849
 msgid "Rating"
 msgstr ""
 
 #: inc/options.php:3112
-#: inc/shortcodes.php:672
-#: video-share-vod.php:849
+#: inc/shortcodes.php:678
+#: video-share-vod.php:850
 msgid "Most Rated"
 msgstr ""
 
 #: inc/options.php:3113
-#: inc/shortcodes.php:602
-#: inc/shortcodes.php:607
-#: inc/shortcodes.php:673
-#: video-share-vod.php:850
+#: inc/shortcodes.php:608
+#: inc/shortcodes.php:613
+#: inc/shortcodes.php:679
+#: video-share-vod.php:851
 msgid "Rate Popularity"
 msgstr ""
 
@@ -1639,524 +1639,524 @@ msgstr ""
 msgid "These checks protect application output, not ordinary public upload or HLS URLs. Configure a private media origin separately before promising private delivery."
 msgstr ""
 
-#: inc/shortcodes.php:18
-#: inc/shortcodes.php:2974
+#: inc/shortcodes.php:21
+#: inc/shortcodes.php:2980
 msgid "This video is not available."
 msgstr ""
 
-#: inc/shortcodes.php:123
+#: inc/shortcodes.php:128
 msgid "Access to this video could not be verified."
 msgstr ""
 
-#: inc/shortcodes.php:135
+#: inc/shortcodes.php:141
 msgid "This video requires a current content entitlement."
 msgstr ""
 
-#: inc/shortcodes.php:183
-#: inc/shortcodes.php:188
+#: inc/shortcodes.php:189
+#: inc/shortcodes.php:194
 msgid "This video requires paid channel access."
 msgstr ""
 
-#: inc/shortcodes.php:230
+#: inc/shortcodes.php:236
 msgid "Styled tiles"
 msgstr ""
 
-#: inc/shortcodes.php:230
+#: inc/shortcodes.php:236
 msgid "Cards"
 msgstr ""
 
-#: inc/shortcodes.php:230
+#: inc/shortcodes.php:236
 msgid "List"
 msgstr ""
 
-#: inc/shortcodes.php:230
+#: inc/shortcodes.php:236
 msgid "Justified"
 msgstr ""
 
-#: inc/shortcodes.php:572
-#: inc/shortcodes.php:2449
-#: inc/shortcodes.php:2693
-#: inc/shortcodes.php:2800
-#: inc/shortcodes.php:3207
+#: inc/shortcodes.php:578
+#: inc/shortcodes.php:2455
+#: inc/shortcodes.php:2699
+#: inc/shortcodes.php:2806
+#: inc/shortcodes.php:3213
 msgid "Category"
 msgstr ""
 
-#: inc/shortcodes.php:577
-#: inc/shortcodes.php:580
-#: inc/shortcodes.php:654
+#: inc/shortcodes.php:583
+#: inc/shortcodes.php:586
+#: inc/shortcodes.php:660
 msgid "Loading category"
 msgstr ""
 
-#: inc/shortcodes.php:577
+#: inc/shortcodes.php:583
 msgid "All Categories"
 msgstr ""
 
-#: inc/shortcodes.php:593
-#: inc/shortcodes.php:666
+#: inc/shortcodes.php:599
+#: inc/shortcodes.php:672
 msgid "Added Recently"
 msgstr ""
 
-#: inc/shortcodes.php:595
-#: inc/shortcodes.php:668
+#: inc/shortcodes.php:601
+#: inc/shortcodes.php:674
 msgid "Watched Recently"
 msgstr ""
 
-#: inc/shortcodes.php:596
-#: inc/shortcodes.php:676
-#: video-share-vod.php:853
+#: inc/shortcodes.php:602
+#: inc/shortcodes.php:682
+#: video-share-vod.php:854
 msgid "Random"
 msgstr ""
 
-#: inc/shortcodes.php:601
-#: inc/shortcodes.php:606
+#: inc/shortcodes.php:607
+#: inc/shortcodes.php:612
 msgid "Ratings Number"
 msgstr ""
 
-#: inc/shortcodes.php:605
-#: inc/shortcodes.php:606
-#: inc/shortcodes.php:607
+#: inc/shortcodes.php:611
+#: inc/shortcodes.php:612
+#: inc/shortcodes.php:613
 msgid "in Category"
 msgstr ""
 
-#: inc/shortcodes.php:616
-#: inc/shortcodes.php:665
-#: video-share-vod.php:841
+#: inc/shortcodes.php:622
+#: inc/shortcodes.php:671
+#: video-share-vod.php:842
 msgid "Order By"
 msgstr ""
 
-#: inc/shortcodes.php:623
-#: inc/shortcodes.php:664
+#: inc/shortcodes.php:629
+#: inc/shortcodes.php:670
 msgid "Ordering Videos"
 msgstr ""
 
-#: inc/shortcodes.php:655
+#: inc/shortcodes.php:661
 msgid "All"
 msgstr ""
 
-#: inc/shortcodes.php:685
-#: inc/shortcodes.php:2712
-#: inc/shortcodes.php:2819
-#: inc/shortcodes.php:3226
+#: inc/shortcodes.php:691
+#: inc/shortcodes.php:2718
+#: inc/shortcodes.php:2825
+#: inc/shortcodes.php:3232
 msgid "Tags"
 msgstr ""
 
-#: inc/shortcodes.php:690
+#: inc/shortcodes.php:696
 msgid "Name"
 msgstr ""
 
-#: inc/shortcodes.php:698
-#: inc/shortcodes.php:2432
+#: inc/shortcodes.php:704
+#: inc/shortcodes.php:2438
 msgid "Search"
 msgstr ""
 
-#: inc/shortcodes.php:704
+#: inc/shortcodes.php:710
 msgid "Reload"
 msgstr ""
 
-#: inc/shortcodes.php:711
+#: inc/shortcodes.php:717
 msgid "Layout"
 msgstr ""
 
-#: inc/shortcodes.php:713
+#: inc/shortcodes.php:719
 msgid "Loading videos"
 msgstr ""
 
-#: inc/shortcodes.php:773
-#: inc/shortcodes.php:2449
-#: video-share-vod.php:829
+#: inc/shortcodes.php:779
+#: inc/shortcodes.php:2455
+#: video-share-vod.php:830
 msgid "Title"
 msgstr ""
 
-#: inc/shortcodes.php:773
+#: inc/shortcodes.php:779
 msgid "Duration"
 msgstr ""
 
-#: inc/shortcodes.php:773
+#: inc/shortcodes.php:779
 msgid "Added"
 msgstr ""
 
-#: inc/shortcodes.php:774
+#: inc/shortcodes.php:780
 msgid "views"
 msgstr ""
 
-#: inc/shortcodes.php:805
+#: inc/shortcodes.php:811
 msgid "Edit"
 msgstr ""
 
-#: inc/shortcodes.php:856
+#: inc/shortcodes.php:862
 msgid "No videos."
 msgstr ""
 
-#: inc/shortcodes.php:871
+#: inc/shortcodes.php:877
 msgid "Loading previous page..."
 msgstr ""
 
-#: inc/shortcodes.php:871
+#: inc/shortcodes.php:877
 msgid "Previous"
 msgstr ""
 
-#: inc/shortcodes.php:874
+#: inc/shortcodes.php:880
 msgid "Page"
 msgstr ""
 
-#: inc/shortcodes.php:877
+#: inc/shortcodes.php:883
 msgid "Loading next page..."
 msgstr ""
 
-#: inc/shortcodes.php:877
+#: inc/shortcodes.php:883
 msgid "Next"
 msgstr ""
 
-#: inc/shortcodes.php:1259
+#: inc/shortcodes.php:1265
 msgid "No HTML5-compatible video is currently available for this video. Conversion processing takes some time. If the issue persists, contact the site administrator because the required FFmpeg version/configuration, file permissions, or process limits may not be available on the current web host."
 msgstr ""
 
-#: inc/shortcodes.php:1346
+#: inc/shortcodes.php:1352
 msgid "No HTML5-compatible video is currently available for this video. Conversion processing takes some time."
 msgstr ""
 
-#: inc/shortcodes.php:1467
+#: inc/shortcodes.php:1473
 msgid "This browser does not report support for the original WebM video. Try a current Chrome, Firefox, or Edge browser. Full WebM support on iPhone and iPad requires iOS/iPadOS 17.4 or later. An H.264/AAC MP4 conversion provides the broadest playback compatibility."
 msgstr ""
 
-#: inc/shortcodes.php:1468
+#: inc/shortcodes.php:1474
 msgid "This browser could not play the original WebM video. Its audio/video codecs or browser version may be unsupported. Try a current browser or use the MP4 conversion when it is ready."
 msgstr ""
 
-#: inc/shortcodes.php:1515
+#: inc/shortcodes.php:1521
 msgid "Download Video File"
 msgstr ""
 
-#: inc/shortcodes.php:1515
+#: inc/shortcodes.php:1521
 msgid "right click and Save As.."
 msgstr ""
 
-#: inc/shortcodes.php:1519
+#: inc/shortcodes.php:1525
 msgid "Embed Video HTML Code"
 msgstr ""
 
-#: inc/shortcodes.php:1519
+#: inc/shortcodes.php:1525
 msgid "Copy and Paste to your Page"
 msgstr ""
 
-#: inc/shortcodes.php:2136
+#: inc/shortcodes.php:2142
 msgid "Close"
 msgstr ""
 
-#: inc/shortcodes.php:2138
+#: inc/shortcodes.php:2144
 msgid "Manage Channel Videos"
 msgstr ""
 
 #. translators: %d: number of videos in the channel.
-#: inc/shortcodes.php:2141
+#: inc/shortcodes.php:2147
 #, php-format
 msgid "%d in this channel"
 msgstr ""
 
 #. translators: %d: number of archived video files.
-#: inc/shortcodes.php:2143
+#: inc/shortcodes.php:2149
 #, php-format
 msgid "%d archived files"
 msgstr ""
 
-#: inc/shortcodes.php:2147
+#: inc/shortcodes.php:2153
 msgid "Back to Channel Videos"
 msgstr ""
 
-#: inc/shortcodes.php:2148
+#: inc/shortcodes.php:2154
 msgid "Choose how to add videos"
 msgstr ""
 
-#: inc/shortcodes.php:2148
+#: inc/shortcodes.php:2154
 msgid "Upload creates new video posts from files on your computer. Import creates new video posts from archived server files. Assign reuses existing site videos and can move them from another channel into this one."
 msgstr ""
 
-#: inc/shortcodes.php:2150
-#: inc/shortcodes.php:2157
+#: inc/shortcodes.php:2156
+#: inc/shortcodes.php:2163
 msgid "Upload"
 msgstr ""
 
-#: inc/shortcodes.php:2151
-#: inc/shortcodes.php:2158
+#: inc/shortcodes.php:2157
+#: inc/shortcodes.php:2164
 msgid "Import"
 msgstr ""
 
-#: inc/shortcodes.php:2152
-#: inc/shortcodes.php:2159
+#: inc/shortcodes.php:2158
+#: inc/shortcodes.php:2165
 msgid "Assign"
 msgstr ""
 
-#: inc/shortcodes.php:2157
+#: inc/shortcodes.php:2163
 msgid "Upload New Videos"
 msgstr ""
 
-#: inc/shortcodes.php:2157
+#: inc/shortcodes.php:2163
 msgid "Add one or more files from your computer. Playlist, tags and description are applied to every uploaded file in this batch."
 msgstr ""
 
-#: inc/shortcodes.php:2158
+#: inc/shortcodes.php:2164
 msgid "Import Archived Files"
 msgstr ""
 
-#: inc/shortcodes.php:2158
+#: inc/shortcodes.php:2164
 msgid "Create channel videos from files that already exist on the server archive path for this channel."
 msgstr ""
 
-#: inc/shortcodes.php:2159
-#: inc/shortcodes.php:2423
+#: inc/shortcodes.php:2165
+#: inc/shortcodes.php:2429
 msgid "Assign Existing Videos"
 msgstr ""
 
-#: inc/shortcodes.php:2159
+#: inc/shortcodes.php:2165
 msgid "Reuse videos that already exist on the site. You can either add this channel playlist or move a video here from another channel."
 msgstr ""
 
-#: inc/shortcodes.php:2170
-#: video-share-vod.php:98
-#: video-share-vod.php:112
+#: inc/shortcodes.php:2176
+#: video-share-vod.php:99
+#: video-share-vod.php:113
 msgid "Videos"
 msgstr ""
 
-#: inc/shortcodes.php:2223
+#: inc/shortcodes.php:2229
 msgid "Import archived videos into this channel"
 msgstr ""
 
-#: inc/shortcodes.php:2223
+#: inc/shortcodes.php:2229
 msgid "Select files already stored on the server. Each selected file becomes a new video post assigned to this channel playlist."
 msgstr ""
 
-#: inc/shortcodes.php:2325
+#: inc/shortcodes.php:2331
 msgid "The target playlist term could not be resolved for this channel."
 msgstr ""
 
-#: inc/shortcodes.php:2327
+#: inc/shortcodes.php:2333
 msgid "Select at least one existing video to assign."
 msgstr ""
 
 #. translators: %d: video post ID.
-#: inc/shortcodes.php:2338
+#: inc/shortcodes.php:2344
 #, php-format
 msgid "Could not read playlists for video #%d."
 msgstr ""
 
 #. translators: %d: video post ID.
-#: inc/shortcodes.php:2357
+#: inc/shortcodes.php:2363
 #, php-format
 msgid "Could not update playlists for video #%d."
 msgstr ""
 
 #. translators: 1: number of assigned videos, 2: number skipped for permissions.
-#: inc/shortcodes.php:2367
+#: inc/shortcodes.php:2373
 msgid "Existing videos updated"
 msgstr ""
 
 #. translators: 1: number of assigned videos, 2: number skipped for permissions.
-#: inc/shortcodes.php:2367
+#: inc/shortcodes.php:2373
 #, php-format
 msgid "%d video(s) were assigned to this channel."
 msgstr ""
 
 #. translators: 1: number of assigned videos, 2: number skipped for permissions.
-#: inc/shortcodes.php:2367
+#: inc/shortcodes.php:2373
 #, php-format
 msgid "%d skipped because of permissions."
 msgstr ""
 
-#: inc/shortcodes.php:2371
+#: inc/shortcodes.php:2377
 msgid "Assignment issues"
 msgstr ""
 
 #. translators: 1: video post ID, 2: playlist slug.
-#: inc/shortcodes.php:2393
+#: inc/shortcodes.php:2399
 #, php-format
 msgid "Removed video #%1$d from playlist \"%2$s\"."
 msgstr ""
 
-#: inc/shortcodes.php:2396
+#: inc/shortcodes.php:2402
 msgid "Permission denied."
 msgstr ""
 
-#: inc/shortcodes.php:2420
+#: inc/shortcodes.php:2426
 msgid "Uncategorized"
 msgstr ""
 
-#: inc/shortcodes.php:2424
+#: inc/shortcodes.php:2430
 msgid "Reuse videos already on the site"
 msgstr ""
 
-#: inc/shortcodes.php:2424
+#: inc/shortcodes.php:2430
 msgid "Search existing videos, select the ones you want, then either add this channel playlist or move those videos here from another channel."
 msgstr ""
 
-#: inc/shortcodes.php:2431
+#: inc/shortcodes.php:2437
 msgid "Search Existing Videos"
 msgstr ""
 
-#: inc/shortcodes.php:2431
+#: inc/shortcodes.php:2437
 msgid "Search by video title"
 msgstr ""
 
-#: inc/shortcodes.php:2442
+#: inc/shortcodes.php:2448
 msgid "Assign Mode"
 msgstr ""
 
-#: inc/shortcodes.php:2442
+#: inc/shortcodes.php:2448
 msgid "Move from another channel to this one"
 msgstr ""
 
-#: inc/shortcodes.php:2442
+#: inc/shortcodes.php:2448
 msgid "Add this channel and keep other playlists"
 msgstr ""
 
-#: inc/shortcodes.php:2443
+#: inc/shortcodes.php:2449
 msgid "Showing the latest matching videos you can edit. Use search to narrow the list before assigning."
 msgstr ""
 
-#: inc/shortcodes.php:2446
+#: inc/shortcodes.php:2452
 msgid "Assign Selected Videos"
 msgstr ""
 
-#: inc/shortcodes.php:2449
+#: inc/shortcodes.php:2455
 msgid "Date"
 msgstr ""
 
-#: inc/shortcodes.php:2449
-#: video-share-vod.php:173
+#: inc/shortcodes.php:2455
+#: video-share-vod.php:174
 msgid "Playlists"
 msgstr ""
 
-#: inc/shortcodes.php:2466
+#: inc/shortcodes.php:2472
 msgid "In channel"
 msgstr ""
 
-#: inc/shortcodes.php:2487
+#: inc/shortcodes.php:2493
 msgid "Remove from playlist"
 msgstr ""
 
-#: inc/shortcodes.php:2495
+#: inc/shortcodes.php:2501
 msgid "No existing videos found"
 msgstr ""
 
-#: inc/shortcodes.php:2495
+#: inc/shortcodes.php:2501
 msgid "Try a different search term or upload/import new files for this channel."
 msgstr ""
 
-#: inc/shortcodes.php:2642
+#: inc/shortcodes.php:2648
 msgid "Login is required to import videos!"
 msgstr ""
 
-#: inc/shortcodes.php:2656
-#: inc/shortcodes.php:2769
-#: inc/shortcodes.php:3173
-#: video-share-vod.php:3302
+#: inc/shortcodes.php:2662
+#: inc/shortcodes.php:2775
+#: inc/shortcodes.php:3179
+#: video-share-vod.php:3303
 msgid "You do not have permissions to share videos!"
 msgstr ""
 
-#: inc/shortcodes.php:2697
-#: inc/shortcodes.php:2701
-#: inc/shortcodes.php:2804
-#: inc/shortcodes.php:2808
-#: inc/shortcodes.php:3211
-#: inc/shortcodes.php:3215
-#: video-share-vod.php:833
-#: video-share-vod.php:1597
+#: inc/shortcodes.php:2703
+#: inc/shortcodes.php:2707
+#: inc/shortcodes.php:2810
+#: inc/shortcodes.php:2814
+#: inc/shortcodes.php:3217
+#: inc/shortcodes.php:3221
+#: video-share-vod.php:834
+#: video-share-vod.php:1598
 msgid "Playlist"
 msgstr ""
 
-#: inc/shortcodes.php:2699
+#: inc/shortcodes.php:2705
 msgid "(comma separated)"
 msgstr ""
 
-#: inc/shortcodes.php:2714
-#: inc/shortcodes.php:2821
-#: inc/shortcodes.php:3228
+#: inc/shortcodes.php:2720
+#: inc/shortcodes.php:2827
+#: inc/shortcodes.php:3234
 msgid "Tag(s)"
 msgstr ""
 
-#: inc/shortcodes.php:2720
-#: inc/shortcodes.php:2722
-#: inc/shortcodes.php:2827
-#: inc/shortcodes.php:2829
-#: inc/shortcodes.php:3234
-#: inc/shortcodes.php:3236
+#: inc/shortcodes.php:2726
+#: inc/shortcodes.php:2728
+#: inc/shortcodes.php:2833
+#: inc/shortcodes.php:2835
+#: inc/shortcodes.php:3240
+#: inc/shortcodes.php:3242
 msgid "Description"
 msgstr ""
 
-#: inc/shortcodes.php:2728
+#: inc/shortcodes.php:2734
 msgid "Create new video posts from files that already exist on the server. Playlist, tags and description apply to each selected file."
 msgstr ""
 
-#: inc/shortcodes.php:2758
-#: inc/shortcodes.php:3162
+#: inc/shortcodes.php:2764
+#: inc/shortcodes.php:3168
 msgid "Login is required to upload videos!"
 msgstr ""
 
-#: inc/shortcodes.php:2806
-#: inc/shortcodes.php:3213
+#: inc/shortcodes.php:2812
+#: inc/shortcodes.php:3219
 msgid "Playlist(s)"
 msgstr ""
 
-#: inc/shortcodes.php:2854
+#: inc/shortcodes.php:2860
 msgid "or Drag & Drop files to this upload area<br>(fill rest of form options first to apply for all uploads)"
 msgstr ""
 
-#: inc/shortcodes.php:2860
+#: inc/shortcodes.php:2866
 msgid "Upload Files"
 msgstr ""
 
-#: inc/shortcodes.php:2878
+#: inc/shortcodes.php:2884
 msgid "Upload new videos"
 msgstr ""
 
-#: inc/shortcodes.php:2878
+#: inc/shortcodes.php:2884
 msgid "Choose one or more files from your device. Playlist, tags and description are applied to every file in this upload batch."
 msgstr ""
 
-#: inc/shortcodes.php:2880
+#: inc/shortcodes.php:2886
 msgid "Video Upload"
 msgstr ""
 
-#: inc/shortcodes.php:2880
+#: inc/shortcodes.php:2886
 msgid "Videos to Upload"
 msgstr ""
 
-#: inc/shortcodes.php:3162
+#: inc/shortcodes.php:3168
 msgid "Login"
 msgstr ""
 
-#: inc/shortcodes.php:3162
+#: inc/shortcodes.php:3168
 msgid "Register"
 msgstr ""
 
-#: inc/shortcodes.php:3247
+#: inc/shortcodes.php:3253
 msgid "Invalid nonce!"
 msgstr ""
 
-#: inc/shortcodes.php:3250
+#: inc/shortcodes.php:3256
 msgid "Submission Results"
 msgstr ""
 
-#: inc/shortcodes.php:3280
+#: inc/shortcodes.php:3286
 msgid "Only admin can upload for other users!"
 msgstr ""
 
-#: inc/shortcodes.php:3287
+#: inc/shortcodes.php:3293
 msgid "Playlist is required!"
 msgstr ""
 
-#: inc/shortcodes.php:3295
+#: inc/shortcodes.php:3301
 msgid "Unable to prepare the upload directory."
 msgstr ""
 
-#: inc/shortcodes.php:3337
+#: inc/shortcodes.php:3343
 msgid "Add Files"
 msgstr ""
 
-#: inc/shortcodes.php:3338
+#: inc/shortcodes.php:3344
 msgid "Add Details"
 msgstr ""
 
-#: inc/shortcodes.php:3339
+#: inc/shortcodes.php:3345
 msgid "Submit"
 msgstr ""
 
@@ -2164,312 +2164,312 @@ msgstr ""
 msgid "We couldn't find any video that matched your query. Please try again."
 msgstr ""
 
-#: video-share-vod.php:96
+#: video-share-vod.php:97
 msgctxt "Post Type General Name"
 msgid "Videos"
 msgstr ""
 
-#: video-share-vod.php:97
+#: video-share-vod.php:98
 msgctxt "Post Type Singular Name"
 msgid "Video"
 msgstr ""
 
-#: video-share-vod.php:99
+#: video-share-vod.php:100
 msgid "Parent Video:"
 msgstr ""
 
-#: video-share-vod.php:100
+#: video-share-vod.php:101
 msgid "All Videos"
 msgstr ""
 
-#: video-share-vod.php:101
+#: video-share-vod.php:102
 msgid "View Video"
 msgstr ""
 
-#: video-share-vod.php:102
+#: video-share-vod.php:103
 msgid "Add New Video"
 msgstr ""
 
-#: video-share-vod.php:103
+#: video-share-vod.php:104
 msgid "New Video"
 msgstr ""
 
-#: video-share-vod.php:104
+#: video-share-vod.php:105
 msgid "Edit Video"
 msgstr ""
 
-#: video-share-vod.php:105
+#: video-share-vod.php:106
 msgid "Update Video"
 msgstr ""
 
-#: video-share-vod.php:106
+#: video-share-vod.php:107
 msgid "Search Videos"
 msgstr ""
 
-#: video-share-vod.php:107
+#: video-share-vod.php:108
 msgid "No Videos found"
 msgstr ""
 
-#: video-share-vod.php:108
+#: video-share-vod.php:109
 msgid "No Videos found in Trash"
 msgstr ""
 
-#: video-share-vod.php:111
+#: video-share-vod.php:112
 msgid "New video published"
 msgstr ""
 
 #. translators: 1: user display name, 2: video URL.
-#: video-share-vod.php:114
+#: video-share-vod.php:115
 #, php-format
 msgid "%1$s posted a new <a href=\"%2$s\">video</a>"
 msgstr ""
 
 #. translators: 1: user display name, 2: video URL, 3: site name.
-#: video-share-vod.php:116
+#: video-share-vod.php:117
 #, php-format
 msgid "%1$s posted a new <a href=\"%2$s\">video</a>, on the site %3$s"
 msgstr ""
 
-#: video-share-vod.php:121
+#: video-share-vod.php:122
 msgid "video"
 msgstr ""
 
-#: video-share-vod.php:122
+#: video-share-vod.php:123
 msgid "Video Videos"
 msgstr ""
 
-#: video-share-vod.php:163
+#: video-share-vod.php:164
 msgctxt "taxonomy general name"
 msgid "Playlists"
 msgstr ""
 
-#: video-share-vod.php:164
+#: video-share-vod.php:165
 msgctxt "taxonomy singular name"
 msgid "Playlist"
 msgstr ""
 
-#: video-share-vod.php:165
+#: video-share-vod.php:166
 msgid "Search Playlists"
 msgstr ""
 
-#: video-share-vod.php:166
+#: video-share-vod.php:167
 msgid "All Playlists"
 msgstr ""
 
-#: video-share-vod.php:167
+#: video-share-vod.php:168
 msgid "Parent Playlist"
 msgstr ""
 
-#: video-share-vod.php:168
+#: video-share-vod.php:169
 msgid "Parent Playlist:"
 msgstr ""
 
-#: video-share-vod.php:169
+#: video-share-vod.php:170
 msgid "Edit Playlist"
 msgstr ""
 
-#: video-share-vod.php:170
+#: video-share-vod.php:171
 msgid "Update Playlist"
 msgstr ""
 
-#: video-share-vod.php:171
+#: video-share-vod.php:172
 msgid "Add New Playlist"
 msgstr ""
 
-#: video-share-vod.php:172
+#: video-share-vod.php:173
 msgid "New Playlist Name"
 msgstr ""
 
-#: video-share-vod.php:189
+#: video-share-vod.php:190
 msgctxt "Post Type General Name"
 msgid "TV Shows"
 msgstr ""
 
-#: video-share-vod.php:190
+#: video-share-vod.php:191
 msgctxt "Post Type Singular Name"
 msgid "TV Show"
 msgstr ""
 
-#: video-share-vod.php:192
+#: video-share-vod.php:193
 msgid "Parent TV Show:"
 msgstr ""
 
-#: video-share-vod.php:193
+#: video-share-vod.php:194
 msgid "All TV Shows"
 msgstr ""
 
-#: video-share-vod.php:194
+#: video-share-vod.php:195
 msgid "View TV Show"
 msgstr ""
 
-#: video-share-vod.php:195
+#: video-share-vod.php:196
 msgid "Add New TV Show"
 msgstr ""
 
-#: video-share-vod.php:196
+#: video-share-vod.php:197
 msgid "New TV Show"
 msgstr ""
 
-#: video-share-vod.php:197
+#: video-share-vod.php:198
 msgid "Edit TV Show"
 msgstr ""
 
-#: video-share-vod.php:198
+#: video-share-vod.php:199
 msgid "Update TV Show"
 msgstr ""
 
-#: video-share-vod.php:199
+#: video-share-vod.php:200
 msgid "Search TV Show"
 msgstr ""
 
-#: video-share-vod.php:200
+#: video-share-vod.php:201
 msgid "No TV Shows found"
 msgstr ""
 
-#: video-share-vod.php:201
+#: video-share-vod.php:202
 msgid "No TV Shows found in Trash"
 msgstr ""
 
-#: video-share-vod.php:205
+#: video-share-vod.php:206
 msgid "TV show"
 msgstr ""
 
-#: video-share-vod.php:448
+#: video-share-vod.php:449
 msgid "Once every four minutes"
 msgstr ""
 
-#: video-share-vod.php:690
+#: video-share-vod.php:691
 msgid "VideoShareVOD Videos"
 msgstr ""
 
-#: video-share-vod.php:694
+#: video-share-vod.php:695
 msgid "List videos and updates using AJAX."
 msgstr ""
 
-#: video-share-vod.php:837
+#: video-share-vod.php:838
 msgid "Category ID"
 msgstr ""
 
-#: video-share-vod.php:843
+#: video-share-vod.php:844
 msgid "Video Date"
 msgstr ""
 
-#: video-share-vod.php:845
+#: video-share-vod.php:846
 msgid "Recently Watched"
 msgstr ""
 
-#: video-share-vod.php:856
+#: video-share-vod.php:857
 msgid "Videos per Page"
 msgstr ""
 
-#: video-share-vod.php:860
+#: video-share-vod.php:861
 msgid "Videos per Row"
 msgstr ""
 
-#: video-share-vod.php:864
+#: video-share-vod.php:865
 msgid "Category Selector"
 msgstr ""
 
-#: video-share-vod.php:870
+#: video-share-vod.php:871
 msgid "Tags Selector"
 msgstr ""
 
-#: video-share-vod.php:876
+#: video-share-vod.php:877
 msgid "Name Selector"
 msgstr ""
 
-#: video-share-vod.php:882
+#: video-share-vod.php:883
 msgid "Order Selector"
 msgstr ""
 
-#: video-share-vod.php:888
+#: video-share-vod.php:889
 msgid "Page Selector"
 msgstr ""
 
-#: video-share-vod.php:894
+#: video-share-vod.php:895
 msgid "Unique List ID"
 msgstr ""
 
-#: video-share-vod.php:898
+#: video-share-vod.php:899
 msgid "Include CSS"
 msgstr ""
 
-#: video-share-vod.php:1239
+#: video-share-vod.php:1240
 msgid "Invalid upload request."
 msgstr ""
 
-#: video-share-vod.php:1320
+#: video-share-vod.php:1321
 msgid "Unable to store the uploaded video."
 msgstr ""
 
-#: video-share-vod.php:1556
+#: video-share-vod.php:1557
 msgid "Static Playground video sample"
 msgstr ""
 
-#: video-share-vod.php:1558
+#: video-share-vod.php:1559
 msgid "This card demonstrates the VOD directory with a supplied poster only. It intentionally does not contain a video file, start playback, run FFmpeg, or contact an external video service."
 msgstr ""
 
-#: video-share-vod.php:1559
+#: video-share-vod.php:1560
 msgid "Back to videos"
 msgstr ""
 
-#: video-share-vod.php:1589
+#: video-share-vod.php:1590
 msgid "Channel"
 msgstr ""
 
-#: video-share-vod.php:1592
+#: video-share-vod.php:1593
 msgid "Paid Channel Video"
 msgstr ""
 
-#: video-share-vod.php:1592
+#: video-share-vod.php:1593
 msgid "This video is only accessible after paying for channel:"
 msgstr ""
 
-#: video-share-vod.php:1592
+#: video-share-vod.php:1593
 msgid "Paid Video Preview"
 msgstr ""
 
-#: video-share-vod.php:1609
+#: video-share-vod.php:1610
 msgid "Video Views"
 msgstr ""
 
-#: video-share-vod.php:1615
+#: video-share-vod.php:1616
 msgid "My Review"
 msgstr ""
 
-#: video-share-vod.php:1621
+#: video-share-vod.php:1622
 msgid "Reviews"
 msgstr ""
 
-#: video-share-vod.php:1643
+#: video-share-vod.php:1644
 msgid "Channel Playlist"
 msgstr ""
 
-#: video-share-vod.php:1674
+#: video-share-vod.php:1675
 msgid "Episodes"
 msgstr ""
 
-#: video-share-vod.php:2624
+#: video-share-vod.php:2625
 msgid "posted a new video"
 msgstr ""
 
-#: video-share-vod.php:3019
+#: video-share-vod.php:3020
 msgid "Invalid import request."
 msgstr ""
 
-#: video-share-vod.php:3424
+#: video-share-vod.php:3425
 msgid "Video was submitted and is pending approval."
 msgstr ""
 
-#: video-share-vod.php:3427
+#: video-share-vod.php:3428
 msgid "Video was published"
 msgstr ""
 
-#: video-share-vod.php:3427
+#: video-share-vod.php:3428
 msgid "Snapshot, video info and thumbnail will be processed shortly."
 msgstr ""
 
-#: video-share-vod.php:3481
+#: video-share-vod.php:3482
 msgid "Video Post"
 msgstr ""
