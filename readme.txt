@@ -17,6 +17,11 @@ Build your own VOD platform with Video Share VOD, featuring extensive video mana
 
 == Description ==
 
+= Optional member release-date hints =
+
+With a compatible MicroPayments release, new video drafts can select site plans and an optional calendar release date in the native Site membership access box. Video cards display the configured site-plan date; native watch/channel policy, approval, private delivery and independent purchases remain authoritative. Membership scheduling is optional and does not move or replace original video files.
+
+
 = Destination checks before saving =
 
 With the current Media Capture plugin, Before saving explains native video requirements and offers Check destination. Private preparation also checks configured storage and local media tools before the first native handoff. Correct a blocked requirement and retry the retained source; earlier uncertain attempts still resolve without another automatic create or publication. Native video permissions and access remain authoritative.
@@ -176,6 +181,8 @@ Creators and authorized staff can preview private drafts using native read/edit 
 6. Creator video setup with reviewed publication choices, listing defaults and links to advanced native settings.
 7. Private poster and trailer review requires a separate, explicit public-preview approval.
 8. Shared video creation checks destination requirements before saving while native review and access remain authoritative.
+9. Native video Cards show calendar-release information from the optional MicroPayments membership integration.
+10. The same native video library in dark mode with layout controls, stars and likes.
 
 == Documentation ==
 * [Video Site Plugin Homepage](https://videosharevod.com)
@@ -277,6 +284,13 @@ With MicroPayments' matching reader-state integration, ordinary full HTML5 playe
 This adapter marks only the current video's full HTML5 player. Public samples, hover clips, embeds, arbitrary embedded media and ads/Video.js timelines are not registered for automatic position tracking. A server-generated marker binds the player to the matching private controls; it is not an access grant. Position data contains an opaque identity and seconds, not a media URL or path. Native playback/access and conversion jobs are unchanged; no recording or processing starts from this integration. VOD remains standalone when MicroPayments is absent or older.
 
 == Changelog ==
+
+= 3.9.1 =
+* Use explicitly approved native or MicroPayments public posters in video cards, without substituting private originals.
+* Improve responsive card width, dark-mode search contrast and compact Edit actions; show snapshot-preparation guidance only when a listed item needs it.
+* Show optional MicroPayments calendar release hints on video cards, using the membership provider's read-only presentation.
+* Preserve native video viewing, purchase, approval and original-file handling.
+
 
 = 3.9.0 =
 * Add a versioned native paid-gate contract for optional MicroPayments one-time site plans, preserving watch/playlists/channels, native purchases and private-origin delivery.
@@ -482,6 +496,9 @@ This adapter marks only the current video's full HTML5 player. Public samples, h
 
 
 == Upgrade Notice ==
+
+= 3.9.1 =
+Optional calendar release presentation preserves native access and retained originals. Review new-content scheduling before use.
 
 = 3.7.0 =
 Background preparation and reviewed public video promotions. Review hosting cron and media approval settings before enabling the new workflows.

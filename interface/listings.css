@@ -11,7 +11,7 @@
 .vwvs-layout-selector.ui.buttons{display:inline-flex;flex-wrap:wrap;max-width:100%;margin-block:0 8px}
 .vwvs-layout-selector.ui.buttons .button{white-space:nowrap}
 .vwvs-layout-grid,.vwvs-layout-list,.vwvs-layout-feed{gap:12px}
-.vwvs-layout-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,240px),1fr))}
+.vwvs-layout-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr))}
 .videowhisperVideos:is(.vwvs-layout-grid,.vwvs-layout-list,.vwvs-layout-feed) .videowhisperVideo{display:flex;flex-direction:column-reverse;width:100%;height:auto;border:1px solid var(--vwvs-line);background:var(--vwvs-surface);color:var(--vwvs-ink);border-radius:7px;isolation:isolate}
 .videowhisperVideos:is(.vwvs-layout-grid,.vwvs-layout-list,.vwvs-layout-feed) .vwvs-card-body{padding:12px;min-width:0}
 .videowhisperVideos:is(.vwvs-layout-grid,.vwvs-layout-list,.vwvs-layout-feed) .vwvs-card-body :is(.videowhisperVideoTitle,.videowhisperVideoDuration,.videowhisperVideoDate,.videowhisperVideoViews,.videowhisperVideoResolution,.videowhisperVideoRating,.videowhisperVideoEdit){position:static;display:inline-block;inset:auto;margin:4px 8px 0 0;padding:0;background:transparent;color:inherit;text-shadow:none;max-width:100%;height:auto}
@@ -42,3 +42,9 @@ html[data-theme=dark] .videowhisperVideos,body[data-theme=dark] .videowhisperVid
 .vwvs-listing-filters.ui.form input.videowhisperInput{width:150px;max-width:100%;font-size:inherit}
 @media(max-width:520px){.vwvs-layout-list .vwvs-preview{width:35%;min-width:90px}.vwvs-layout-selector.ui.buttons .button{padding:.7em .8em}.vwvs-listing-filters.ui.form input.videowhisperInput{width:130px}}
 @media(prefers-reduced-motion:reduce){.videowhisperVideos .videowhisperVideo{transition:none}}
+
+.videowhisperVideo .vwpm-availability-note{font-size:.86em;line-height:1.4;overflow-wrap:anywhere;color:inherit;margin-block:.6em;display:flex;gap:.35em;align-items:baseline}
+
+/* Live theme variables keep native search fields legible when the mode changes. */
+.vwvs-listing-filters.ui.form input.videowhisperInput{background:var(--background-color,#fff)!important;color:var(--text-color,#333)!important;border-color:var(--border-color,#8888)!important}
+.videowhisperVideos .vwvs-card-body .ui.button.videowhisperVideoEdit{padding:.5em .7em;line-height:1.2}

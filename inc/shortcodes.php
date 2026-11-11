@@ -721,6 +721,8 @@ jQuery(".ui.accordion").accordion({exclusive:false});
 				echo '</nav>';
 			}
 
+			// Only report missing preparation when a listed item actually needs snapshots.
+			$needs_snapshots = false;
 			// list
 			if ( count( $postslist ) > 0 ) {
 				echo '<div class="videowhisperVideos vwvs-layout-' . esc_attr( $layout ) . '" data-vwvs-listing>';
@@ -737,6 +739,12 @@ jQuery(".ui.accordion").accordion({exclusive:false});
 
 					$videoDuration = get_post_meta( $item->ID, 'video-duration', true );
 					$imagePath         = get_post_meta( $item->ID, 'video-thumbnail', true );
+					// Explicitly approved promotional media is usable before a membership release.
+					$approved_poster = Media_Promotions::poster( $item->ID );
+					if ( ! $approved_poster && is_callable( array( '\\VideoWhisper\\PaidContent\\Library_Poster', 'resolve' ) ) ) {
+						$library_poster = \VideoWhisper\PaidContent\Library_Poster::resolve( $item->ID );
+						$approved_poster = is_array( $library_poster ) && is_string( $library_poster['url'] ?? null ) ? $library_poster['url'] : '';
+					}
 					$is_playground_demo = ! empty( $options['playgroundDemo'] ) && get_post_meta( $item->ID, 'vwvs_playground_demo_key', true );
 
 					$views = get_post_meta( $item->ID, 'video-views', true );
@@ -792,6 +800,7 @@ jQuery(".ui.accordion").accordion({exclusive:false});
 						echo '<div class="videowhisperVideoDate">' . esc_html( $age ) . '</div>';
 						echo '<div class="videowhisperVideoViews">' . esc_html( $views ) . '</div>';
 						echo '<div class="videowhisperVideoResolution">' . esc_html( $height ) . 'p</div>';
+					if ( ! $overlay && is_callable( array( '\\VideoWhisper\\PaidContent\\Membership_Availability', 'notice' ) ) ) { echo wp_kses_post( \VideoWhisper\PaidContent\Membership_Availability::notice( $item->ID ) ); }
 
 					if ( ! empty( $options['rateStarReview'] ) ) {
 						$stars = ! empty( $options['listingStars'] ?? 1 );
@@ -808,7 +817,7 @@ jQuery(".ui.accordion").accordion({exclusive:false});
 					}
 
 					if ( $pmEnabled && $canEdit ) {
-						echo '<a class="ui tiny compact button videowhisperVideoEdit" href="' . esc_url( $options['editURL'] . $item->ID ) . '">' . esc_html__( 'Edit', 'video-share-vod' ) . '</a>';
+						echo '<a class="ui tiny compact button videowhisperVideoEdit" href="' . esc_url( $options['editURL'] . $item->ID ) . '">' . '<i class="pencil alternate icon" aria-hidden="true"></i>' . esc_html__( 'Edit', 'video-share-vod' ) . '</a>';
 					}
 
 					if ( ! $overlay ) {
@@ -817,7 +826,8 @@ jQuery(".ui.accordion").accordion({exclusive:false});
 						echo '</div>';
 					}
 
-					if ( ! $imagePath || ! file_exists( $imagePath ) ) {
+					if ( ! $approved_poster && ( ! $imagePath || ! file_exists( $imagePath ) ) ) {
+						$needs_snapshots = true;
 						$imagePath = dirname( __DIR__ ) . '/no_video.png';
 						if ( ! $is_playground_demo ) {
 							self::updatePostThumbnail( $item->ID );
@@ -830,12 +840,12 @@ jQuery(".ui.accordion").accordion({exclusive:false});
 							$post_featured_image = wp_get_attachment_image_src( $post_thumbnail_id, 'featured_preview' );
 						}
 
-						if ( ! $post_featured_image && ! $is_playground_demo ) {
+						if ( ! $approved_poster && ! $post_featured_image && ! $is_playground_demo ) {
 							self::updatePostThumbnail( $item->ID );
 						}
 					}
 
-						$thumbURL       = self::path2url( $imagePath );
+						$thumbURL       = $approved_poster ?: self::path2url( $imagePath );
 						$thumbnail_size = ' width="' . intval( $options['thumbWidth'] ) . 'px" height="' . intval( $options['thumbHeight'] ) . 'px"';
 						$previewCode = '<IMG src="' . esc_url( $thumbURL ) . '"' . $thumbnail_size . ' ALT="' . esc_attr( $info ) . '">';
 
@@ -862,7 +872,7 @@ jQuery(".ui.accordion").accordion({exclusive:false});
 				echo esc_html__( 'No videos.', 'video-share-vod' );					
 			}
 
-			if ( ! $options['enable_exec'] && empty( $options['playgroundDemo'] ) ) {
+			if ( $needs_snapshots && ! $options['enable_exec'] && empty( $options['playgroundDemo'] ) ) {
 				echo '<div class="ui segment">Warning: Server Command Execution is disabled from plugin settings and FFmpeg can NOT run to generate snapshots (required to list videos). Generating snapshots and converting videos requires <a href="https://videosharevod.com/hosting/">web hosting with FFmpeg support</a>.</div>';
 			}
 
@@ -2548,7 +2558,7 @@ jQuery(".ui.accordion").accordion({exclusive:false});
 			// rating: star reviews; menu/form/grid: sidebar filter menu; transition: dropdown/rating animations.
 			self::enqueueUI( [ 'button', 'dropdown', 'loader', 'icon', 'message', 'segment', 'card', 'header', 'rating', 'label', 'menu', 'form', 'input', 'grid', 'transition' ] );
 
-			wp_enqueue_style( 'vwvs-listings', plugins_url( 'interface/listings.css', dirname( __DIR__ ) . '/video-share-vod.php' ), array(), '3.2.0' );
+			wp_enqueue_style( 'vwvs-listings', plugins_url( 'interface/listings.css', dirname( __DIR__ ) . '/video-share-vod.php' ), array(), '3.9.1' );
 			wp_enqueue_script( 'vwvs-listings', plugins_url( 'interface/listings.js', dirname( __DIR__ ) . '/video-share-vod.php' ), array(), '3.2.0', true );
 			if ( ! empty( $options['rateStarReview'] ) && is_callable( array( '\\VWrateStarReview', 'enqueue_listing_assets' ) ) ) { \VWrateStarReview::enqueue_listing_assets(); }
 
