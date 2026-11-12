@@ -575,7 +575,7 @@ if ( $menu ) {
 
   <div class="active title">
     <i class="dropdown icon"></i>
-    ' . esc_html__( 'Category', 'video-share-vod' ) . ' ' . ( esc_html( $category ) ? '<i class="check icon small"></i>' : '' ) . '
+    <i class="folder open icon" aria-hidden="true"></i>' . esc_html__( 'Category', 'video-share-vod' ) . ' ' . ( esc_html( $category ) ? '<i class="check icon small"></i>' : '' ) . '
   </div>
   <div class="active content">
   <div class="ui ' . esc_attr( $options['interfaceClass'] ) . ' vertical menu small">
@@ -619,7 +619,7 @@ if ( $menu ) {
 
   <div class="title">
     <i class="dropdown icon"></i>
-    ' . esc_html__( 'Order By', 'video-share-vod' ) . ' ' . ( $order_by != 'default' ? '<i class="check icon small"></i>' : '' ) . '
+    <i class="sort icon" aria-hidden="true"></i>' . esc_html__( 'Order By', 'video-share-vod' ) . ' ' . ( $order_by != 'default' ? '<i class="check icon small"></i>' : '' ) . '
   </div>
   <div class="' . ( $order_by != 'default' ? 'active' : '' ) . ' content">
   <div class="ui ' . esc_attr( $options['interfaceClass'] ) . ' vertical menu small">
@@ -657,7 +657,7 @@ jQuery(".ui.accordion").accordion({exclusive:false});
 			echo '<div class="ui ' . esc_attr( $options['interfaceClass'] ) . ' form tiny vwvs-listing-filters" style="z-index: 20;"><div class="inline fields">';
 
 			if ( $selectCategory && ! $menu ) {
-				echo '<div class="field"><select name="category' . esc_attr( $id ) . '" id="category' . esc_attr( $id ) . '" class="ui dropdown v-select" style="min-width:180px" onchange="' . esc_attr( self::listing_event( $id, $ajaxurlO, __( 'Loading category', 'video-share-vod' ), '+ "&cat=" + encodeURIComponent(String(this.value))' ) ) . '">';
+				echo '<div class="field"><i class="folder open icon" aria-hidden="true" title="' . esc_attr__( 'All Categories', 'video-share-vod' ) . '"></i><select aria-label="' . esc_attr__( 'All Categories', 'video-share-vod' ) . '" name="category' . esc_attr( $id ) . '" id="category' . esc_attr( $id ) . '" class="ui dropdown v-select" style="min-width:180px" onchange="' . esc_attr( self::listing_event( $id, $ajaxurlO, __( 'Loading category', 'video-share-vod' ), '+ "&cat=" + encodeURIComponent(String(this.value))' ) ) . '">';
 				echo '<option value="0"' . selected( $category, 0, false ) . '>' . esc_html__( 'All', 'video-share-vod' ) . '</option>';
 				foreach ( $categories as $cat ) {
 					$cat_count = isset( $playlist_term_counts[ $cat->term_id ] ) ? $playlist_term_counts[ $cat->term_id ] : intval( $cat->count );
@@ -667,7 +667,7 @@ jQuery(".ui.accordion").accordion({exclusive:false});
 			}
 
 			if ( $selectOrder && ! $menu ) {
-				echo '<div class="field"><select class="ui dropdown v-select" id="order_by' . esc_attr( $id ) . '" name="order_by' . esc_attr( $id ) . '" onchange="' . esc_attr( self::listing_event( $id, $ajaxurlC, __( 'Ordering Videos', 'video-share-vod' ), '+ "&ob=" + encodeURIComponent(String(this.value))' ) ) . '">';
+				echo '<div class="field"><i class="sort icon" aria-hidden="true" title="' . esc_attr__( 'Order By', 'video-share-vod' ) . '"></i><select aria-label="' . esc_attr__( 'Order By', 'video-share-vod' ) . '" class="ui dropdown v-select" id="order_by' . esc_attr( $id ) . '" name="order_by' . esc_attr( $id ) . '" onchange="' . esc_attr( self::listing_event( $id, $ajaxurlC, __( 'Ordering Videos', 'video-share-vod' ), '+ "&ob=" + encodeURIComponent(String(this.value))' ) ) . '">';
 				echo '<option value="">' . esc_html__( 'Order By', 'video-share-vod' ) . ':</option>';
 				echo '<option value="post_date"' . ( $order_by == 'post_date' ? ' selected' : '' ) . '>' . esc_html__( 'Added Recently', 'video-share-vod' ) . '</option>';
 				echo '<option value="video-views"' . ( $order_by == 'video-views' ? ' selected' : '' ) . '>' . esc_html__( 'Views', 'video-share-vod' ) . '</option>';
@@ -688,26 +688,24 @@ jQuery(".ui.accordion").accordion({exclusive:false});
 				echo '<div class="field"></div>'; // separator
 
 				if ( $selectTags ) {
-					echo '<div class="field" data-tooltip="Tags, Comma Separated"><div class="ui left icon input"><i class="tags icon"></i><INPUT class="videowhisperInput" type="text" size="12" name="tags" id="tags" placeholder="' . esc_html__( 'Tags', 'video-share-vod' ) . '" value="' . esc_attr( htmlspecialchars( $tags ) ) . '">
+					echo '<div class="field" data-tooltip="' . esc_attr__( 'Tags', 'video-share-vod' ) . '"><div class="ui left icon input"><i class="tags icon"></i><INPUT class="videowhisperInput" type="text" size="12" name="tags" aria-label="' . esc_attr__( 'Tags', 'video-share-vod' ) . '" id="tags' . esc_attr( $id ) . '" placeholder="' . esc_html__( 'Tags', 'video-share-vod' ) . '" value="' . esc_attr( htmlspecialchars( $tags ) ) . '">
 					</div></div>';
 				}
 
 				if ( $selectName ) {
-					echo '<div class="field"><div class="ui left corner labeled input"><INPUT class="videowhisperInput" type="text" size="12" name="name" id="name" placeholder="' . esc_html__( 'Name', 'video-share-vod' ) . '" value="' . esc_attr( htmlspecialchars( $name ) ) . '">
-  <div class="ui left corner label">
-    <i class="asterisk icon"></i>
-  </div>
+					echo '<div class="field"><div class="ui left icon input"><i class="search icon" aria-hidden="true"></i><INPUT class="videowhisperInput" type="text" size="12" name="name" aria-label="' . esc_attr__( 'Name', 'video-share-vod' ) . '" id="name' . esc_attr( $id ) . '" placeholder="' . esc_html__( 'Name', 'video-share-vod' ) . '" value="' . esc_attr( htmlspecialchars( $name ) ) . '">
+
 					</div></div>';
 				}
 
 				// search button
-				echo '<div class="field" data-tooltip="Search by Tags and/or Name"><button class="ui icon button" type="submit" name="submit" id="submit" value="' . esc_attr__( 'Search', 'video-share-vod' ) . '" onclick="' . esc_attr( self::listing_event( $id, $ajaxurlCO, __( 'Search', 'video-share-vod' ), '+ "&tags=" + encodeURIComponent((document.getElementById("tags") || {value:""}).value) + "&name=" + encodeURIComponent((document.getElementById("name") || {value:""}).value)' ) ) . '"><i class="search icon"></i></button></div>';
+				echo '<div class="field" data-tooltip="' . esc_attr__( 'Search', 'video-share-vod' ) . '"><button class="ui icon button" type="submit" name="submit" aria-label="' . esc_attr__( 'Search', 'video-share-vod' ) . '" id="submit' . esc_attr( $id ) . '" value="' . esc_attr__( 'Search', 'video-share-vod' ) . '" onclick="' . esc_attr( self::listing_event( $id, $ajaxurlCO, __( 'Search', 'video-share-vod' ), '+ "&tags=" + encodeURIComponent((document.getElementById("tags' . $id . '") || {value:""}).value) + "&name=" + encodeURIComponent((document.getElementById("name' . $id . '") || {value:""}).value)' ) ) . '"><i class="search icon"></i></button></div>';
 
 			}
 
 			// reload button
 			if ( $selectCategory || $selectOrder || $selectTags || $selectName ) {
-				echo '<div class="field"></div> <div class="field" data-tooltip="Reload"><button class="ui icon button" type="submit" name="reload" id="reload" value="' . esc_attr__( 'Reload', 'video-share-vod' ) . '" onclick="' . esc_attr( self::listing_event( $id, $ajaxurlA, __( 'Reload', 'video-share-vod' ) ) ) . '"><i class="sync icon"></i></button></div>';
+				echo '<div class="field"></div> <div class="field" data-tooltip="' . esc_attr__( 'Reload', 'video-share-vod' ) . '"><button class="ui icon button" type="submit" name="reload" aria-label="' . esc_attr__( 'Reload', 'video-share-vod' ) . '" id="reload' . esc_attr( $id ) . '" value="' . esc_attr__( 'Reload', 'video-share-vod' ) . '" onclick="' . esc_attr( self::listing_event( $id, $ajaxurlA, __( 'Reload', 'video-share-vod' ) ) ) . '"><i class="sync icon"></i></button></div>';
 			}
 
 			// echo '</div>';
@@ -716,7 +714,8 @@ jQuery(".ui.accordion").accordion({exclusive:false});
 			if ( $selectLayout ) {
 				echo '<nav class="ui tiny buttons vwvs-layout-selector" aria-label="' . esc_attr__( 'Layout', 'video-share-vod' ) . '">';
 				foreach ( self::listing_layouts() as $key => $label ) {
-					echo '<button type="button" class="ui button' . ( $layout === $key ? ' active' : '' ) . '" aria-pressed="' . ( $layout === $key ? 'true' : 'false' ) . '" onclick="' . esc_attr( self::listing_event( $id, self::listing_url( array( 'layout' => $key, 'p' => 0 ), $ajaxurlA ), __( 'Loading videos', 'video-share-vod' ) ) ) . '">' . esc_html( $label ) . '</button>';
+					$layout_icons = array( 'legacy' => 'images', 'grid' => 'th large', 'list' => 'list', 'feed' => 'stream', 'justified' => 'align justify' );
+					echo '<button type="button" aria-label="' . esc_attr( $label ) . '" data-tooltip="' . esc_attr( $label ) . '" data-position="top center" class="ui button' . ( $layout === $key ? ' active' : '' ) . '" aria-pressed="' . ( $layout === $key ? 'true' : 'false' ) . '" onclick="' . esc_attr( self::listing_event( $id, self::listing_url( array( 'layout' => $key, 'p' => 0 ), $ajaxurlA ), __( 'Loading videos', 'video-share-vod' ) ) ) . '"><i class="' . esc_attr( $layout_icons[ $key ] ) . ' icon" aria-hidden="true"></i>' . esc_html( $label ) . '</button>';
 				}
 				echo '</nav>';
 			}
@@ -974,6 +973,7 @@ jQuery(".ui.accordion").accordion({exclusive:false});
 		 *                          backward compatibility.
 		 */
 		static function enqueueUI( $components = [] ) {
+			if ( $components ) { $components = array_unique( array_merge( $components, array( 'popup', 'accordion' ) ) ); }
 			wp_enqueue_script( 'jquery' );
 
 			$options     = get_option( 'VWvideoShareOptions' );
@@ -2558,7 +2558,7 @@ jQuery(".ui.accordion").accordion({exclusive:false});
 			// rating: star reviews; menu/form/grid: sidebar filter menu; transition: dropdown/rating animations.
 			self::enqueueUI( [ 'button', 'dropdown', 'loader', 'icon', 'message', 'segment', 'card', 'header', 'rating', 'label', 'menu', 'form', 'input', 'grid', 'transition' ] );
 
-			wp_enqueue_style( 'vwvs-listings', plugins_url( 'interface/listings.css', dirname( __DIR__ ) . '/video-share-vod.php' ), array(), '3.9.1' );
+			wp_enqueue_style( 'vwvs-listings', plugins_url( 'interface/listings.css', dirname( __DIR__ ) . '/video-share-vod.php' ), array(), '3.9.2' );
 			wp_enqueue_script( 'vwvs-listings', plugins_url( 'interface/listings.js', dirname( __DIR__ ) . '/video-share-vod.php' ), array(), '3.2.0', true );
 			if ( ! empty( $options['rateStarReview'] ) && is_callable( array( '\\VWrateStarReview', 'enqueue_listing_assets' ) ) ) { \VWrateStarReview::enqueue_listing_assets(); }
 

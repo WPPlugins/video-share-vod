@@ -2,14 +2,14 @@
 # This file is distributed under the GPL-2.0-or-later.
 msgid ""
 msgstr ""
-"Project-Id-Version: Video Share VOD - Turnkey Video Site Builder Script 3.9.1\n"
+"Project-Id-Version: Video Share VOD - Turnkey Video Site Builder Script 3.9.2\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/video-share-vod\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-11-11T09:47:24+00:00\n"
+"POT-Creation-Date: 2026-11-12T11:59:53+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: video-share-vod\n"
@@ -1177,7 +1177,7 @@ msgstr ""
 #: inc/options.php:679
 #: inc/shortcodes.php:600
 #: inc/shortcodes.php:673
-#: inc/shortcodes.php:787
+#: inc/shortcodes.php:786
 #: video-share-vod.php:845
 msgid "Views"
 msgstr ""
@@ -1688,6 +1688,7 @@ msgid "Loading category"
 msgstr ""
 
 #: inc/shortcodes.php:583
+#: inc/shortcodes.php:660
 msgid "All Categories"
 msgstr ""
 
@@ -1719,6 +1720,7 @@ msgid "in Category"
 msgstr ""
 
 #: inc/shortcodes.php:622
+#: inc/shortcodes.php:670
 #: inc/shortcodes.php:671
 #: video-share-vod.php:842
 msgid "Order By"
@@ -1744,66 +1746,66 @@ msgstr ""
 msgid "Name"
 msgstr ""
 
-#: inc/shortcodes.php:704
+#: inc/shortcodes.php:702
 #: inc/shortcodes.php:2448
 msgid "Search"
 msgstr ""
 
-#: inc/shortcodes.php:710
+#: inc/shortcodes.php:708
 msgid "Reload"
 msgstr ""
 
-#: inc/shortcodes.php:717
+#: inc/shortcodes.php:715
 msgid "Layout"
 msgstr ""
 
-#: inc/shortcodes.php:719
+#: inc/shortcodes.php:718
 msgid "Loading videos"
 msgstr ""
 
-#: inc/shortcodes.php:787
+#: inc/shortcodes.php:786
 #: inc/shortcodes.php:2465
 #: video-share-vod.php:830
 msgid "Title"
 msgstr ""
 
-#: inc/shortcodes.php:787
+#: inc/shortcodes.php:786
 msgid "Duration"
 msgstr ""
 
-#: inc/shortcodes.php:787
+#: inc/shortcodes.php:786
 msgid "Added"
 msgstr ""
 
-#: inc/shortcodes.php:788
+#: inc/shortcodes.php:787
 msgid "views"
 msgstr ""
 
-#: inc/shortcodes.php:820
+#: inc/shortcodes.php:819
 msgid "Edit"
 msgstr ""
 
-#: inc/shortcodes.php:872
+#: inc/shortcodes.php:871
 msgid "No videos."
 msgstr ""
 
-#: inc/shortcodes.php:887
+#: inc/shortcodes.php:886
 msgid "Loading previous page..."
 msgstr ""
 
-#: inc/shortcodes.php:887
+#: inc/shortcodes.php:886
 msgid "Previous"
 msgstr ""
 
-#: inc/shortcodes.php:890
+#: inc/shortcodes.php:889
 msgid "Page"
 msgstr ""
 
-#: inc/shortcodes.php:893
+#: inc/shortcodes.php:892
 msgid "Loading next page..."
 msgstr ""
 
-#: inc/shortcodes.php:893
+#: inc/shortcodes.php:892
 msgid "Next"
 msgstr ""
 

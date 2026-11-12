@@ -48,3 +48,11 @@ html[data-theme=dark] .videowhisperVideos,body[data-theme=dark] .videowhisperVid
 /* Live theme variables keep native search fields legible when the mode changes. */
 .vwvs-listing-filters.ui.form input.videowhisperInput{background:var(--background-color,#fff)!important;color:var(--text-color,#333)!important;border-color:var(--border-color,#8888)!important}
 .videowhisperVideos .vwvs-card-body .ui.button.videowhisperVideoEdit{padding:.5em .7em;line-height:1.2}
+
+.vwvs-listing-filters .field:has(>select),.vwvs-listing-filters .field:has(>.ui.dropdown){display:flex;align-items:center;gap:4px}.vwvs-layout-selector [data-tooltip]{overflow:visible}.vwvs-listing-filters,.vwvs-layout-selector{position:relative;z-index:30}.vwvs-listing-filters:focus-within{z-index:40}
+
+/* Legacy sidebar and compact search share the current theme colors. */
+[id^="videowhisperVideos"] .vwItemsWrapper{color:var(--text-color,inherit)}
+.vwvs-listing-filters.ui.form .ui.input>i.icon{color:var(--text-color,inherit);opacity:.8}
+.vwvs-listing-filters.ui.form input.videowhisperInput::placeholder{color:var(--text-color,#666);opacity:.7}
+@media(max-width:640px){[id^="videowhisperVideos"] .vwItemsWrapper{grid-template-columns:minmax(0,1fr);grid-template-areas:"sidebar" "content"}[id^="videowhisperVideos"] .vwItemsSidebar{display:flex;gap:8px;flex-wrap:wrap}[id^="videowhisperVideos"] .vwItemsSidebar>.ui.accordion{flex:1 1 130px;min-width:0}[id^="videowhisperVideos"] .vwItemsSidebar .menu{max-width:100%!important}}
