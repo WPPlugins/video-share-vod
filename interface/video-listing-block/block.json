@@ -1,0 +1,24 @@
+{
+  "$schema": "https://schemas.wp.org/trunk/block.json",
+  "apiVersion": 3,
+  "name": "videowhisper/video-listing",
+  "version": "1.0.0",
+  "title": "Video sharing catalog",
+  "description": "A video sharing catalog with native layouts, filters and access rules.",
+  "category": "media",
+  "icon": "playlist-video",
+  "textdomain": "video-share-vod",
+  "supports": {
+    "html": false,
+    "align": [
+      "wide",
+      "full"
+    ]
+  },
+  "editorScript": "vwvs-video-blocks",
+  "editorStyle": [
+    "vwvs-block-ui",
+    "vwvs-block-listings",
+    "vwvs-video-blocks"
+  ]
+}

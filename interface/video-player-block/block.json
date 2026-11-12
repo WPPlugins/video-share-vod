@@ -1,0 +1,24 @@
+{
+  "$schema": "https://schemas.wp.org/trunk/block.json",
+  "apiVersion": 3,
+  "name": "videowhisper/video-player",
+  "version": "1.0.0",
+  "title": "Video Share VOD player",
+  "description": "Play an existing video through its native access checks.",
+  "category": "media",
+  "icon": "video-alt3",
+  "textdomain": "video-share-vod",
+  "supports": {
+    "html": false,
+    "align": [
+      "wide",
+      "full"
+    ]
+  },
+  "editorScript": "vwvs-video-blocks",
+  "editorStyle": [
+    "vwvs-block-ui",
+    "vwvs-block-listings",
+    "vwvs-video-blocks"
+  ]
+}

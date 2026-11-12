@@ -241,40 +241,33 @@ trait Shortcodes {
 		return is_string( $value ) && isset( self::listing_layouts()[ $value ] ) ? $value : $default;
 	}
 
+		/** Existing authenticated read transport; rendering is also used by native blocks. */
 		static function vwvs_videos() {
-			$options = get_option( 'VWvideoShareOptions' );
-			$playlist_taxonomy = sanitize_key( $options['custom_taxonomy'] ?? 'playlist' );
-
-			// Accept WordPress standard AJAX nonce keys in addition to the legacy custom one.
-			$get = static function ( $key ) {
-				// Real query values are strings; arrays/objects never become script or query data.
-				return isset( $_GET[ $key ] ) && is_string( $_GET[ $key ] ) ? wp_unslash( $_GET[ $key ] ) : '';
-			};
 			$nonce = '';
-			foreach ( array( 'nonce', '_wpnonce', '_ajax_nonce', 'security' ) as $nonce_key ) {
-				if ( isset( $_REQUEST[ $nonce_key ] ) ) {
-					$nonce = is_string( $_REQUEST[ $nonce_key ] ) ? sanitize_text_field( wp_unslash( $_REQUEST[ $nonce_key ] ) ) : '';
-					break;
-				}
+			foreach ( array( 'nonce', '_wpnonce', '_ajax_nonce', 'security' ) as $key ) {
+				// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Explicit verification immediately below; retain legacy nonce aliases.
+				if ( isset( $_REQUEST[ $key ] ) ) { $nonce = is_string( $_REQUEST[ $key ] ) ? sanitize_text_field( wp_unslash( $_REQUEST[ $key ] ) ) : ''; break; }
 			}
+			if ( ! wp_verify_nonce( $nonce, 'vwvs_videos_nonce' ) ) { wp_send_json_error( array( 'message' => __( 'Refresh this page before loading videos again.', 'video-share-vod' ), 'code' => 'invalid_nonce' ), 403 ); }
+			// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Verified above; read-only listing parameters.
+			$input = wp_unslash( $_GET );
+			if ( ob_get_level() > 0 ) { ob_clean(); }
+			echo self::render_video_listing( $input ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Shared context-escaped native listing renderer.
+			wp_die();
+		}
 
-			if ( ! $nonce ) {
-				// For better debugging, output specifics about the request
-				echo '<div class="ui negative message">VideoShareVOD: Missing nonce in AJAX request. This could be due to URL encoding issues or caching. Try refreshing the page.</div>';
-				exit;
-			}
+		/** Bounded published listing; no global request mutation or response termination. */
+		static function render_video_listing( $input ) {
+			$options = self::getOptions();
+			$playlist_taxonomy = sanitize_key( $options['custom_taxonomy'] ?? 'playlist' );
+			$get = static function ( $key ) use ( $input ) {
+				return is_array( $input ) && isset( $input[ $key ] ) && is_scalar( $input[ $key ] ) ? substr( (string) $input[ $key ], 0, 4096 ) : '';
+			};
+			ob_start();
 
-			if ( ! wp_verify_nonce( $nonce, 'vwvs_videos_nonce' ) ) {
-				wp_send_json_error(array(
-					'message' => 'Invalid security token. Please refresh the page and try again.',
-					'code' => 'invalid_nonce'
-				));
-				exit;
-			}
-
-			$perPage = absint( $get( 'pp' ) );
+			$perPage = min( 100, absint( $get( 'pp' ) ) );
 			if ( ! $perPage ) {
-				$perPage = $options['perPage'];
+				$perPage = max( 1, min( 100, (int) $options['perPage'] ) );
 			}
 
 			$playlist = sanitize_file_name( $get( 'playlist' ) );
@@ -283,7 +276,7 @@ trait Shortcodes {
 
 			$category = absint( $get( 'cat' ) );
 
-			$page   = absint( $get( 'p' ) );
+			$page   = min( 10000, absint( $get( 'p' ) ) );
 			$offset = $page * $perPage;
 
 			$perRow = absint( $get( 'pr' ) );
@@ -431,7 +424,6 @@ trait Shortcodes {
 
 			$postslist = get_posts( $args );
 
-			if ( ob_get_level() > 0 ) { ob_clean(); }
 			// output
 
 			$ajaxurl = self::listing_url(
@@ -903,7 +895,7 @@ jQuery(".ui.accordion").accordion({exclusive:false});
 			echo self::scriptThemeMode($options);
 
 			// output end
-			die;
+			return ob_get_clean();
 
 		}
 		static function scriptThemeMode($options)
@@ -2517,9 +2509,9 @@ jQuery(".ui.accordion").accordion({exclusive:false});
 			return $htmlCode;
 		}
 
-		static function videowhisper_videos( $atts ) {
+		static function videowhisper_videos( $atts, $initial = false ) {
 
-			$options = get_option( 'VWvideoShareOptions' );
+			$options = self::getOptions();
 
 			$atts = shortcode_atts(
 				array(
@@ -2641,6 +2633,10 @@ var loader$id;
 </div>
 
 HTMLCODE;
+			if ( $initial ) {
+				parse_str( $ajax_params, $input );
+				$htmlCode = str_replace( '<div class="ui active inline text large loader">Loading videos...</div>', self::render_video_listing( $input ), $htmlCode );
+			}
 			$htmlCode .= self::poweredBy();
 
 			if ( $atts['include_css'] ) {

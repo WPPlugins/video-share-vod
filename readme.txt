@@ -12,13 +12,15 @@ Requires PHP: 8.2
 Tested up to: 7.1
 Stable tag: trunk
 
-Turn videos into a searchable on-demand library with uploads, playlists, responsive layouts and optional access controls.
+Build your own video sharing site with uploads, playlists, responsive discovery, playback and optional membership integrations.
 
 == Description ==
 
-Make your videos easy to find, watch and return to. Video Share VOD turns WordPress into an on-demand video library with frontend uploads, server imports, playlists and responsive browsing. Use it for one creator, a learning resource library or a community of contributors.
+Build your own video sharing site with WordPress. Video Share VOD provides the foundation for a complete video destination: let contributors upload, organize videos into playlists, review submissions and give viewers a searchable, responsive place to discover and watch. Start with one creator's video site or welcome a community of contributors.
 
-Start with video management and playback. Add optional recording, reviews or membership integrations when your site needs them, while keeping native video permissions and control of your media.
+Designed for entrepreneurs, publishers and developers, the solution connects video contribution, preparation, publishing and viewing. Use it as an independent video-sharing platform; add optional recording, ratings or MicroPayments purchases, creator subscriptions and memberships when your business needs them.
+
+Self-hosting keeps your videos, audience data, branding, contribution policies and monetization decisions under your control. Build on your own domain rather than rely on a hosted video platform's editorial or revenue-sharing model. There is no mandatory VideoWhisper revenue share for using this plugin; your hosting, delivery and optional payment-provider costs still apply.
 
 = Key features and benefits =
 
@@ -31,7 +33,7 @@ Start with video management and playback. Add optional recording, reviews or mem
 * **Connect your creator tools:** optional Media Capture adds browser recording, Rate Star Review adds stars/likes, and MicroPayments adds supported content purchases and memberships.
 * **Support returning viewers:** a contextual video page can show creator/duration details and accessible related videos. Optional private playback memory is available through MicroPayments.
 
-[Try the interactive video-library demo](https://playground.wordpress.net/?blueprint-url=https%3A%2F%2Fraw.githubusercontent.com%2Fvideowhisper%2Fwordpress-playground-demo-assets%2F821b178ee26fc0a0fcbd4a11e794bfba581b5be6%2Fvideo-share-vod%2Fblueprint.json) | [Setup documentation](https://videosharevod.com/features/quick-start-tutorial/) | [WordPress.org support](https://wordpress.org/support/plugin/video-share-vod/)
+[Try the interactive video-library demo](https://playground.wordpress.net/?blueprint-url=https%3A%2F%2Fraw.githubusercontent.com%2Fvideowhisper%2Fwordpress-playground-demo-assets%2Fmain%2Fvideo-share-vod%2Fblueprint.json) | [Setup documentation](https://videosharevod.com/features/quick-start-tutorial/) | [WordPress.org support](https://wordpress.org/support/plugin/video-share-vod/)
 
 = Popular ways to use Video Share VOD =
 
@@ -48,6 +50,10 @@ Start with video management and playback. Add optional recording, reviews or mem
 4. Review the video and test playback as an intended viewer. Test any optional restricted-access route separately before opening it to users.
 
 Presets retain existing roles, pages, prices, access rules and provider settings. Ordinary upload/import and standalone video tools remain available.
+
+= Native video editor blocks =
+
+Insert **Video sharing catalog** in the WordPress editor to choose a layout, playlist, creator and browsing controls without writing a shortcode. Initial video cards render on the server; frontend filters and hover previews use the same native listing contract. Insert **Video Share VOD player** with an existing native video post ID to use its configured player and current access rules. The player editor preview does not play media, prepare files or add views. Open the page to test actual playback with the intended viewer account. Existing listing/player shortcodes remain supported, and VOD works without MicroPayments.
 
 = Video presentation and playback =
 
@@ -108,6 +114,7 @@ Screenshots show authentic plugin interfaces with fictional demo content. Genera
 5. An unentitled visitor sees an access notice and an explicitly public promotional poster.
 6. Creator setup previews publication choices, listing defaults and advanced native settings.
 7. Private poster and trailer review requires explicit, separate public-use approval.
+8. Build a video sharing page in the native WordPress editor, with a live catalog preview and layout controls.
 
 == Documentation ==
 * [Video Site Plugin Homepage](https://videosharevod.com)
@@ -217,6 +224,11 @@ With MicroPayments' matching reader-state integration, ordinary full HTML5 playe
 This adapter marks only the current video's full HTML5 player. Public samples, hover clips, embeds, arbitrary embedded media and ads/Video.js timelines are not registered for automatic position tracking. A server-generated marker binds the player to the matching private controls; it is not an access grant. Position data contains an opaque identity and seconds, not a media URL or path. Native playback/access and conversion jobs are unchanged; no recording or processing starts from this integration. VOD remains standalone when MicroPayments is absent or older.
 
 == Changelog ==
+
+= 3.10.0 =
+* Native Video sharing catalog and Video Share VOD player blocks, with layout/filter controls and safe read-only editor previews.
+* Shared video listing renderer provides initial cards for the catalog block while retaining existing shortcode/AJAX behavior and native access.
+* Site-first presentation and updated banners explain building a complete video-sharing site for one or many contributors.
 
 = 3.9.2 =
 * Added clearer Fomantic layout/filter icons, translated hover help and accessible names.

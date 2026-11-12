@@ -2,8 +2,8 @@
 /*
 Plugin Name: Video Share VOD - Turnkey Video Site Builder Script
 Plugin URI: https://videosharevod.com
-Description: Upload, organize and play on-demand videos with playlists, FFmpeg processing, configurable access and VideoWhisper integrations.
-Version: 3.9.2
+Description: Build a complete video sharing site for one creator or many contributors, with uploads, playlists, review, discovery and native playback.
+Version: 3.10.0
 Requires at least: 6.9
 Author: VideoWhisper.com
 Author URI: https://videowhisper.com/
@@ -36,6 +36,7 @@ require_once __DIR__ . '/inc/class-media-promotions.php';
 require_once plugin_dir_path( __FILE__ ) . '/inc/class-creator-onboarding.php';
 require_once plugin_dir_path( __FILE__ ) . '/inc/class-video-experience.php';
 require_once plugin_dir_path( __FILE__ ) . '/inc/class-reader-media.php';
+require_once __DIR__ . '/inc/class-video-blocks.php';
 require_once plugin_dir_path( __FILE__ ) . '/inc/class-private-delivery.php';
 
 use VideoWhisper\VideoShareVOD;
@@ -1488,7 +1489,7 @@ if ( ! class_exists( 'VWvideoShare' ) ) {
 
 
 		static function poweredBy() {
-			$options = get_option( 'VWvideoShareOptions' );
+			$options = self::getOptions();
 
 			$state = 'block';
 			if ( ! $options['videowhisper'] ) {
@@ -2315,7 +2316,7 @@ if ( ! class_exists( 'VWvideoShare' ) ) {
 			$options = get_option( 'VWvideoShareOptions' );
 
 			if ( ! $options['enable_exec'] ) {
-				echo 'Execution is disabled!';
+				if ( $verbose ) { echo esc_html__( 'Video preparation is disabled in the plugin settings.', 'video-share-vod' ); }
 				return;
 			}
 
