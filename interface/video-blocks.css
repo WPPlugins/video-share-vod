@@ -1,3 +1,7 @@
 .vwvs-block-editor{padding:16px;border:1px solid #d5d9de;border-radius:8px;max-width:100%;overflow-wrap:anywhere}.vwvs-block-editor>p{font-size:14px}.vwvs-block-preview{max-height:640px;overflow:auto;pointer-events:none}.vwvs-block-preview img{max-width:100%}.vwvs-player-preview{padding:24px;border:1px dashed #8792a2;border-radius:8px;text-align:center}.vwvs-player-preview>.dashicons{display:block;margin:0 auto 12px;font-size:40px;width:40px;height:40px}.vwvs-player-preview strong{display:block}
 
 .vwvs-player-preview img{display:block;max-width:100%;width:240px;height:135px;object-fit:contain;margin:0 auto 12px;border-radius:8px}
+
+.vwvs-editor-presets{display:flex;flex-wrap:wrap;gap:6px;margin-block-end:16px}
+.vwvs-picker-selection{display:flex;align-items:center;flex-wrap:wrap;gap:10px;margin-block:12px}.vwvs-picker-selection img{object-fit:contain;max-width:120px}.vwvs-block-editor details{margin-block:12px}.vwvs-block-editor h3{display:flex;gap:8px;align-items:center}
+.vwvs-preview-step{font-weight:600;cursor:pointer;padding-block:10px}.vwvs-preview-step svg{vertical-align:middle;margin-inline-end:6px}

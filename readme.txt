@@ -96,6 +96,12 @@ Bundled UI/player scripts and fonts load locally. Fomantic's remote Twemoji imag
 = Localization =
 This release is English-first and includes a current translation template, with no bundled translated locale catalogs. The old generic English PO/MO from 2017 are not a complete locale and are retained outside the release as development history. Existing WordPress.org/community or site-supplied language packs may still translate some messages. Video.js supplies its own player-language resources; those do not establish full plugin translation coverage. Future bundled translations may be generated and reviewed by AI agents and should be reviewed for the site's use, especially access, billing and consent wording.
 
+
+= Build and review with less guesswork =
+
+Use native editor blocks with presentation presets and category search. Find an editable video by title, check its approved public artwork, then test playback and viewer access separately. Existing native video IDs remain supported. Optional Site Manager tools read permitted publication guidance or prepare plain-text editorial suggestions for review. They cannot save, publish, approve or change access. Each plugin remains independently usable.
+
+
 == Installation ==
 
 1. Install and activate Video Share VOD, then open **Video Share VOD > Creator setup**.
@@ -114,7 +120,8 @@ Screenshots show authentic plugin interfaces with fictional demo content. Genera
 5. An unentitled visitor sees an access notice and an explicitly public promotional poster.
 6. Creator setup previews publication choices, listing defaults and advanced native settings.
 7. Private poster and trailer review requires explicit, separate public-use approval.
-8. Build a video sharing page in the native WordPress editor, with a live catalog preview and layout controls.
+8. Native video sharing catalog with presentation presets. Fictional demo content, artwork and ratings.
+9. Choose an editable native video by title with an approved public poster, then check its presentation and viewer access.
 
 == Documentation ==
 * [Video Site Plugin Homepage](https://videosharevod.com)
@@ -136,6 +143,15 @@ For more details see Video Share VOD - Documentation menu after installing plugi
 
 
 == Frequently Asked Questions ==
+
+= How do searchable categories and editor presets work? =
+
+Native category dropdowns include initial choices and the current selection. Type at least two characters to search the site's public WordPress category API, with up to 20 matches per request. Categories outside the initial 100 remain searchable. Searches do not create categories. Existing creator, playlist and access filters still apply. If remote search fails, the control returns to its loaded native category list and retains the selection. Editor presets change presentation and visitor controls; they retain creator, category and access selections.
+
+= Can an agent publish or change access through the new assistance tools? =
+
+No. Optional Site Manager integration offers permission-scoped readiness reports and plain-text title, excerpt or SEO review proposals. Proposals are not saved. Review accepted suggestions in the native editor or active SEO plugin. The tools do not publish, approve, modify prices or memberships, expose full originals or change permissions. Existing site, role, personal and exact connection approvals remain required. Private native PHP abilities do not add a direct public REST shortcut. Installing the content plugin does not automatically connect an AI service or transmit content to an AI provider.
+
 
 = Can a one-time site plan include a video? =
 
@@ -224,6 +240,13 @@ With MicroPayments' matching reader-state integration, ordinary full HTML5 playe
 This adapter marks only the current video's full HTML5 player. Public samples, hover clips, embeds, arbitrary embedded media and ads/Video.js timelines are not registered for automatic position tracking. A server-generated marker binds the player to the matching private controls; it is not an access grant. Position data contains an opaque identity and seconds, not a media URL or path. Native playback/access and conversion jobs are unchanged; no recording or processing starts from this integration. VOD remains standalone when MicroPayments is absent or older.
 
 == Changelog ==
+
+= 3.11.0 =
+* Build pages with searchable native category controls and practical presentation presets. Public category search reaches beyond the initial choices and keeps a native fallback when search is unavailable.
+* Choose VOD players by video title with permission-filtered lookup and approved public artwork; existing video IDs remain supported.
+* Optional read-only Site Manager readiness and editorial-proposal tools, private native abilities and a guided administrator review screen. Existing role, personal and connection grants remain required.
+* Preserve existing shortcodes, access, purchases, content approval and original media.
+
 
 = 3.10.0 =
 * Native Video sharing catalog and Video Share VOD player blocks, with layout/filter controls and safe read-only editor previews.

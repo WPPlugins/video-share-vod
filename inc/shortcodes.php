@@ -483,7 +483,8 @@ trait Shortcodes {
 				$ajaxurl
 			);
 
-			$categories = get_categories( array( 'taxonomy' => 'category' ) );
+			$categories = get_categories( array( 'taxonomy' => 'category', 'number' => 100 ) );
+			if ( $category && ! in_array( $category, wp_list_pluck( $categories, 'term_id' ), true ) ) { $selected_category = get_term( $category, 'category' ); if ( $selected_category instanceof \WP_Term ) { $categories[] = $selected_category; } }
 			$playlist_term_counts = array();
 			if ( $playlist ) {
 				$playlist_post_ids = get_posts(
@@ -562,29 +563,12 @@ if ( $menu ) {
  <div class="vwItemsSidebar">';
 
 			if ( $selectCategory ) {
-				echo '
-<div class="ui ' . esc_attr( $options['interfaceClass'] ) . ' accordion small">
-
-  <div class="active title">
-    <i class="dropdown icon"></i>
-    <i class="folder open icon" aria-hidden="true"></i>' . esc_html__( 'Category', 'video-share-vod' ) . ' ' . ( esc_html( $category ) ? '<i class="check icon small"></i>' : '' ) . '
-  </div>
-  <div class="active content">
-  <div class="ui ' . esc_attr( $options['interfaceClass'] ) . ' vertical menu small">
-  ';
-				echo '  <a class="' . ( $category == 0 ? 'active' : '' ) . ' item" onclick="' . esc_attr( self::listing_event( $id, self::listing_url( array( 'cat' => 0 ), $ajaxurlO ), __( 'Loading category', 'video-share-vod' ) ) ) . '">' . esc_html__( 'All Categories', 'video-share-vod' ) . '</a> ';
-
-				foreach ( $categories as $cat ) {
-					echo '  <a class="' . ( $category == $cat->term_id ? 'active' : '' ) . ' item" onclick="' . esc_attr( self::listing_event( $id, self::listing_url( array( 'cat' => $cat->term_id ), $ajaxurlO ), __( 'Loading category', 'video-share-vod' ) ) ) . '">' . esc_html( $cat->name ) . '</a> ';
-				}
-
-				echo '</div>
-
-  </div>
-</div>';
-
+				echo '<div class="field"><label for="category' . esc_attr( $id ) . '"><i class="folder open icon" aria-hidden="true"></i>' . esc_html__( 'Category', 'video-share-vod' ) . '</label><select data-vwvs-category-search data-vwvs-error="' . esc_attr__( 'Category search is unavailable. Choose a loaded category or reload to try again.', 'video-share-vod' ) . '" data-vwvs-label="' . esc_attr__( 'Category', 'video-share-vod' ) . '" data-vwvs-endpoint="' . esc_url( rest_url( 'wp/v2/categories' ) ) . '" data-vwvs-all="' . esc_attr__( 'All Categories', 'video-share-vod' ) . '" class="ui fluid search selection dropdown vwvs-category-control" id="category' . esc_attr( $id ) . '" aria-label="' . esc_attr__( 'Category', 'video-share-vod' ) . '" onchange="' . esc_attr( self::listing_event( $id, $ajaxurlO, __( 'Loading category', 'video-share-vod' ), '+ "&cat=" + encodeURIComponent(String(this.value))' ) ) . '">';
+				echo '<option value="0">' . esc_html__( 'All Categories', 'video-share-vod' ) . '</option>';
+				foreach ( $categories as $cat ) { echo '<option value="' . esc_attr( $cat->term_id ) . '"' . selected( $category, $cat->term_id, false ) . '>' . esc_html( $cat->name ) . '</option>'; }
+				echo '</select><small>' . esc_html__( 'Type at least two characters to search public categories.', 'video-share-vod' ) . '</small></div>';
 			}
-			
+
 			if ( $selectOrder ) {
 
 				$optionsOrders = array(
@@ -649,7 +633,7 @@ jQuery(".ui.accordion").accordion({exclusive:false});
 			echo '<div class="ui ' . esc_attr( $options['interfaceClass'] ) . ' form tiny vwvs-listing-filters" style="z-index: 20;"><div class="inline fields">';
 
 			if ( $selectCategory && ! $menu ) {
-				echo '<div class="field"><i class="folder open icon" aria-hidden="true" title="' . esc_attr__( 'All Categories', 'video-share-vod' ) . '"></i><select aria-label="' . esc_attr__( 'All Categories', 'video-share-vod' ) . '" name="category' . esc_attr( $id ) . '" id="category' . esc_attr( $id ) . '" class="ui dropdown v-select" style="min-width:180px" onchange="' . esc_attr( self::listing_event( $id, $ajaxurlO, __( 'Loading category', 'video-share-vod' ), '+ "&cat=" + encodeURIComponent(String(this.value))' ) ) . '">';
+				echo '<div class="field"><i class="folder open icon" aria-hidden="true" title="' . esc_attr__( 'All Categories', 'video-share-vod' ) . '"></i><select aria-label="' . esc_attr__( 'All Categories', 'video-share-vod' ) . '" name="category' . esc_attr( $id ) . '" id="category' . esc_attr( $id ) . '" data-vwvs-category-search data-vwvs-error="' . esc_attr__( 'Category search is unavailable. Choose a loaded category or reload to try again.', 'video-share-vod' ) . '" data-vwvs-label="' . esc_attr__( 'Category', 'video-share-vod' ) . '" data-vwvs-endpoint="' . esc_url( rest_url( 'wp/v2/categories' ) ) . '" data-vwvs-all="' . esc_attr__( 'All Categories', 'video-share-vod' ) . '" class="ui search dropdown v-select vwvs-category-control" style="min-width:180px" onchange="' . esc_attr( self::listing_event( $id, $ajaxurlO, __( 'Loading category', 'video-share-vod' ), '+ "&cat=" + encodeURIComponent(String(this.value))' ) ) . '">';
 				echo '<option value="0"' . selected( $category, 0, false ) . '>' . esc_html__( 'All', 'video-share-vod' ) . '</option>';
 				foreach ( $categories as $cat ) {
 					$cat_count = isset( $playlist_term_counts[ $cat->term_id ] ) ? $playlist_term_counts[ $cat->term_id ] : intval( $cat->count );
@@ -2548,10 +2532,13 @@ jQuery(".ui.accordion").accordion({exclusive:false});
 
 			// button, dropdown, loader: listing controls; card/header/label/segment: listing items;
 			// rating: star reviews; menu/form/grid: sidebar filter menu; transition: dropdown/rating animations.
-			self::enqueueUI( [ 'button', 'dropdown', 'loader', 'icon', 'message', 'segment', 'card', 'header', 'rating', 'label', 'menu', 'form', 'input', 'grid', 'transition' ] );
+			self::enqueueUI( [ 'button', 'dropdown', 'api', 'loader', 'icon', 'message', 'segment', 'card', 'header', 'rating', 'label', 'menu', 'form', 'input', 'grid', 'transition' ] );
 
 			wp_enqueue_style( 'vwvs-listings', plugins_url( 'interface/listings.css', dirname( __DIR__ ) . '/video-share-vod.php' ), array(), '3.9.2' );
-			wp_enqueue_script( 'vwvs-listings', plugins_url( 'interface/listings.js', dirname( __DIR__ ) . '/video-share-vod.php' ), array(), '3.2.0', true );
+			$category_deps = array( 'jquery' );
+			foreach ( array( 'semantic', 'semantic-dropdown', 'semantic-api' ) as $handle ) { if ( wp_script_is( $handle, 'registered' ) ) { $category_deps[] = $handle; } }
+			wp_enqueue_script( 'vwvs-category-search', plugins_url( 'interface/category-search.js', dirname( __DIR__ ) . '/video-share-vod.php' ), $category_deps, '3.11.0', true );
+			wp_enqueue_script( 'vwvs-listings', plugins_url( 'interface/listings.js', dirname( __DIR__ ) . '/video-share-vod.php' ), array( 'vwvs-category-search' ), '3.11.0', true );
 			if ( ! empty( $options['rateStarReview'] ) && is_callable( array( '\\VWrateStarReview', 'enqueue_listing_assets' ) ) ) { \VWrateStarReview::enqueue_listing_assets(); }
 
 			// Generate fresh nonce for this request
@@ -2606,7 +2593,8 @@ var loader$id;
 			success: function(data) {
 				jQuery("#videowhisperVideos$id").html(data);
 				try{
-				jQuery(".ui.dropdown:not(.multi,.fpsDropdown)").dropdown();
+				if(window.vwvsCategorySearchV1)window.vwvsCategorySearchV1.mount(document);
+                jQuery(".ui.dropdown:not(.multi,.fpsDropdown,.vwvs-category-control,.vwpm-category-control)").dropdown();
 				jQuery(".ui.rating.readonly").rating("disable");
 				} catch (error)
 				{
@@ -2909,7 +2897,8 @@ EOHTML;
 
 <script>
 jQuery(document).ready(function(){
-jQuery(".ui.dropdown:not(.multi,.fpsDropdown)").dropdown();
+if(window.vwvsCategorySearchV1)window.vwvsCategorySearchV1.mount(document);
+                jQuery(".ui.dropdown:not(.multi,.fpsDropdown,.vwvs-category-control,.vwpm-category-control)").dropdown();
 });
 </script>
 
