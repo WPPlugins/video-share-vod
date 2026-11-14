@@ -93,6 +93,10 @@ The VAST option contacts the administrator-configured advertising endpoint from 
 Bundled UI/player scripts and fonts load locally. Fomantic's remote Twemoji image mappings use native Unicode glyphs instead, so selecting an emoji or flag does not request a third-party image. Native glyph appearance varies by platform. Source/build/license references are in interface/semantic/SOURCE.txt and video-js/SOURCE.txt.
 
 
+= Reviewed editorial suggestions =
+
+Use Agent assistance to preview a clearer title and excerpt. With Site Manager 1.27.0 or later and the separately enabled content review/write tools, choose **Create private WordPress review**, open its before/after comparison and approve the exact fields there. The proposal expires after ten minutes and does not itself update content. Changed items and revoked permissions require a fresh review. Read-only agent advice never grants saving or publishing authority; each plugin remains usable without Site Manager. SEO uses the active provider and its separate Site Manager review workflow.
+
 = Localization =
 This release is English-first and includes a current translation template, with no bundled translated locale catalogs. The old generic English PO/MO from 2017 are not a complete locale and are retained outside the release as development history. Existing WordPress.org/community or site-supplied language packs may still translate some messages. Video.js supplies its own player-language resources; those do not establish full plugin translation coverage. Future bundled translations may be generated and reviewed by AI agents and should be reviewed for the site's use, especially access, billing and consent wording.
 
@@ -240,6 +244,10 @@ With MicroPayments' matching reader-state integration, ordinary full HTML5 playe
 This adapter marks only the current video's full HTML5 player. Public samples, hover clips, embeds, arbitrary embedded media and ads/Video.js timelines are not registered for automatic position tracking. A server-generated marker binds the player to the matching private controls; it is not an access grant. Position data contains an opaque identity and seconds, not a media URL or path. Native playback/access and conversion jobs are unchanged; no recording or processing starts from this integration. VOD remains standalone when MicroPayments is absent or older.
 
 == Changelog ==
+
+= 3.12.0 =
+* Add an optional handoff from editorial previews to Site Manager’s private native WordPress review. Review title and excerpt changes before applying; content body, publication, access, approvals and media stay native. Requires separately enabled Site Manager review/write tools; read-only tools do not gain write permission.
+
 
 = 3.11.0 =
 * Build pages with searchable native category controls and practical presentation presets. Public category search reaches beyond the initial choices and keeps a native fallback when search is unavailable.

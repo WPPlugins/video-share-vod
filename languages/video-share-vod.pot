@@ -2,14 +2,14 @@
 # This file is distributed under the GPL-2.0-or-later.
 msgid ""
 msgstr ""
-"Project-Id-Version: Video Share VOD - Turnkey Video Site Builder Script 3.11.0\n"
+"Project-Id-Version: Video Share VOD - Turnkey Video Site Builder Script 3.12.0\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/video-share-vod\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-11-13T09:10:55+00:00\n"
+"POT-Creation-Date: 2026-11-14T11:23:50+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: video-share-vod\n"
@@ -98,96 +98,100 @@ msgstr ""
 msgid "Review your publication steps or prepare plain-text suggestions. Nothing on this screen changes content, access, payments, approvals or original media."
 msgstr ""
 
-#: inc/class-agent-assistance-v1.php:73
+#: inc/class-agent-assistance-v1.php:78
 msgid "Review these suggestions"
 msgstr ""
 
-#: inc/class-agent-assistance-v1.php:73
+#: inc/class-agent-assistance-v1.php:78
 msgid "Field"
 msgstr ""
 
-#: inc/class-agent-assistance-v1.php:73
+#: inc/class-agent-assistance-v1.php:78
 #: inc/class-creator-onboarding.php:111
 msgid "Current"
 msgstr ""
 
-#: inc/class-agent-assistance-v1.php:73
+#: inc/class-agent-assistance-v1.php:78
 msgid "Suggested"
 msgstr ""
 
-#: inc/class-agent-assistance-v1.php:73
+#: inc/class-agent-assistance-v1.php:78
 #: inc/shortcodes.php:762
 #: inc/shortcodes.php:2441
-#: video-share-vod.php:833
+#: video-share-vod.php:834
 msgid "Title"
 msgstr ""
 
-#: inc/class-agent-assistance-v1.php:73
+#: inc/class-agent-assistance-v1.php:78
 msgid "Excerpt"
 msgstr ""
 
-#: inc/class-agent-assistance-v1.php:73
+#: inc/class-agent-assistance-v1.php:78
 #: inc/class-video-experience.php:96
 msgid "Review in native editor"
 msgstr ""
 
-#: inc/class-agent-assistance-v1.php:75
+#: inc/class-agent-assistance-v1.php:81
 msgid "1. Choose content and prepare a review"
 msgstr ""
 
-#: inc/class-agent-assistance-v1.php:76
+#: inc/class-agent-assistance-v1.php:82
 msgid "Editable content"
 msgstr ""
 
-#: inc/class-agent-assistance-v1.php:76
+#: inc/class-agent-assistance-v1.php:82
 msgid "Choose an item"
 msgstr ""
 
-#: inc/class-agent-assistance-v1.php:78
+#: inc/class-agent-assistance-v1.php:84
 msgid "Suggested title"
 msgstr ""
 
-#: inc/class-agent-assistance-v1.php:78
+#: inc/class-agent-assistance-v1.php:84
 msgid "Suggested excerpt"
 msgstr ""
 
-#: inc/class-agent-assistance-v1.php:78
+#: inc/class-agent-assistance-v1.php:84
 msgid "Preview suggestions only"
 msgstr ""
 
-#: inc/class-agent-assistance-v1.php:79
+#: inc/class-agent-assistance-v1.php:85
 msgid "2. Review in the native workflow"
 msgstr ""
 
-#: inc/class-agent-assistance-v1.php:79
+#: inc/class-agent-assistance-v1.php:85
 msgid "Open the item editor to apply an accepted suggestion. Publication and moderation use their existing permissions. SEO suggestions belong in the active SEO plugin; no SEO owner is changed here."
 msgstr ""
 
-#: inc/class-agent-assistance-v1.php:79
+#: inc/class-agent-assistance-v1.php:85
 msgid "Connect an agent with the tools you approve"
 msgstr ""
 
-#: inc/class-agent-assistance-v1.php:79
+#: inc/class-agent-assistance-v1.php:85
 msgid "Optional Site Manager integration exposes two read-only tools. Administrators review role, personal and exact connection approvals in Site Manager; installing this plugin never widens existing grants. The native abilities remain private PHP contracts without a direct public REST surface."
 msgstr ""
 
-#: inc/class-agent-assistance-v1.php:80
+#: inc/class-agent-assistance-v1.php:86
 msgid "Review Site Manager tool access"
 msgstr ""
 
-#: inc/class-agent-assistance-v1.php:81
+#: inc/class-agent-assistance-v1.php:87
+msgid "To apply accepted wording, use the separately approved Site Manager proposal tools and its native WordPress review. Read the current item version first. SEO changes need the active provider’s current SEO version and their own review. These read-only tools never apply a proposal."
+msgstr ""
+
+#: inc/class-agent-assistance-v1.php:88
 msgid "About this workflow and integrations"
 msgstr ""
 
-#: inc/class-agent-assistance-v1.php:81
+#: inc/class-agent-assistance-v1.php:88
 msgid "These Free-owned services read only permitted content and return reviewable advice. They do not upload, retry media jobs, expose full originals, assign memberships, approve creators or publish. Each content plugin remains independently usable."
 msgstr ""
 
-#: inc/class-agent-assistance-v1.php:81
+#: inc/class-agent-assistance-v1.php:88
 msgid "Plugin settings"
 msgstr ""
 
-#: inc/class-agent-assistance-v1.php:81
+#: inc/class-agent-assistance-v1.php:88
 msgid "Site Manager integration"
 msgstr ""
 
@@ -464,6 +468,38 @@ msgstr ""
 
 #: inc/class-editor-video-picker.php:30
 msgid "Choose a valid video search and page."
+msgstr ""
+
+#: inc/class-editorial-review-v1.php:6
+msgid "WordPress review is unavailable for this item or account. Review Site Manager setup and your tool permissions, or use the native item editor."
+msgstr ""
+
+#: inc/class-editorial-review-v1.php:23
+msgid "The item changed after this preview. Reload its current wording and prepare a new review. Nothing was applied."
+msgstr ""
+
+#: inc/class-editorial-review-v1.php:24
+msgid "Prepared from the content plugin editorial preview. Review only the proposed title and excerpt; retain native publication, access, approval and original media."
+msgstr ""
+
+#: inc/class-editorial-review-v1.php:30
+msgid "Use the native item editor, or enable the optional Site Manager review workflow for this account. Read-only advice does not grant review or write tools."
+msgstr ""
+
+#: inc/class-editorial-review-v1.php:34
+msgid "Create private WordPress review"
+msgstr ""
+
+#: inc/class-editorial-review-v1.php:35
+msgid "This creates a short-lived review of the current item. Open it in WordPress, check the exact changes and approve there. This button does not apply the wording or change publication."
+msgstr ""
+
+#: inc/class-editorial-review-v1.php:39
+msgid "Private review created. The item is unchanged until an authorized reviewer approves its exact wording in WordPress."
+msgstr ""
+
+#: inc/class-editorial-review-v1.php:39
+msgid "Open WordPress review"
 msgstr ""
 
 #: inc/class-media-privacy-admin.php:9
@@ -1348,7 +1384,7 @@ msgstr ""
 #: inc/shortcodes.php:576
 #: inc/shortcodes.php:649
 #: inc/shortcodes.php:762
-#: video-share-vod.php:848
+#: video-share-vod.php:849
 msgid "Views"
 msgstr ""
 
@@ -1422,8 +1458,8 @@ msgstr ""
 
 #: inc/options.php:2016
 #: inc/options.php:2509
-#: video-share-vod.php:195
-#: video-share-vod.php:210
+#: video-share-vod.php:196
+#: video-share-vod.php:211
 msgid "TV Shows"
 msgstr ""
 
@@ -1703,13 +1739,13 @@ msgstr ""
 #: inc/shortcodes.php:582
 #: inc/shortcodes.php:587
 #: inc/shortcodes.php:653
-#: video-share-vod.php:852
+#: video-share-vod.php:853
 msgid "Rating"
 msgstr ""
 
 #: inc/options.php:3112
 #: inc/shortcodes.php:654
-#: video-share-vod.php:853
+#: video-share-vod.php:854
 msgid "Most Rated"
 msgstr ""
 
@@ -1717,7 +1753,7 @@ msgstr ""
 #: inc/shortcodes.php:584
 #: inc/shortcodes.php:589
 #: inc/shortcodes.php:655
-#: video-share-vod.php:854
+#: video-share-vod.php:855
 msgid "Rate Popularity"
 msgstr ""
 
@@ -1892,7 +1928,7 @@ msgstr ""
 
 #: inc/shortcodes.php:578
 #: inc/shortcodes.php:658
-#: video-share-vod.php:857
+#: video-share-vod.php:858
 msgid "Random"
 msgstr ""
 
@@ -1910,7 +1946,7 @@ msgstr ""
 #: inc/shortcodes.php:598
 #: inc/shortcodes.php:646
 #: inc/shortcodes.php:647
-#: video-share-vod.php:845
+#: video-share-vod.php:846
 msgid "Order By"
 msgstr ""
 
@@ -2097,8 +2133,8 @@ msgid "Reuse videos that already exist on the site. You can either add this chan
 msgstr ""
 
 #: inc/shortcodes.php:2162
-#: video-share-vod.php:102
-#: video-share-vod.php:116
+#: video-share-vod.php:103
+#: video-share-vod.php:117
 msgid "Videos"
 msgstr ""
 
@@ -2206,7 +2242,7 @@ msgid "Date"
 msgstr ""
 
 #: inc/shortcodes.php:2441
-#: video-share-vod.php:177
+#: video-share-vod.php:178
 msgid "Playlists"
 msgstr ""
 
@@ -2233,7 +2269,7 @@ msgstr ""
 #: inc/shortcodes.php:2656
 #: inc/shortcodes.php:2769
 #: inc/shortcodes.php:3174
-#: video-share-vod.php:3306
+#: video-share-vod.php:3307
 msgid "You do not have permissions to share videos!"
 msgstr ""
 
@@ -2243,8 +2279,8 @@ msgstr ""
 #: inc/shortcodes.php:2808
 #: inc/shortcodes.php:3212
 #: inc/shortcodes.php:3216
-#: video-share-vod.php:837
-#: video-share-vod.php:1601
+#: video-share-vod.php:838
+#: video-share-vod.php:1602
 msgid "Playlist"
 msgstr ""
 
@@ -2349,318 +2385,318 @@ msgstr ""
 msgid "We couldn't find any video that matched your query. Please try again."
 msgstr ""
 
-#: video-share-vod.php:100
+#: video-share-vod.php:101
 msgctxt "Post Type General Name"
 msgid "Videos"
 msgstr ""
 
-#: video-share-vod.php:101
+#: video-share-vod.php:102
 msgctxt "Post Type Singular Name"
 msgid "Video"
 msgstr ""
 
-#: video-share-vod.php:103
+#: video-share-vod.php:104
 msgid "Parent Video:"
 msgstr ""
 
-#: video-share-vod.php:104
+#: video-share-vod.php:105
 msgid "All Videos"
 msgstr ""
 
-#: video-share-vod.php:105
+#: video-share-vod.php:106
 msgid "View Video"
 msgstr ""
 
-#: video-share-vod.php:106
+#: video-share-vod.php:107
 msgid "Add New Video"
 msgstr ""
 
-#: video-share-vod.php:107
+#: video-share-vod.php:108
 msgid "New Video"
 msgstr ""
 
-#: video-share-vod.php:108
+#: video-share-vod.php:109
 msgid "Edit Video"
 msgstr ""
 
-#: video-share-vod.php:109
+#: video-share-vod.php:110
 msgid "Update Video"
 msgstr ""
 
-#: video-share-vod.php:110
+#: video-share-vod.php:111
 msgid "Search Videos"
 msgstr ""
 
-#: video-share-vod.php:111
+#: video-share-vod.php:112
 msgid "No Videos found"
 msgstr ""
 
-#: video-share-vod.php:112
+#: video-share-vod.php:113
 msgid "No Videos found in Trash"
 msgstr ""
 
-#: video-share-vod.php:115
+#: video-share-vod.php:116
 msgid "New video published"
 msgstr ""
 
 #. translators: 1: user display name, 2: video URL.
-#: video-share-vod.php:118
+#: video-share-vod.php:119
 #, php-format
 msgid "%1$s posted a new <a href=\"%2$s\">video</a>"
 msgstr ""
 
 #. translators: 1: user display name, 2: video URL, 3: site name.
-#: video-share-vod.php:120
+#: video-share-vod.php:121
 #, php-format
 msgid "%1$s posted a new <a href=\"%2$s\">video</a>, on the site %3$s"
 msgstr ""
 
-#: video-share-vod.php:125
+#: video-share-vod.php:126
 msgid "video"
 msgstr ""
 
-#: video-share-vod.php:126
+#: video-share-vod.php:127
 msgid "Video Videos"
 msgstr ""
 
-#: video-share-vod.php:167
+#: video-share-vod.php:168
 msgctxt "taxonomy general name"
 msgid "Playlists"
 msgstr ""
 
-#: video-share-vod.php:168
+#: video-share-vod.php:169
 msgctxt "taxonomy singular name"
 msgid "Playlist"
 msgstr ""
 
-#: video-share-vod.php:169
+#: video-share-vod.php:170
 msgid "Search Playlists"
 msgstr ""
 
-#: video-share-vod.php:170
+#: video-share-vod.php:171
 msgid "All Playlists"
 msgstr ""
 
-#: video-share-vod.php:171
+#: video-share-vod.php:172
 msgid "Parent Playlist"
 msgstr ""
 
-#: video-share-vod.php:172
+#: video-share-vod.php:173
 msgid "Parent Playlist:"
 msgstr ""
 
-#: video-share-vod.php:173
+#: video-share-vod.php:174
 msgid "Edit Playlist"
 msgstr ""
 
-#: video-share-vod.php:174
+#: video-share-vod.php:175
 msgid "Update Playlist"
 msgstr ""
 
-#: video-share-vod.php:175
+#: video-share-vod.php:176
 msgid "Add New Playlist"
 msgstr ""
 
-#: video-share-vod.php:176
+#: video-share-vod.php:177
 msgid "New Playlist Name"
 msgstr ""
 
-#: video-share-vod.php:193
+#: video-share-vod.php:194
 msgctxt "Post Type General Name"
 msgid "TV Shows"
 msgstr ""
 
-#: video-share-vod.php:194
+#: video-share-vod.php:195
 msgctxt "Post Type Singular Name"
 msgid "TV Show"
 msgstr ""
 
-#: video-share-vod.php:196
+#: video-share-vod.php:197
 msgid "Parent TV Show:"
 msgstr ""
 
-#: video-share-vod.php:197
+#: video-share-vod.php:198
 msgid "All TV Shows"
 msgstr ""
 
-#: video-share-vod.php:198
+#: video-share-vod.php:199
 msgid "View TV Show"
 msgstr ""
 
-#: video-share-vod.php:199
+#: video-share-vod.php:200
 msgid "Add New TV Show"
 msgstr ""
 
-#: video-share-vod.php:200
+#: video-share-vod.php:201
 msgid "New TV Show"
 msgstr ""
 
-#: video-share-vod.php:201
+#: video-share-vod.php:202
 msgid "Edit TV Show"
 msgstr ""
 
-#: video-share-vod.php:202
+#: video-share-vod.php:203
 msgid "Update TV Show"
 msgstr ""
 
-#: video-share-vod.php:203
+#: video-share-vod.php:204
 msgid "Search TV Show"
 msgstr ""
 
-#: video-share-vod.php:204
+#: video-share-vod.php:205
 msgid "No TV Shows found"
 msgstr ""
 
-#: video-share-vod.php:205
+#: video-share-vod.php:206
 msgid "No TV Shows found in Trash"
 msgstr ""
 
-#: video-share-vod.php:209
+#: video-share-vod.php:210
 msgid "TV show"
 msgstr ""
 
-#: video-share-vod.php:452
+#: video-share-vod.php:453
 msgid "Once every four minutes"
 msgstr ""
 
-#: video-share-vod.php:694
+#: video-share-vod.php:695
 msgid "VideoShareVOD Videos"
 msgstr ""
 
-#: video-share-vod.php:698
+#: video-share-vod.php:699
 msgid "List videos and updates using AJAX."
 msgstr ""
 
-#: video-share-vod.php:841
+#: video-share-vod.php:842
 #: interface/editor-search.js:22
 msgid "Category ID"
 msgstr ""
 
-#: video-share-vod.php:847
+#: video-share-vod.php:848
 msgid "Video Date"
 msgstr ""
 
-#: video-share-vod.php:849
+#: video-share-vod.php:850
 msgid "Recently Watched"
 msgstr ""
 
-#: video-share-vod.php:860
+#: video-share-vod.php:861
 msgid "Videos per Page"
 msgstr ""
 
-#: video-share-vod.php:864
+#: video-share-vod.php:865
 msgid "Videos per Row"
 msgstr ""
 
-#: video-share-vod.php:868
+#: video-share-vod.php:869
 msgid "Category Selector"
 msgstr ""
 
-#: video-share-vod.php:874
+#: video-share-vod.php:875
 msgid "Tags Selector"
 msgstr ""
 
-#: video-share-vod.php:880
+#: video-share-vod.php:881
 msgid "Name Selector"
 msgstr ""
 
-#: video-share-vod.php:886
+#: video-share-vod.php:887
 msgid "Order Selector"
 msgstr ""
 
-#: video-share-vod.php:892
+#: video-share-vod.php:893
 msgid "Page Selector"
 msgstr ""
 
-#: video-share-vod.php:898
+#: video-share-vod.php:899
 msgid "Unique List ID"
 msgstr ""
 
-#: video-share-vod.php:902
+#: video-share-vod.php:903
 msgid "Include CSS"
 msgstr ""
 
-#: video-share-vod.php:1243
+#: video-share-vod.php:1244
 msgid "Invalid upload request."
 msgstr ""
 
-#: video-share-vod.php:1324
+#: video-share-vod.php:1325
 msgid "Unable to store the uploaded video."
 msgstr ""
 
-#: video-share-vod.php:1560
+#: video-share-vod.php:1561
 msgid "Static Playground video sample"
 msgstr ""
 
-#: video-share-vod.php:1562
+#: video-share-vod.php:1563
 msgid "This card demonstrates the VOD directory with a supplied poster only. It intentionally does not contain a video file, start playback, run FFmpeg, or contact an external video service."
 msgstr ""
 
-#: video-share-vod.php:1563
+#: video-share-vod.php:1564
 msgid "Back to videos"
 msgstr ""
 
-#: video-share-vod.php:1593
+#: video-share-vod.php:1594
 msgid "Channel"
 msgstr ""
 
-#: video-share-vod.php:1596
+#: video-share-vod.php:1597
 msgid "Paid Channel Video"
 msgstr ""
 
-#: video-share-vod.php:1596
+#: video-share-vod.php:1597
 msgid "This video is only accessible after paying for channel:"
 msgstr ""
 
-#: video-share-vod.php:1596
+#: video-share-vod.php:1597
 msgid "Paid Video Preview"
 msgstr ""
 
-#: video-share-vod.php:1613
+#: video-share-vod.php:1614
 msgid "Video Views"
 msgstr ""
 
-#: video-share-vod.php:1619
+#: video-share-vod.php:1620
 msgid "My Review"
 msgstr ""
 
-#: video-share-vod.php:1625
+#: video-share-vod.php:1626
 msgid "Reviews"
 msgstr ""
 
-#: video-share-vod.php:1647
+#: video-share-vod.php:1648
 msgid "Channel Playlist"
 msgstr ""
 
-#: video-share-vod.php:1678
+#: video-share-vod.php:1679
 msgid "Episodes"
 msgstr ""
 
-#: video-share-vod.php:2321
+#: video-share-vod.php:2322
 msgid "Video preparation is disabled in the plugin settings."
 msgstr ""
 
-#: video-share-vod.php:2628
+#: video-share-vod.php:2629
 msgid "posted a new video"
 msgstr ""
 
-#: video-share-vod.php:3023
+#: video-share-vod.php:3024
 msgid "Invalid import request."
 msgstr ""
 
-#: video-share-vod.php:3428
+#: video-share-vod.php:3429
 msgid "Video was submitted and is pending approval."
 msgstr ""
 
-#: video-share-vod.php:3431
+#: video-share-vod.php:3432
 msgid "Video was published"
 msgstr ""
 
-#: video-share-vod.php:3431
+#: video-share-vod.php:3432
 msgid "Snapshot, video info and thumbnail will be processed shortly."
 msgstr ""
 
-#: video-share-vod.php:3485
+#: video-share-vod.php:3486
 msgid "Video Post"
 msgstr ""
 
