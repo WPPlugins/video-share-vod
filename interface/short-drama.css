@@ -1,0 +1,116 @@
+.vwvs-drama {
+  color:inherit;
+  max-width:1200px;
+  margin-inline:auto;
+  padding:1rem;
+}
+.vwvs-drama-layout {
+  display:grid;
+  grid-template-columns:minmax(0,2fr) minmax(220px,1fr);
+  gap:1.5rem;
+}
+.vwvs-drama-player {
+  aspect-ratio:9/16;
+  max-width:420px;
+  width:100%;
+  margin-inline:auto;
+  background:#111;
+  color:#fff;
+  display:flex;
+  flex-direction:column;
+  justify-content:center;
+  border-radius:.75rem;
+}
+.vwvs-drama-player video,.vwvs-drama-player .video-js,.vwvs-drama-player .wp-video {
+  width:100%!important;
+  height:100%!important;
+  max-height:75svh;
+  object-fit:contain;
+}
+.vwvs-drama-player p {
+  padding-inline:1rem;
+}
+.vwvs-drama-player a {
+  color:#9ad7ff;
+}
+.vwvs-drama-navigation {
+  display:flex;
+  justify-content:space-between;
+  gap:1rem;
+  padding-block:1rem;
+  flex-wrap:wrap;
+}
+.vwvs-drama-episodes {
+  max-height:75svh;
+  overflow:auto;
+  padding-inline-start:1.5rem;
+}
+.vwvs-drama-episodes li {
+  margin-block:.6rem;
+}
+.vwvs-drama-episodes [aria-current] {
+  font-weight:700;
+  text-decoration:underline;
+}
+.vwvs-drama-catalog {
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(min(220px,100%),1fr));
+  gap:1rem;
+  list-style:none;
+  padding:0;
+}
+.vwvs-drama-catalog li {
+  border:1px solid currentColor;
+  border-radius:.5rem;
+  padding:1rem;
+}
+.vwvs-drama a:focus-visible {
+  outline:3px solid currentColor;
+  outline-offset:4px;
+}
+.vwvs-drama-stage { touch-action: pan-y pinch-zoom; }
+.vwvs-drama-swipe { padding: .6rem; border: 1px solid currentColor; border-radius: .35rem; font-size: .9em; }
+.vwvs-drama-swipe:focus-visible, .vwvs-drama button:focus-visible { outline: 3px solid currentColor; outline-offset: 3px; }
+.vwvs-drama-progress { margin-block: 1rem; padding: 1rem; border: 1px solid currentColor; border-radius: .5rem; }
+.vwvs-drama-progress form { display: inline-block; margin-block: .25rem; margin-inline-end: .5rem; }
+.vwvs-drama-progress button { color: inherit; background: transparent; border: 1px solid currentColor; border-radius: .3rem; padding: .5rem .75rem; cursor: pointer; font: inherit; }
+.vwvs-drama-progress [hidden] { display: none !important; }
+.vwvs-drama-progress-feedback { min-height: 1.5em; }
+@media(max-width:700px) {
+  .vwvs-drama {
+    padding:.5rem;
+  }
+  .vwvs-drama-layout {
+    grid-template-columns:minmax(0,1fr);
+  }
+  .vwvs-drama-player {
+    max-height:75svh;
+  }
+  .vwvs-drama-episodes {
+    max-height:none;
+  }
+}
+@media(prefers-reduced-motion:reduce) {
+  .vwvs-drama * {
+    scroll-behavior:auto;
+  }
+}
+
+.vwvs-drama-catalog-search { display:flex; flex-wrap:wrap; align-items:end; gap:1rem; margin-block:1rem; }
+.vwvs-drama-catalog-search label { display:flex; flex-direction:column; max-width:100%; }
+.vwvs-drama-catalog-search input,.vwvs-drama-catalog-search select { max-width:100%; }
+.vwvs-drama-season { margin-block:.75rem; }
+.vwvs-drama-season summary { cursor:pointer; font-weight:600; padding-block:.5rem; }
+.vwvs-drama-genre-labels { font-size:.9em; }
+.vwvs-drama-rating { margin-block:1rem; }
+.vwvs-drama-catalog { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr)); gap:1rem; list-style:none; padding-inline-start:0; }
+.vwvs-drama-catalog>li { padding:1rem; border:1px solid currentColor; border-radius:.6rem; }
+.vwvs-drama-thumb { display:inline-flex; align-items:center; justify-content:center; overflow:hidden; background:rgba(127,127,127,.12); border-radius:.35rem; width:80px; aspect-ratio:16/9; flex-shrink:0; }
+.vwvs-drama-thumb img { width:100%; height:100%; object-fit:cover; }
+.vwvs-drama-cover { display:flex; flex-direction:column; gap:.75rem; }
+.vwvs-drama-cover .vwvs-drama-thumb { width:100%; aspect-ratio:16/9; }
+.vwvs-drama-cover .icon { font-size:2rem; }
+.vwvs-drama-episodes a { display:flex; align-items:center; gap:.65rem; padding:.5rem; border-radius:.35rem; }
+.vwvs-drama-episodes [aria-current] { background:rgba(127,127,127,.12); }
+.vwvs-drama-current { font-size:.9rem; line-height:1.5; text-align:center; }
+.vwvs-drama-catalog-search button { cursor:pointer; padding:.6rem .8rem; border-radius:.3rem; }

@@ -1,0 +1,23 @@
+.vwvs-drama-editor { max-width: 960px; padding: 1.25rem; background: #fff; border: 1px solid #c3c4c7; }
+.vwvs-drama-selection { list-style: decimal; padding-inline-start: 1.75rem; }
+.vwvs-drama-selection li, .vwvs-drama-results li { padding: .6rem; border-block-end: 1px solid #ddd; }
+.vwvs-drama-order-buttons { margin-block-start: .4rem; display: flex; flex-wrap: wrap; gap: .35rem; }
+.vwvs-drama-editor [hidden] { display: none !important; }
+.vwvs-drama-results { list-style: none; padding: 0; }
+.vwvs-drama-results li { display: flex; justify-content: space-between; align-items: center; gap: .75rem; }
+.vwvs-drama-results small { display: block; }
+.vwvs-drama-result-pages { display: flex; gap: .5rem; }
+.vwvs-drama-id-fallback { margin-block: 1rem; }
+.vwvs-drama-editor-feedback { min-height: 1.5em; }
+@media (max-width: 600px) { .vwvs-drama-editor { padding: .75rem; } .vwvs-drama-results li { align-items: start; } }
+
+.vwvs-drama-genres { display:flex; flex-wrap:wrap; gap:.7rem; padding-block:1rem; }
+.vwvs-drama-genres legend { font-weight:600; }
+.vwvs-drama-season-label { display:block; margin-block-start:.65rem; }
+.vwvs-drama-season-label input { max-width:100%; }
+.vwvs-drama-pricing { background:#fff; border:1px solid #c3c4c7; padding:1.25rem; max-width:960px; margin-block:1.5rem; }
+.vwvs-drama-price-table { overflow-x:auto; }
+.vwvs-drama-pricing select, .vwvs-drama-pricing input[type=number], .vwvs-drama-pricing input[type=text] { max-width:100%; }
+.vwvs-drama-thumb { display:inline-flex; align-items:center; justify-content:center; width:80px; height:45px; background:#f0f0f1; border-radius:4px; overflow:hidden; flex-shrink:0; vertical-align:middle; margin-inline-end:.5rem; }
+.vwvs-drama-thumb img { width:100%; height:100%; object-fit:cover; }
+.vwvs-drama-results li>span:not(.vwvs-drama-thumb) { flex:1; }

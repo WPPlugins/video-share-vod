@@ -1,0 +1,20 @@
+{
+  "$schema": "https://schemas.wp.org/trunk/block.json",
+  "apiVersion": 3,
+  "name": "videowhisper/short-drama-discovery",
+  "version": "1.0.0",
+  "title": "Short Drama discovery",
+  "description": "Help viewers find public series by title and genre.",
+  "category": "media",
+  "icon": "playlist-video",
+  "textdomain": "video-share-vod",
+  "supports": {
+    "html": false,
+    "align": [
+      "wide",
+      "full"
+    ]
+  },
+  "editorScript": "vwvs-drama-blocks",
+  "editorStyle": "vwvs-drama-blocks"
+}

@@ -1689,7 +1689,8 @@ jQuery(".ui.accordion").accordion({exclusive:false});
 					$htmlCode .= 'videowhisper_player_html: Player not found:' . esc_html( $player );
 			}
 
-				if ( !$options['enable_exec'] ) $htmlCode .= '<div class="ui segment inverted">Warning: Server Command Execution is disabled from plugin settings and FFmpeg can NOT run for conversions. Converting videos requires <a href="https://videosharevod.com/hosting/">web hosting with FFmpeg support</a>.</div>';
+				// A playable source does not require server-side conversion. Hosting/tool
+				// readiness belongs in native administrator setup, not every public player.
 
 				// Wrap vertical videos in a height-constrained container
 				if ( $isVertical && intval( $atts['width'] ) > 0 ) {

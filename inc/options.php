@@ -941,14 +941,15 @@ User limits can prevent conversions. Setting cpu limit to 7200 to prevent early 
 static function adminUpload() {
 	?>
 		<div class="wrap">
-		<h2>Upload Videos</h2>
+		<h1><?php esc_html_e( 'Upload videos', 'video-share-vod' ); ?></h1>
+	<?php // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- The fixed helper escapes its labels and native URLs.
+	echo \VideoWhisper\VideoShareVOD\Workflow_UI::navigation( 'content' ); ?>
+	<p><?php esc_html_e( 'Upload your recordings, assign playlists and check processing before publication. For a Short Drama story, use one playlist per series and arrange its episodes in Short Drama series.', 'video-share-vod' ); ?></p>
 	<?php
 			echo do_shortcode( '[videowhisper_plupload]' );
 	?>
-		Use this page to upload one or multiple videos to the server.
-		<br>Playlist(s): Assign videos to multiple playlists as comma-separated values. Ex: subscriber, premium
-
-<h3>Troubleshoot Uploads</h3>
+<p><?php esc_html_e( 'Use the playlist field to group uploads by story or topic. Multiple playlist names are separated by commas. Check the resulting posts in Manage videos before arranging a series.', 'video-share-vod' ); ?></p>
+<details><summary><?php esc_html_e( 'Upload troubleshooting and hosting limits', 'video-share-vod' ); ?></summary>
 <p>PHP limits for a single request:</p>
 <BR>post_max_size: <?php echo esc_html( ini_get( 'post_max_size' ) ); ?>
 <BR>upload_max_filesize: <?php echo esc_html( ini_get( 'upload_max_filesize' ) ); ?> — Maximum size of an uploaded file. Web uploads are also limited by hosting memory limits.
@@ -959,6 +960,7 @@ static function adminUpload() {
 <p>mod_security: Uploads may be blocked by rule 920420 (Request content type not allowed by policy). A hosting admin can whitelist this rule if needed.</p>
 <p><strong>Tip:</strong> For large videos (512 MB or more), upload via FTP and use the <a href="admin.php?page=video-share-import">Import</a> feature. HTTP uploads of large files can fail due to request size limits, hosting resource caps, or connection timeouts.</p>
 
+</details>
 		</div>
 	<?php
 }
@@ -1195,7 +1197,10 @@ static function adminManage() {
 
 	?>
 		<div class="wrap">
-		<h2>Manage Videos</h2>
+		<h1><?php esc_html_e( 'Manage videos', 'video-share-vod' ); ?></h1>
+	<?php // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- The fixed helper escapes its labels and native URLs.
+	echo \VideoWhisper\VideoShareVOD\Workflow_UI::navigation( 'content' ); ?>
+	<p><?php esc_html_e( 'Find your video posts, edit titles and playlists, review processing and control publication in the native editor. Arrange episodic stories and review their prices in Short Drama series.', 'video-share-vod' ); ?></p>
 	<?php
 
 	if ( $clean = sanitize_text_field( wp_unslash( $_GET['clean'] ?? '' ) ) ) {
@@ -2002,7 +2007,10 @@ static function adminOptions() {
 
 
 <div class="wrap">
-<h2>Video Share / Video on Demand (VOD)</h2>
+<h1><?php esc_html_e( 'Video Share VOD settings', 'video-share-vod' ); ?></h1>
+<?php // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- The fixed helper escapes its labels and native URLs.
+echo \VideoWhisper\VideoShareVOD\Workflow_UI::navigation( 'settings' ); ?>
+<p><?php esc_html_e( 'Start with Site setup for reviewed page recipes. Use these settings to configure uploads, playback, listings and viewer access. Creator setup guides contribution permissions; Short Drama series organizes episodic stories.', 'video-share-vod' ); ?></p>
 <h2 class="nav-tab-wrapper">
 	<a href="admin.php?page=video-share-creator" class="nav-tab"><?php esc_html_e( 'Creator setup', 'video-share-vod' ); ?></a>
 	<a href="admin.php?page=video-share&tab=server" class="nav-tab <?php echo $active_tab == 'server' ? 'nav-tab-active' : ''; ?>"><?php esc_html_e( 'Server', 'video-share-vod' ); ?></a>

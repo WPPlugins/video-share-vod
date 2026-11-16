@@ -1,0 +1,23 @@
+.vwvs-workflow { max-width:1100px; }
+.vwvs-workflow-nav,.vwvs-workflow-tabs { display:flex; flex-wrap:wrap; gap:.5rem; margin-block:1rem; }
+.vwvs-workflow-nav a,.vwvs-workflow-tabs a { padding:.65rem .85rem; border:1px solid #c3c4c7; background:#fff; text-decoration:none; border-radius:4px; }
+.vwvs-workflow-nav [aria-current],.vwvs-workflow-tabs [aria-selected="true"] { border-color:#2271b1; box-shadow:inset 0 -3px #2271b1; color:#135e96; font-weight:600; }
+.vwvs-workflow [hidden] { display:none!important; }
+.vwvs-workflow section.vwvs-workflow-section { padding:1.25rem; border:1px solid #c3c4c7; background:#fff; margin-block:1rem; }
+.vwvs-workflow-section>h2:first-child { margin-block-start:0; }
+.vwvs-recipe-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr)); gap:.75rem; margin-block:1rem; }
+.vwvs-recipe-choice { display:flex; align-items:start; gap:.6rem; border:1px solid #c3c4c7; border-radius:5px; padding:1rem; cursor:pointer; }
+.vwvs-recipe-choice.is-selected,.vwvs-recipe-choice:has(input:checked) { border-color:#2271b1; background:#f0f6fc; box-shadow:inset 0 0 0 1px #2271b1; }
+.vwvs-recipe-choice small { display:block; line-height:1.6; margin-block-start:.4rem; }
+.vwvs-workflow-actions { display:flex; flex-wrap:wrap; gap:.5rem; align-items:center; margin-block:1rem; }
+.vwvs-workflow .vwvs-page-list { list-style:none; padding:0; }
+.vwvs-page-list li { border-block-end:1px solid #ddd; padding-block:.85rem; display:flex; flex-wrap:wrap; gap:.75rem; align-items:center; }
+.vwvs-page-list strong { flex:1 1 240px; }
+.vwvs-workflow .description { max-width:850px; line-height:1.7; }
+.vwvs-workflow details { margin-block:1rem; }
+.vwvs-workflow summary { cursor:pointer; font-weight:600; }
+.vwvs-workflow a:focus-visible,.vwvs-workflow input:focus-visible,.vwvs-workflow button:focus-visible { outline:2px solid #2271b1; outline-offset:3px; }
+.vwvs-workflow .vwvs-drama-editor,.vwvs-workflow .vwvs-drama-pricing { max-width:none; margin-block:0; }
+.vwvs-workflow .vwvs-drama-pricing { border:0; padding:0; }
+.vwvs-workflow .icon { flex-shrink:0; }
+@media(max-width:600px) { .vwvs-workflow section.vwvs-workflow-section { padding:.85rem; } .vwvs-workflow-nav a,.vwvs-workflow-tabs a { flex:1 1 130px; } }

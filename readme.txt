@@ -24,6 +24,7 @@ Self-hosting keeps your videos, audience data, branding, contribution policies a
 
 = Key features and benefits =
 
+* **Build episodic Short Drama sites:** organize seasons and genres, add series/discovery blocks and portrait playback, retain native access, and review optional first-N-free MicroPayments prices before applying them.
 * **Build a browsable video library:** organize videos with playlists, categories and tags; help viewers search, filter and sort the collection.
 * **Choose how videos are discovered:** Styled tiles, Cards, List, Creator feed and Justified rows support different viewing styles, with optional compact layout controls.
 * **Bring uploads and imports together:** use frontend drag-and-drop batch uploads or import existing server files into native video posts.
@@ -44,7 +45,7 @@ Self-hosting keeps your videos, audience data, branding, contribution policies a
 
 = Publish your first collection =
 
-1. Install the plugin and open **Video Share VOD > Creator setup**. Review presentation and publication choices before saving.
+1. Install the plugin and open **Video Share VOD > Site setup**. Choose a site type, review starter drafts, then review creator and publication permissions.
 2. Upload or import a small video supported by your host and selected player. Configure FFmpeg when you need generated renditions, snapshots or previews.
 3. Add a video listing and player using the provided pages/shortcodes. Choose a layout, playlists and the browsing controls to display.
 4. Review the video and test playback as an intended viewer. Test any optional restricted-access route separately before opening it to users.
@@ -108,7 +109,7 @@ Use native editor blocks with presentation presets and category search. Find an 
 
 == Installation ==
 
-1. Install and activate Video Share VOD, then open **Video Share VOD > Creator setup**.
+1. Install and activate Video Share VOD, then open **Video Share VOD > Site setup**.
 2. Review your listing, upload and publishing choices. Configure local FFmpeg and suitable storage when using conversion or generated media features.
 3. Upload or import a small supported video. Use the generated pages or documented shortcodes to add listings and playback.
 4. Test as an authorized viewer and contributor. Configure optional recording, ratings or membership integrations separately, following their requirements.
@@ -120,12 +121,12 @@ Screenshots show authentic plugin interfaces with fictional demo content. Genera
 1. Video Cards with labelled Fomantic controls, native editing links and optional membership/rating integrations.
 2. The video library and sidebar labels respond to FansPaysite dark mode.
 3. Justified video presentation with compact layout choices, star ratings and likes.
-4. Native HTML5 playback of a five-second generated-art sample with silent audio.
+4. Short Drama portrait viewing, seasons, episode navigation and optional native ratings, using an owned generated demonstration clip.
 5. An unentitled visitor sees an access notice and an explicitly public promotional poster.
-6. Creator setup previews publication choices, listing defaults and advanced native settings.
+6. Find a Short Drama series in the native editor and preview its seasons without loading media or changing purchases.
 7. Private poster and trailer review requires explicit, separate public-use approval.
 8. Native video sharing catalog with presentation presets. Fictional demo content, artwork and ratings.
-9. Choose an editable native video by title with an approved public poster, then check its presentation and viewer access.
+9. Guided site setup with eleven visual recipes, reviewed starter drafts, page editing and a launch checklist.
 
 == Documentation ==
 * [Video Site Plugin Homepage](https://videosharevod.com)
@@ -147,6 +148,42 @@ For more details see Video Share VOD - Documentation menu after installing plugi
 
 
 == Frequently Asked Questions ==
+
+= Site setup and Short Drama =
+
+Open **Video Share VOD > Site setup** to choose Generic Video Site, Short Drama, Creator Memberships, Education and Tutorials, Fitness and Wellness, Faith and Community, Gaming and Esports, Films and Documentaries, Video Podcasts and Interviews, Cooking and Practical Skills, or Music and Performances. Review the recipe and optional starter pages before saving. An optional upload draft uses existing upload permissions. A recipe-specific launch checklist links the next setup steps. Missing pages are created as drafts; edit and publish them in WordPress when ready. Existing pages and their edits, menus, homepage, permissions, payment offers and provider settings are retained. Recipes choose page presentation; formal courses, live broadcasts and paid offers require their own optional integration setup.
+
+For Short Drama, upload/import videos and assign them to a native playlist. Open **Video Share VOD > Short Drama**, choose the playlist, search its videos by title, add episodes and use Move up, Move down or Remove to arrange up to 200 videos. An episode-ID field remains available without JavaScript. Choose up to four genres and add a season heading to the starting episode of each season (up to 24 headings). Headings move with that episode; the flat episode order and individual access rules remain authoritative. Explicitly choose whether the series name, introduction, seasons and genres appear publicly. The directory supports title search and genre filters. Add `[videowhisper_short_drama]` to a page for the series directory, or `[videowhisper_short_drama series="123"]` for a specific playlist. The portrait viewing frame contains the native player with previous/next links and an episode list. Swipe left for the next episode or right for the previous episode on the player area or gesture strip. The gesture strip also accepts arrow keys; native player controls and vertical page scrolling remain available. It preserves the media's aspect ratio; it does not crop or transcode landscape files into portrait video.
+
+Each episode retains its own publication, password, watch/playlist, membership and purchase checks. Hidden or locked episode titles and source URLs are not exposed in this viewer. Locked published episodes link to their native page for access and any existing MicroPayments purchase choices. No prices, free-episode grants or purchases are created by series setup. Episode changes reload the native page and recheck access. There is no automatic advance, cross-episode preload or first-N pricing assistant. Use a cache configuration that respects WordPress private/no-cache responses and test guest/member access before launch.
+
+= Short Drama editor blocks =
+
+Insert **Short Drama series** to find an existing series by title, or **Short Drama discovery** to show a catalog with an initial genre/search, page size and optional visitor filters. Save a new draft before loading editor data. An existing series ID remains supported. Administrators can open the native series editor to review episode order, seasons, visibility and prices. Other document editors can choose public series; unlisted series remain limited to permitted administrators.
+
+Previews show series details, season groups and up to 20 safe episode labels, or public discovery cards. They load no media and change no views, ratings, purchases or watch progress. Actual viewer access can differ from the editor's account; test the page as the intended viewer. Navigation/filter links are scoped to the block position on that page. Put viewing blocks in a post or page, including synced blocks referenced there; unsupported template/archive contexts stay inert. Personalized output requires private cache headers before output begins. Existing shortcode pages remain supported. Reordering blocks can change the target of an older block-navigation link.
+
+With Rate Star Review enabled in VOD settings, an accessible episode can show its native rating summary and a link to rate or review it on the native episode page. Locked or unpublished episodes do not expose the summary or a rating form through the series viewer. Rating and review permissions remain owned by Rate Star Review; enabling a block does not change them.
+
+= Reviewed Short Drama episode prices =
+
+With MicroPayments active, save the series order and seasons, then use **First-N-free pricing assistant** on that series. Choose the entire series or one season, how many initial episodes have no wallet price, and whether to keep or explicitly set prices for the remaining episodes. **Review episode prices** makes no changes. Check each current/reviewed price and the native catalog-label refresh, then choose **Apply reviewed episode prices**. A review expires after 15 minutes and is bound to the site, administrator and session. Changed order, seasons, prices or stored access settings require a fresh review. New episodes need their own review.
+
+Free refers only to the MicroPayments episode wallet price. Publication, passwords, watch/playlist permissions and other access rules continue to apply. Episodes using subscriptions, site memberships, role restrictions, product/myCRED pricing, ambiguous price metadata or unrecognized legacy flags are skipped. Native boolean paid/premium labels derived from a positive wallet price are refreshed as shown in the review. Existing purchases, their expiry dates, balances, transaction records and access durations are retained. Prices commit together on supported transactional database tables; a failed write rolls back. This assistant does not publish episodes or make purchases.
+
+= Optional Short Drama watch progress =
+
+Signed-in viewers can choose **Remember my watch progress**. Video Share VOD then stores the last episode, playback position, completion state and update time for up to 50 recent series on that account on this site. Guests are not tracked. Playback memory is separate from purchases and from the optional MicroPayments saved-content library; enabling it does not grant access or start a payment.
+
+Open a series to continue its currently accessible remembered episode. Choose **Resume at** to seek to its remembered position, **Start this series over** to reset that series, or **Stop remembering and clear progress** to remove all remembered Short Drama positions and turn memory off. Expired access, passwords, changed media and unavailable episodes do not become playable through a saved position. Position updates require a qualified full-media identity and the native player; ads and unrecognized playback sources are excluded. Saves occur during playback and on pause/end/navigation; leaving the page uses a best-effort final update. Playback memory needs JavaScript, while the preference/clear forms also work without it.
+
+WordPress Tools > Export Personal Data includes this account's Short Drama progress. Erase Personal Data removes watch positions and retains a disabled preference to prevent older open pages from restoring them. Purchases, membership grants, media and other users' progress are retained. Watch progress is not sent to an external service.
+
+
+
+= Does Short Drama require a paid plugin or a particular theme? =
+
+No. Basic series organization, the directory and episode viewing work in Video Share VOD alone. A compatible WordPress theme can display the shortcode pages. MicroPayments is optional for its existing paid content and membership workflows; configure and test those separately. Making a series public only publishes its series name/introduction in the catalog and never unlocks its videos. Disabling a payment provider does not make retained paid episodes free.
 
 = How do searchable categories and editor presets work? =
 
@@ -244,6 +281,24 @@ With MicroPayments' matching reader-state integration, ordinary full HTML5 playe
 This adapter marks only the current video's full HTML5 player. Public samples, hover clips, embeds, arbitrary embedded media and ads/Video.js timelines are not registered for automatic position tracking. A server-generated marker binds the player to the matching private controls; it is not an access grant. Position data contains an opaque identity and seconds, not a media URL or path. Native playback/access and conversion jobs are unchanged; no recording or processing starts from this integration. VOD remains standalone when MicroPayments is absent or older.
 
 == Changelog ==
+
+= 3.13.0 =
+* Add guided site-type cards and setup steps, focused episode/pricing/page tabs, explanatory labels and local pricing presets that still require exact administrator review.
+* Add access-aware public thumbnails, clearer episode position and discovery return/reset controls with Fomantic icons.
+* Add native Short Drama series and discovery blocks, searchable series selection and document-authorized read-only editor previews.
+* Keep block navigation independent on pages with multiple blocks; preserve native media/purchase gates and optional watch progress.
+* Show optional Rate Star Review summaries and a native review link only for accessible episodes.
+
+* Add an administrator-reviewed first-N-free wallet-pricing assistant for a saved series or season, retaining purchases and other access rules, with stale-review checks and transactional rollback.
+* Add up to 24 season headings, four genres per series, and catalog search/genre filters.
+* Expand setup to eleven site recipes, an explicitly reviewed upload draft and a tailored launch checklist. Fix missing draft creation when WordPress has a current global page.
+
+* Add a searchable, paginated episode picker with accessible add/remove/reorder controls and a retained manual ID fallback.
+* Add touch swipe and keyboard episode navigation through the same native access checks.
+* Add optional private account watch progress, resume/reset/clear controls, stale-request protection and WordPress privacy export/erasure.
+* Add reviewed site-type recipes with optional draft starter pages and retained existing configuration.
+* Add standalone Short Drama series on native playlists, explicit public series visibility, ordered episodes, portrait playback and native access/purchase navigation.
+* Remove an unconditional conversion-hosting warning from already playable public players; administrators retain native hosting and processing settings.
 
 = 3.12.0 =
 * Add an optional handoff from editorial previews to Site Manager’s private native WordPress review. Review title and excerpt changes before applying; content body, publication, access, approvals and media stay native. Requires separately enabled Site Manager review/write tools; read-only tools do not gain write permission.
@@ -478,6 +533,10 @@ This adapter marks only the current video's full HTML5 player. Public samples, h
 
 
 == Upgrade Notice ==
+
+= 3.13.0 =
+Adds Short Drama setup, seasons/genres, editor blocks, optional watch progress and reviewed prices. Existing purchases and native access rules are retained. Test your intended viewers after upgrading.
+
 
 = 3.9.1 =
 Optional calendar release presentation preserves native access and retained originals. Review new-content scheduling before use.
