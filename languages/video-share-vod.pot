@@ -2,14 +2,14 @@
 # This file is distributed under the GPL-2.0-or-later.
 msgid ""
 msgstr ""
-"Project-Id-Version: Video Share VOD - Turnkey Video Site Builder Script 3.13.0\n"
+"Project-Id-Version: Video Share VOD - Turnkey Video Site Builder Script 3.14.0\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/video-share-vod\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-11-16T16:02:32+00:00\n"
+"POT-Creation-Date: 2026-11-17T00:14:13+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: video-share-vod\n"
@@ -118,7 +118,7 @@ msgstr ""
 #: inc/class-agent-assistance-v1.php:78
 #: inc/shortcodes.php:762
 #: inc/shortcodes.php:2442
-#: video-share-vod.php:842
+#: video-share-vod.php:844
 msgid "Title"
 msgstr ""
 
@@ -274,7 +274,7 @@ msgid "View plugin"
 msgstr ""
 
 #: inc/class-creator-onboarding.php:93
-#: inc/class-site-setup.php:116
+#: inc/class-site-setup.php:122
 msgid "Active"
 msgstr ""
 
@@ -287,7 +287,7 @@ msgid "Video Share VOD keeps its own upload, import, listings, editor and player
 msgstr ""
 
 #: inc/class-creator-onboarding.php:99
-#: inc/class-site-setup.php:121
+#: inc/class-site-setup.php:128
 msgid "You cannot manage Video Share VOD setup."
 msgstr ""
 
@@ -939,6 +939,324 @@ msgstr ""
 msgid "The approval changed or could not be saved. Reload the user’s profile and review it again."
 msgstr ""
 
+#: inc/class-ott-catalog.php:32
+msgid "Movie"
+msgstr ""
+
+#: inc/class-ott-catalog.php:32
+msgid "Series episode"
+msgstr ""
+
+#: inc/class-ott-catalog.php:32
+#: inc/class-short-drama-catalog.php:9
+msgid "Documentary"
+msgstr ""
+
+#: inc/class-ott-catalog.php:32
+msgid "Concert"
+msgstr ""
+
+#: inc/class-ott-catalog.php:32
+msgid "Other video"
+msgstr ""
+
+#: inc/class-ott-catalog.php:33
+msgid "Unrated"
+msgstr ""
+
+#: inc/class-ott-catalog.php:33
+msgid "All ages"
+msgstr ""
+
+#: inc/class-ott-catalog.php:33
+msgid "7+"
+msgstr ""
+
+#: inc/class-ott-catalog.php:33
+msgid "13+"
+msgstr ""
+
+#: inc/class-ott-catalog.php:33
+msgid "16+"
+msgstr ""
+
+#: inc/class-ott-catalog.php:33
+msgid "18+"
+msgstr ""
+
+#: inc/class-ott-catalog.php:78
+#: inc/class-ott-catalog.php:112
+msgid "Series"
+msgstr ""
+
+#: inc/class-ott-catalog.php:96
+msgid "Review and enable the streaming catalog before publishing this page."
+msgstr ""
+
+#: inc/class-ott-catalog.php:102
+msgid "Choose valid catalog filters."
+msgstr ""
+
+#: inc/class-ott-catalog.php:103
+msgid "Recently added"
+msgstr ""
+
+#: inc/class-ott-catalog.php:104
+msgid "Suggested for you"
+msgstr ""
+
+#: inc/class-ott-catalog.php:105
+msgid "Trending this week"
+msgstr ""
+
+#: inc/class-ott-catalog.php:107
+msgid "Find your next watch"
+msgstr ""
+
+#: inc/class-ott-catalog.php:107
+msgid "Explore movies, series, documentaries and concerts. Publisher age guidance helps you browse; it does not verify age or change viewing permissions."
+msgstr ""
+
+#: inc/class-ott-catalog.php:107
+msgid "Search titles"
+msgstr ""
+
+#: inc/class-ott-catalog.php:112
+#: inc/class-ott-catalog.php:161
+msgid "Content type"
+msgstr ""
+
+#: inc/class-ott-catalog.php:112
+msgid "All types"
+msgstr ""
+
+#: inc/class-ott-catalog.php:112
+msgid "Maximum age guidance"
+msgstr ""
+
+#: inc/class-ott-catalog.php:112
+msgid "Any guidance"
+msgstr ""
+
+#: inc/class-ott-catalog.php:112
+#: inc/class-short-drama.php:204
+#: interface/short-drama-blocks.js:75
+msgid "Genre"
+msgstr ""
+
+#: inc/class-ott-catalog.php:112
+#: inc/class-short-drama.php:204
+#: interface/short-drama-blocks.js:73
+msgid "All genres"
+msgstr ""
+
+#: inc/class-ott-catalog.php:112
+msgid "Discover"
+msgstr ""
+
+#: inc/class-ott-catalog.php:115
+msgid "Find videos"
+msgstr ""
+
+#: inc/class-ott-catalog.php:116
+#: inc/class-ott-library.php:142
+#: inc/class-site-setup.php:50
+msgid "My watchlist and history"
+msgstr ""
+
+#: inc/class-ott-catalog.php:124
+msgid "Suggestions match tags and genres in your available watchlist and remembered history. Without matches, recent additions appear. Trending counts approximate qualified plays from viewers who enabled history in the last seven UTC days."
+msgstr ""
+
+#. translators: %1$d: Approximate number of qualified remembered plays over seven UTC days.
+#: inc/class-ott-catalog.php:129
+#, php-format
+msgid "%1$d remembered play this week"
+msgid_plural "%1$d remembered plays this week"
+msgstr[0] ""
+msgstr[1] ""
+
+#: inc/class-ott-catalog.php:130
+msgid "Matches tags or genres in your available saved titles."
+msgstr ""
+
+#: inc/class-ott-catalog.php:133
+msgid "No available titles match these filters."
+msgstr ""
+
+#: inc/class-ott-catalog.php:133
+msgid "This discovery view checks the latest 200 videos and 100 series. Use native video search for older titles. Unrated titles are excluded when a numeric age ceiling is selected."
+msgstr ""
+
+#: inc/class-ott-catalog.php:135
+#: inc/class-ott-catalog.php:151
+msgid "Catalog and discovery"
+msgstr ""
+
+#: inc/class-ott-catalog.php:148
+msgid "Discovery choices saved. Each viewer still chooses whether to remember history."
+msgstr ""
+
+#: inc/class-ott-catalog.php:148
+#: inc/class-ott-catalog.php:149
+msgid "Reload and review the current discovery choices before saving."
+msgstr ""
+
+#: inc/class-ott-catalog.php:151
+msgid "Build a streaming catalog for films, series, documentaries and concerts. These optional features also work with other site recipes. Enable the tools you want, then publish their starter pages."
+msgstr ""
+
+#: inc/class-ott-catalog.php:153
+msgid "Catalog with content type, genre and age-guidance filters"
+msgstr ""
+
+#: inc/class-ott-catalog.php:153
+msgid "Private watchlist for videos and series"
+msgstr ""
+
+#: inc/class-ott-catalog.php:153
+msgid "Optional private watch history and qualified play memory"
+msgstr ""
+
+#: inc/class-ott-catalog.php:153
+msgid "Local tag and genre suggestions from available saved titles"
+msgstr ""
+
+#: inc/class-ott-catalog.php:153
+msgid "Seven-day trending from remembered qualified plays"
+msgstr ""
+
+#: inc/class-ott-catalog.php:155
+msgid "I reviewed these site-wide choices and will test access as a viewer."
+msgstr ""
+
+#: inc/class-ott-catalog.php:155
+msgid "Save reviewed features"
+msgstr ""
+
+#: inc/class-ott-catalog.php:156
+msgid "Place and prepare your catalog"
+msgstr ""
+
+#: inc/class-ott-catalog.php:156
+msgid "Use Site setup to review OTT starter drafts, or place these shortcodes on existing pages. Set content type, age guidance, advice and genres in each native video editor. Arrange series in Short Drama; a series uses its highest episode guidance and is unrated if any episode is unrated."
+msgstr ""
+
+#: inc/class-ott-catalog.php:156
+msgid "Review site recipes"
+msgstr ""
+
+#: inc/class-ott-catalog.php:156
+msgid "Privacy, ratings and delivery"
+msgstr ""
+
+#: inc/class-ott-catalog.php:156
+msgid "Age guidance is publisher-entered, not an official classification, parental lock or age verification. History is private, bounded and opt-in; viewers can clear it. Existing MicroPayments saved content and Short Drama progress remain separate. No third-party recommendation service is contacted. Your hosting and media setup still determine delivery capacity."
+msgstr ""
+
+#: inc/class-ott-catalog.php:158
+msgid "Streaming catalog details"
+msgstr ""
+
+#: inc/class-ott-catalog.php:160
+msgid "Stored catalog details need review; they were retained."
+msgstr ""
+
+#: inc/class-ott-catalog.php:161
+msgid "Publisher age guidance"
+msgstr ""
+
+#: inc/class-ott-catalog.php:162
+msgid "Content advice"
+msgstr ""
+
+#: inc/class-ott-catalog.php:162
+#: inc/class-short-drama-catalog.php:48
+msgid "Genres (up to four)"
+msgstr ""
+
+#: inc/class-ott-catalog.php:164
+msgid "Use local age guidance only after reviewing the content. This is a browse filter, not an age-verification system."
+msgstr ""
+
+#: inc/class-ott-library.php:36
+msgid "The library could not be changed. Reload to check your sign-in, current preferences and access."
+msgstr ""
+
+#: inc/class-ott-library.php:136
+msgid "Remove series from watchlist"
+msgstr ""
+
+#: inc/class-ott-library.php:136
+msgid "Add series to watchlist"
+msgstr ""
+
+#: inc/class-ott-library.php:136
+msgid "Remove video from watchlist"
+msgstr ""
+
+#: inc/class-ott-library.php:136
+msgid "Add video to watchlist"
+msgstr ""
+
+#: inc/class-ott-library.php:140
+msgid "Sign in to use your private watchlist and watch history."
+msgstr ""
+
+#: inc/class-ott-library.php:142
+msgid "Save videos and series for later. History is optional and private to your account on this site. Saving a title does not buy access."
+msgstr ""
+
+#: inc/class-ott-library.php:143
+msgid "Stop remembering and clear history"
+msgstr ""
+
+#: inc/class-ott-library.php:143
+msgid "Remember my watch history"
+msgstr ""
+
+#: inc/class-ott-library.php:144
+msgid "Clear watch history"
+msgstr ""
+
+#: inc/class-ott-library.php:145
+msgid "My watchlist"
+msgstr ""
+
+#: inc/class-ott-library.php:145
+msgid "Watch history"
+msgstr ""
+
+#: inc/class-ott-library.php:147
+msgid "A saved title is currently unavailable."
+msgstr ""
+
+#: inc/class-ott-library.php:148
+msgid "No available titles in this list yet."
+msgstr ""
+
+#: inc/class-ott-library.php:150
+msgid "Each list retains up to 100 titles. History records supported full native video playback after a qualified play, and can contribute to approximate seven-day trending. Clearing history can make a later replay count again. Personal suggestions use only currently available saved titles. MicroPayments bookmarks and Short Drama resume positions have their own controls."
+msgstr ""
+
+#: inc/class-ott-library.php:171
+#: inc/class-ott-library.php:172
+#: inc/class-ott-library.php:175
+msgid "Video watchlist and history"
+msgstr ""
+
+#: inc/class-ott-library.php:175
+msgid "Site library record"
+msgstr ""
+
+#: inc/class-ott-library.php:187
+msgid "The site library needs administrator review before erasure can finish."
+msgstr ""
+
+#: inc/class-ott-library.php:189
+msgid "Optional watchlists and opt-in watch history are stored privately per account and site, up to 100 entries each. History can contribute to approximate aggregate seven-day play counts; it is not sent to a third-party recommendation service. Viewers can clear history or disable it, and WordPress privacy tools export or erase the account library. Aggregate counts are not a personal viewing record. Separate playback or payment providers have their own controls and policies."
+msgstr ""
+
 #: inc/class-private-delivery.php:30
 msgid "This private video needs playback preparation or storage review before it can play."
 msgstr ""
@@ -999,7 +1317,7 @@ msgstr ""
 #. translators: %1$d: Episode position in the saved series.
 #. translators: %1$d: Position of an episode in a series.
 #: inc/class-short-drama-blocks.php:85
-#: inc/class-short-drama.php:175
+#: inc/class-short-drama.php:176
 #, php-format
 msgid "Episode %1$d"
 msgstr ""
@@ -1033,11 +1351,43 @@ msgid "Family"
 msgstr ""
 
 #: inc/class-short-drama-catalog.php:9
-msgid "Documentary"
+msgid "Music"
 msgstr ""
 
-#: inc/class-short-drama-catalog.php:48
-msgid "Genres (up to four)"
+#: inc/class-short-drama-catalog.php:9
+msgid "Nature"
+msgstr ""
+
+#: inc/class-short-drama-catalog.php:9
+msgid "History"
+msgstr ""
+
+#: inc/class-short-drama-catalog.php:9
+msgid "Science"
+msgstr ""
+
+#: inc/class-short-drama-catalog.php:9
+msgid "Sports"
+msgstr ""
+
+#: inc/class-short-drama-catalog.php:9
+msgid "Learning"
+msgstr ""
+
+#: inc/class-short-drama-catalog.php:9
+msgid "Fitness"
+msgstr ""
+
+#: inc/class-short-drama-catalog.php:9
+msgid "Faith"
+msgstr ""
+
+#: inc/class-short-drama-catalog.php:9
+msgid "Food"
+msgstr ""
+
+#: inc/class-short-drama-catalog.php:9
+msgid "Gaming"
 msgstr ""
 
 #: inc/class-short-drama-catalog.php:50
@@ -1050,8 +1400,8 @@ msgid "Start a season here (optional title)"
 msgstr ""
 
 #: inc/class-short-drama-catalog.php:58
-#: inc/class-short-drama.php:168
-#: video-share-vod.php:1687
+#: inc/class-short-drama.php:169
+#: video-share-vod.php:1689
 msgid "Episodes"
 msgstr ""
 
@@ -1408,7 +1758,7 @@ msgid "Short Drama watch progress is off until a signed-in viewer enables it. Th
 msgstr ""
 
 #: inc/class-short-drama.php:17
-#: inc/class-short-drama.php:232
+#: inc/class-short-drama.php:233
 #: inc/class-workflow-ui.php:25
 #: interface/short-drama-blocks.js:63
 #: interface/short-drama-blocks.js:83
@@ -1416,7 +1766,7 @@ msgid "Short Drama series"
 msgstr ""
 
 #: inc/class-short-drama.php:17
-#: inc/class-site-setup.php:22
+#: inc/class-site-setup.php:23
 msgid "Short Drama"
 msgstr ""
 
@@ -1476,220 +1826,210 @@ msgid "Browse series"
 msgstr ""
 
 #. translators: %1$d: Current episode position; %2$d: Total episodes in the series.
-#: inc/class-short-drama.php:152
+#: inc/class-short-drama.php:153
 #, php-format
 msgid "Episode %1$d of %2$d"
 msgstr ""
 
-#: inc/class-short-drama.php:156
+#: inc/class-short-drama.php:157
 msgid "This episode needs access or is not available yet."
 msgstr ""
 
-#: inc/class-short-drama.php:157
+#: inc/class-short-drama.php:158
 msgid "Review episode access and any purchase options"
 msgstr ""
 
-#: inc/class-short-drama.php:159
+#: inc/class-short-drama.php:160
 msgid "Swipe left for the next episode or right for the previous episode. You can also use the arrow keys here or the links below."
 msgstr ""
 
-#: inc/class-short-drama.php:159
+#: inc/class-short-drama.php:160
 msgid "Episode navigation"
 msgstr ""
 
-#: inc/class-short-drama.php:162
+#: inc/class-short-drama.php:163
 msgid "Previous episode"
 msgstr ""
 
-#: inc/class-short-drama.php:162
+#: inc/class-short-drama.php:163
 msgid "Next episode"
 msgstr ""
 
-#: inc/class-short-drama.php:166
+#: inc/class-short-drama.php:167
 msgid "Rate or review this episode"
 msgstr ""
 
-#: inc/class-short-drama.php:176
+#: inc/class-short-drama.php:177
 #: interface/short-drama-blocks.js:47
 msgid "Access required or unavailable"
 msgstr ""
 
-#: inc/class-short-drama.php:200
+#: inc/class-short-drama.php:201
 msgid "Choose an available genre and series search."
 msgstr ""
 
-#: inc/class-short-drama.php:201
-#: inc/class-site-setup.php:22
+#: inc/class-short-drama.php:202
+#: inc/class-site-setup.php:23
 msgid "Short drama series"
 msgstr ""
 
-#: inc/class-short-drama.php:201
+#: inc/class-short-drama.php:202
 msgid "Choose a story, explore its seasons and pick an episode. Sign in to optionally remember your place across visits."
 msgstr ""
 
-#: inc/class-short-drama.php:203
+#: inc/class-short-drama.php:204
 msgid "Search series"
 msgstr ""
 
-#: inc/class-short-drama.php:203
-#: interface/short-drama-blocks.js:75
-msgid "Genre"
-msgstr ""
-
-#: inc/class-short-drama.php:203
-#: interface/short-drama-blocks.js:73
-msgid "All genres"
-msgstr ""
-
-#: inc/class-short-drama.php:205
+#: inc/class-short-drama.php:206
 msgid "Find series"
 msgstr ""
 
-#: inc/class-short-drama.php:205
+#: inc/class-short-drama.php:206
 msgid "Reset filters"
 msgstr ""
 
-#: inc/class-short-drama.php:211
+#: inc/class-short-drama.php:212
 msgid "Continue watching"
 msgstr ""
 
-#: inc/class-short-drama.php:213
+#: inc/class-short-drama.php:214
 msgid "No public series on this page yet."
 msgstr ""
 
-#: inc/class-short-drama.php:213
+#: inc/class-short-drama.php:214
 msgid "Try a different title or genre, or check another page."
 msgstr ""
 
-#: inc/class-short-drama.php:214
+#: inc/class-short-drama.php:215
 msgid "Series pages"
 msgstr ""
 
-#: inc/class-short-drama.php:217
+#: inc/class-short-drama.php:218
 #: interface/short-drama-blocks.js:66
 msgid "Previous series"
 msgstr ""
 
-#: inc/class-short-drama.php:217
+#: inc/class-short-drama.php:218
 #: interface/short-drama-blocks.js:66
 msgid "More series"
 msgstr ""
 
-#: inc/class-short-drama.php:223
+#: inc/class-short-drama.php:224
 msgid "You cannot manage Short Drama series."
 msgstr ""
 
-#: inc/class-short-drama.php:232
+#: inc/class-short-drama.php:233
 msgid "Turn a playlist into an ordered story. Add its videos first, arrange episodes and seasons, then review optional prices and place the series on a page."
 msgstr ""
 
-#: inc/class-short-drama.php:235
+#: inc/class-short-drama.php:236
 msgid "Series order and visibility saved."
 msgstr ""
 
-#: inc/class-short-drama.php:238
+#: inc/class-short-drama.php:239
 msgid "Create or edit native playlists"
 msgstr ""
 
-#: inc/class-short-drama.php:238
+#: inc/class-short-drama.php:239
 msgid "Assign videos to playlists"
 msgstr ""
 
-#: inc/class-short-drama.php:241
+#: inc/class-short-drama.php:242
 msgid "1. Episodes and seasons"
 msgstr ""
 
-#: inc/class-short-drama.php:241
+#: inc/class-short-drama.php:242
 msgid "2. Optional prices"
 msgstr ""
 
-#: inc/class-short-drama.php:241
+#: inc/class-short-drama.php:242
 msgid "3. Add to a page"
 msgstr ""
 
-#: inc/class-short-drama.php:242
+#: inc/class-short-drama.php:243
 msgid "Listed in the public catalog"
 msgstr ""
 
-#: inc/class-short-drama.php:242
+#: inc/class-short-drama.php:243
 msgid "Unlisted series"
 msgstr ""
 
-#: inc/class-short-drama.php:242
+#: inc/class-short-drama.php:243
 msgid "Episode access is checked separately."
 msgstr ""
 
-#: inc/class-short-drama.php:246
+#: inc/class-short-drama.php:247
 msgid "Save at least one episode in the first step before reviewing prices."
 msgstr ""
 
-#: inc/class-short-drama.php:249
+#: inc/class-short-drama.php:250
 msgid "Show your story and help visitors discover it"
 msgstr ""
 
-#: inc/class-short-drama.php:249
+#: inc/class-short-drama.php:250
 msgid "In the WordPress page editor, insert Short Drama Series and choose this playlist. Insert Short Drama Discovery for a searchable catalog. Save a draft first to load its read-only previews."
 msgstr ""
 
-#: inc/class-short-drama.php:249
+#: inc/class-short-drama.php:250
 msgid "Review the public series name and introduction in the native playlist editor. Then select public catalog visibility in the first step. Each episode keeps its publication, password, membership and purchase rules."
 msgstr ""
 
-#: inc/class-short-drama.php:249
+#: inc/class-short-drama.php:250
 msgid "Open starter pages"
 msgstr ""
 
-#: inc/class-short-drama.php:249
+#: inc/class-short-drama.php:250
 msgid "Use a shortcode instead of a block"
 msgstr ""
 
-#: inc/class-short-drama.php:249
+#: inc/class-short-drama.php:250
 msgid "The series shortcode shows this story. The shortcode without a series shows discovery. Preview playback on the published page as a visitor and an intended member."
 msgstr ""
 
-#: inc/class-short-drama.php:249
+#: inc/class-short-drama.php:250
 msgid "Switch to another playlist"
 msgstr ""
 
-#: inc/class-short-drama.php:253
+#: inc/class-short-drama.php:254
 msgid "Choose a playlist"
 msgstr ""
 
-#: inc/class-short-drama.php:253
+#: inc/class-short-drama.php:254
 msgid "Create a playlist for each story, then assign videos to it in Manage videos. Empty playlists appear here too; add videos before saving episode order."
 msgstr ""
 
-#: inc/class-short-drama.php:253
+#: inc/class-short-drama.php:254
 msgid "Search playlists"
 msgstr ""
 
-#: inc/class-short-drama.php:253
+#: inc/class-short-drama.php:254
 #: inc/shortcodes.php:678
 #: inc/shortcodes.php:2425
 msgid "Search"
 msgstr ""
 
-#: inc/class-short-drama.php:258
+#: inc/class-short-drama.php:259
 msgid "Series configured"
 msgstr ""
 
-#: inc/class-short-drama.php:258
+#: inc/class-short-drama.php:259
 msgid "Ready to arrange"
 msgstr ""
 
-#: inc/class-short-drama.php:260
+#: inc/class-short-drama.php:261
 msgid "No editable playlists found. Create a playlist or try another search."
 msgstr ""
 
-#: inc/class-short-drama.php:262
+#: inc/class-short-drama.php:263
 msgid "Previous playlists"
 msgstr ""
 
-#: inc/class-short-drama.php:262
+#: inc/class-short-drama.php:263
 msgid "More playlists"
 msgstr ""
 
-#: inc/class-short-drama.php:263
+#: inc/class-short-drama.php:264
 msgid "Up to 200 episodes and 24 season headings per series. Save episode changes before reviewing prices. Switching sections retains unsaved form values; switching playlists or leaving the page does not."
 msgstr ""
 
@@ -1707,351 +2047,371 @@ msgid "Choose a video site type and review its starter pages."
 msgstr ""
 
 #: inc/class-site-setup.php:21
+msgid "OTT Streaming Service"
+msgstr ""
+
+#: inc/class-site-setup.php:21
+msgid "Movies, series, documentaries and concerts with optional catalog filters, watchlists and discovery."
+msgstr ""
+
+#: inc/class-site-setup.php:21
+msgid "Streaming catalog"
+msgstr ""
+
+#: inc/class-site-setup.php:22
 msgid "Generic Video Site"
 msgstr ""
 
-#: inc/class-site-setup.php:21
+#: inc/class-site-setup.php:22
 msgid "A searchable video library for a publisher or community."
 msgstr ""
 
-#: inc/class-site-setup.php:21
+#: inc/class-site-setup.php:22
 #: interface/video-blocks.js:16
 msgid "Video library"
 msgstr ""
 
-#: inc/class-site-setup.php:22
+#: inc/class-site-setup.php:23
 msgid "Ordered episodic stories with a portrait player and episode navigation."
 msgstr ""
 
-#: inc/class-site-setup.php:23
+#: inc/class-site-setup.php:24
 msgid "Creator Memberships"
 msgstr ""
 
-#: inc/class-site-setup.php:23
+#: inc/class-site-setup.php:24
 msgid "Creator videos with optional MicroPayments offers configured separately."
 msgstr ""
 
-#: inc/class-site-setup.php:23
+#: inc/class-site-setup.php:24
 msgid "Creator videos"
 msgstr ""
 
-#: inc/class-site-setup.php:24
+#: inc/class-site-setup.php:25
 msgid "Education and Tutorials"
 msgstr ""
 
-#: inc/class-site-setup.php:24
+#: inc/class-site-setup.php:25
 msgid "A lesson library organized with playlists; formal courses need an LMS."
 msgstr ""
 
-#: inc/class-site-setup.php:24
+#: inc/class-site-setup.php:25
 msgid "Video lessons"
 msgstr ""
 
-#: inc/class-site-setup.php:25
+#: inc/class-site-setup.php:26
 msgid "Fitness and Wellness"
 msgstr ""
 
-#: inc/class-site-setup.php:25
+#: inc/class-site-setup.php:26
 msgid "On-demand sessions grouped into programs using playlists."
 msgstr ""
 
-#: inc/class-site-setup.php:25
+#: inc/class-site-setup.php:26
 msgid "On-demand sessions"
 msgstr ""
 
-#: inc/class-site-setup.php:26
+#: inc/class-site-setup.php:27
 msgid "Faith and Community"
 msgstr ""
 
-#: inc/class-site-setup.php:26
+#: inc/class-site-setup.php:27
 msgid "Sermons, community talks and recorded events."
 msgstr ""
 
-#: inc/class-site-setup.php:26
+#: inc/class-site-setup.php:27
 msgid "Community video library"
 msgstr ""
 
-#: inc/class-site-setup.php:27
+#: inc/class-site-setup.php:28
 msgid "Films and Documentaries"
 msgstr ""
 
-#: inc/class-site-setup.php:27
+#: inc/class-site-setup.php:28
 msgid "A curated film catalog with collections for genres, festivals or directors."
 msgstr ""
 
-#: inc/class-site-setup.php:27
+#: inc/class-site-setup.php:28
 msgid "Films and documentaries"
 msgstr ""
 
-#: inc/class-site-setup.php:28
+#: inc/class-site-setup.php:29
 msgid "Video Podcasts and Interviews"
 msgstr ""
 
-#: inc/class-site-setup.php:28
+#: inc/class-site-setup.php:29
 msgid "A feed of recorded conversations grouped into show playlists."
 msgstr ""
 
-#: inc/class-site-setup.php:28
+#: inc/class-site-setup.php:29
 msgid "Video podcasts and interviews"
 msgstr ""
 
-#: inc/class-site-setup.php:29
+#: inc/class-site-setup.php:30
 msgid "Cooking and Practical Skills"
 msgstr ""
 
-#: inc/class-site-setup.php:29
+#: inc/class-site-setup.php:30
 msgid "Demonstrations and step-by-step videos grouped by topic or skill."
 msgstr ""
 
-#: inc/class-site-setup.php:29
+#: inc/class-site-setup.php:30
 msgid "Cooking and practical skills"
 msgstr ""
 
-#: inc/class-site-setup.php:30
+#: inc/class-site-setup.php:31
 msgid "Music and Performances"
 msgstr ""
 
-#: inc/class-site-setup.php:30
+#: inc/class-site-setup.php:31
 msgid "Performances, sessions and music lessons organized into playlists."
 msgstr ""
 
-#: inc/class-site-setup.php:30
+#: inc/class-site-setup.php:31
 msgid "Music and performances"
 msgstr ""
 
-#: inc/class-site-setup.php:31
+#: inc/class-site-setup.php:32
 msgid "Gaming and Esports"
 msgstr ""
 
-#: inc/class-site-setup.php:31
+#: inc/class-site-setup.php:32
 msgid "Gameplay, highlights and replay playlists; live broadcasts need a streaming plugin."
 msgstr ""
 
-#: inc/class-site-setup.php:31
+#: inc/class-site-setup.php:32
 msgid "Replays and highlights"
 msgstr ""
 
-#: inc/class-site-setup.php:38
+#: inc/class-site-setup.php:39
 msgid "Setup could not be saved. Reload this screen and review the current choices and page permissions."
 msgstr ""
 
-#: inc/class-site-setup.php:44
+#: inc/class-site-setup.php:45
 msgid "My video processing"
 msgstr ""
 
-#: inc/class-site-setup.php:46
+#: inc/class-site-setup.php:47
 msgid "Upload a video"
 msgstr ""
 
-#: inc/class-site-setup.php:97
+#: inc/class-site-setup.php:102
 msgid "Edit page"
 msgstr ""
 
-#: inc/class-site-setup.php:97
+#: inc/class-site-setup.php:102
 msgid "Preview page"
 msgstr ""
 
-#: inc/class-site-setup.php:99
+#: inc/class-site-setup.php:104
 msgid "No retained starter pages yet. Choose a site type and review its drafts in the first step."
 msgstr ""
 
-#: inc/class-site-setup.php:104
-msgid "Create topic playlists, upload a sample video and check the catalog search as a visitor."
-msgstr ""
-
-#: inc/class-site-setup.php:105
-msgid "Create a playlist for each series, arrange episodes and season headings, choose genres, then review optional first-N-free prices and test a paid viewer."
-msgstr ""
-
-#: inc/class-site-setup.php:106
-msgid "Review creator upload permissions, organize creator playlists and configure optional MicroPayments content offers separately."
-msgstr ""
-
-#: inc/class-site-setup.php:107
-msgid "Create a playlist for each subject or lesson sequence. Add a separate LMS when you need enrollment, quizzes or certificates."
-msgstr ""
-
-#: inc/class-site-setup.php:108
-msgid "Create playlists for programs or session types and label intensity and equipment in each video description."
-msgstr ""
-
 #: inc/class-site-setup.php:109
-msgid "Group recordings by community, speaker or event and review publication and audience permissions."
+msgid "Enable reviewed catalog features in Catalog and discovery. Add movies, documentaries and concerts in the native video editor, set age guidance and genres, arrange episodic playlists in Short Drama, then test the catalog and private library as a viewer."
 msgstr ""
 
 #: inc/class-site-setup.php:110
-msgid "Group replays by game or tournament. Configure a separate live-video integration for future broadcasts."
+msgid "Create topic playlists, upload a sample video and check the catalog search as a visitor."
 msgstr ""
 
 #: inc/class-site-setup.php:111
-msgid "Group films by genre, festival or director. Check distribution rights and review any native content price before publication."
+msgid "Create a playlist for each series, arrange episodes and season headings, choose genres, then review optional first-N-free prices and test a paid viewer."
 msgstr ""
 
 #: inc/class-site-setup.php:112
-msgid "Create a playlist for each show and include guests and topics in episode descriptions. This recipe provides video listings; it does not create an audio RSS feed."
+msgid "Review creator upload permissions, organize creator playlists and configure optional MicroPayments content offers separately."
 msgstr ""
 
 #: inc/class-site-setup.php:113
-msgid "Group demonstrations by cuisine, skill or project and include ingredients, equipment and steps in each description."
+msgid "Create a playlist for each subject or lesson sequence. Add a separate LMS when you need enrollment, quizzes or certificates."
 msgstr ""
 
 #: inc/class-site-setup.php:114
+msgid "Create playlists for programs or session types and label intensity and equipment in each video description."
+msgstr ""
+
+#: inc/class-site-setup.php:115
+msgid "Group recordings by community, speaker or event and review publication and audience permissions."
+msgstr ""
+
+#: inc/class-site-setup.php:116
+msgid "Group replays by game or tournament. Configure a separate live-video integration for future broadcasts."
+msgstr ""
+
+#: inc/class-site-setup.php:117
+msgid "Group films by genre, festival or director. Check distribution rights and review any native content price before publication."
+msgstr ""
+
+#: inc/class-site-setup.php:118
+msgid "Create a playlist for each show and include guests and topics in episode descriptions. This recipe provides video listings; it does not create an audio RSS feed."
+msgstr ""
+
+#: inc/class-site-setup.php:119
+msgid "Group demonstrations by cuisine, skill or project and include ingredients, equipment and steps in each description."
+msgstr ""
+
+#: inc/class-site-setup.php:120
 msgid "Group performances or lessons by artist, instrument or event and check the rights for every recording."
 msgstr ""
 
-#: inc/class-site-setup.php:116
+#: inc/class-site-setup.php:122
 msgid "Launch checklist"
 msgstr ""
 
-#: inc/class-site-setup.php:116
+#: inc/class-site-setup.php:122
 msgid "Review upload permissions and create native playlists before adding content."
 msgstr ""
 
-#: inc/class-site-setup.php:116
+#: inc/class-site-setup.php:122
 msgid "Play a published sample as a visitor and as the intended member. Check any purchase options on the native video page."
 msgstr ""
 
-#: inc/class-site-setup.php:116
+#: inc/class-site-setup.php:122
 msgid "Review starter drafts, publish when ready and add their links to your menus."
 msgstr ""
 
-#: inc/class-site-setup.php:116
+#: inc/class-site-setup.php:122
 msgid "Review MicroPayments setup"
 msgstr ""
 
-#: inc/class-site-setup.php:116
+#: inc/class-site-setup.php:122
 msgid "Review active theme"
 msgstr ""
 
-#: inc/class-site-setup.php:116
+#: inc/class-site-setup.php:122
 msgid "MicroPayments status:"
 msgstr ""
 
-#: inc/class-site-setup.php:116
+#: inc/class-site-setup.php:122
 msgid "Inactive"
 msgstr ""
 
-#: inc/class-site-setup.php:129
-msgid "Build your video site"
-msgstr ""
-
-#: inc/class-site-setup.php:129
-msgid "Choose a starting point, review the pages it creates, then add your content and launch. You can return to these steps at any time."
-msgstr ""
-
-#: inc/class-site-setup.php:131
-msgid "1. Choose a site type"
-msgstr ""
-
-#: inc/class-site-setup.php:131
-msgid "2. Review pages"
-msgstr ""
-
-#: inc/class-site-setup.php:131
-msgid "3. Launch checklist"
-msgstr ""
-
-#: inc/class-site-setup.php:133
-msgid "Site type saved. Starter pages are retained for native editing and publication."
-msgstr ""
-
-#: inc/class-site-setup.php:134
-msgid "Choose your starting point"
-msgstr ""
-
-#: inc/class-site-setup.php:134
-msgid "Each recipe suggests a listing style and creates only the starter drafts you review. Choose the closest fit; you can customize every page later."
+#: inc/class-site-setup.php:123
+msgid "Review optional catalog and library features"
 msgstr ""
 
 #: inc/class-site-setup.php:136
+msgid "Build your video site"
+msgstr ""
+
+#: inc/class-site-setup.php:136
+msgid "Choose a starting point, review the pages it creates, then add your content and launch. You can return to these steps at any time."
+msgstr ""
+
+#: inc/class-site-setup.php:138
+msgid "1. Choose a site type"
+msgstr ""
+
+#: inc/class-site-setup.php:138
+msgid "2. Review pages"
+msgstr ""
+
+#: inc/class-site-setup.php:138
+msgid "3. Launch checklist"
+msgstr ""
+
+#: inc/class-site-setup.php:140
+msgid "Site type saved. Starter pages are retained for native editing and publication."
+msgstr ""
+
+#: inc/class-site-setup.php:141
+msgid "Choose your starting point"
+msgstr ""
+
+#: inc/class-site-setup.php:141
+msgid "Each recipe suggests a listing style and creates only the starter drafts you review. Choose the closest fit; you can customize every page later."
+msgstr ""
+
+#: inc/class-site-setup.php:143
 msgid "No site type selected"
 msgstr ""
 
-#: inc/class-site-setup.php:137
+#: inc/class-site-setup.php:144
 msgid "Review setup"
 msgstr ""
 
-#: inc/class-site-setup.php:140
+#: inc/class-site-setup.php:147
 msgid "Retain existing page"
 msgstr ""
 
-#: inc/class-site-setup.php:140
+#: inc/class-site-setup.php:147
 msgid "Create draft page"
 msgstr ""
 
-#: inc/class-site-setup.php:142
+#: inc/class-site-setup.php:149
 msgid "Missing starter pages will be created as drafts. Existing pages, menus, homepage, roles, prices, access rules and provider settings are retained."
 msgstr ""
 
-#: inc/class-site-setup.php:145
+#: inc/class-site-setup.php:152
 msgid "Save reviewed site setup"
 msgstr ""
 
-#: inc/class-site-setup.php:151
+#: inc/class-site-setup.php:158
 msgid "Site type"
 msgstr ""
 
-#: inc/class-site-setup.php:156
+#: inc/class-site-setup.php:163
 msgid "Starter pages"
 msgstr ""
 
-#: inc/class-site-setup.php:156
+#: inc/class-site-setup.php:163
 msgid "Create missing starter pages as drafts"
 msgstr ""
 
-#: inc/class-site-setup.php:156
+#: inc/class-site-setup.php:163
 msgid "Include an upload page draft"
 msgstr ""
 
-#: inc/class-site-setup.php:156
+#: inc/class-site-setup.php:163
 msgid "The upload page uses your existing upload permissions. This choice does not enable contributions for new roles."
 msgstr ""
 
-#: inc/class-site-setup.php:157
+#: inc/class-site-setup.php:164
 msgid "Review starter pages"
 msgstr ""
 
-#: inc/class-site-setup.php:158
+#: inc/class-site-setup.php:165
 msgid "Edit, preview and publish your pages"
 msgstr ""
 
-#: inc/class-site-setup.php:158
+#: inc/class-site-setup.php:165
 msgid "Open each retained draft, check its text and blocks, then publish it in the WordPress editor. A draft preview does not test access for signed-out visitors."
 msgstr ""
 
-#: inc/class-site-setup.php:159
+#: inc/class-site-setup.php:166
 msgid "All pages"
 msgstr ""
 
-#: inc/class-site-setup.php:159
+#: inc/class-site-setup.php:166
 msgid "Add pages to navigation"
 msgstr ""
 
-#: inc/class-site-setup.php:159
+#: inc/class-site-setup.php:166
 msgid "Block themes manage navigation in Appearance → Editor. Set a homepage in Settings → Reading when ready. Setup never changes either automatically."
 msgstr ""
 
-#: inc/class-site-setup.php:163
+#: inc/class-site-setup.php:170
 msgid "Upload sample videos"
 msgstr ""
 
-#: inc/class-site-setup.php:163
+#: inc/class-site-setup.php:170
 msgid "Arrange Short Drama series"
 msgstr ""
 
-#: inc/class-site-setup.php:163
+#: inc/class-site-setup.php:170
 msgid "Review upload permissions"
 msgstr ""
 
-#: inc/class-site-setup.php:163
+#: inc/class-site-setup.php:170
 msgid "Review viewer access"
 msgstr ""
 
-#: inc/class-site-setup.php:163
+#: inc/class-site-setup.php:170
 msgid "How recipes and optional plugins work"
 msgstr ""
 
-#: inc/class-site-setup.php:163
+#: inc/class-site-setup.php:170
 msgid "Recipes provide page layouts, not courses, live streaming or an automatic payment setup. Video Share VOD works independently; configure optional MicroPayments offers and Rate Star reviews in their own settings. FansPaysite can style the same pages in light or dark mode."
 msgstr ""
 
@@ -2486,7 +2846,7 @@ msgstr ""
 #: inc/shortcodes.php:576
 #: inc/shortcodes.php:649
 #: inc/shortcodes.php:762
-#: video-share-vod.php:857
+#: video-share-vod.php:859
 msgid "Views"
 msgstr ""
 
@@ -2588,8 +2948,8 @@ msgstr ""
 
 #: inc/options.php:2024
 #: inc/options.php:2517
-#: video-share-vod.php:204
-#: video-share-vod.php:219
+#: video-share-vod.php:206
+#: video-share-vod.php:221
 msgid "TV Shows"
 msgstr ""
 
@@ -2869,13 +3229,13 @@ msgstr ""
 #: inc/shortcodes.php:582
 #: inc/shortcodes.php:587
 #: inc/shortcodes.php:653
-#: video-share-vod.php:861
+#: video-share-vod.php:863
 msgid "Rating"
 msgstr ""
 
 #: inc/options.php:3120
 #: inc/shortcodes.php:654
-#: video-share-vod.php:862
+#: video-share-vod.php:864
 msgid "Most Rated"
 msgstr ""
 
@@ -2883,7 +3243,7 @@ msgstr ""
 #: inc/shortcodes.php:584
 #: inc/shortcodes.php:589
 #: inc/shortcodes.php:655
-#: video-share-vod.php:863
+#: video-share-vod.php:865
 msgid "Rate Popularity"
 msgstr ""
 
@@ -3058,7 +3418,7 @@ msgstr ""
 
 #: inc/shortcodes.php:578
 #: inc/shortcodes.php:658
-#: video-share-vod.php:866
+#: video-share-vod.php:868
 msgid "Random"
 msgstr ""
 
@@ -3076,7 +3436,7 @@ msgstr ""
 #: inc/shortcodes.php:598
 #: inc/shortcodes.php:646
 #: inc/shortcodes.php:647
-#: video-share-vod.php:854
+#: video-share-vod.php:856
 msgid "Order By"
 msgstr ""
 
@@ -3258,8 +3618,8 @@ msgid "Reuse videos that already exist on the site. You can either add this chan
 msgstr ""
 
 #: inc/shortcodes.php:2163
-#: video-share-vod.php:111
-#: video-share-vod.php:125
+#: video-share-vod.php:113
+#: video-share-vod.php:127
 msgid "Videos"
 msgstr ""
 
@@ -3367,7 +3727,7 @@ msgid "Date"
 msgstr ""
 
 #: inc/shortcodes.php:2442
-#: video-share-vod.php:186
+#: video-share-vod.php:188
 msgid "Playlists"
 msgstr ""
 
@@ -3394,7 +3754,7 @@ msgstr ""
 #: inc/shortcodes.php:2657
 #: inc/shortcodes.php:2770
 #: inc/shortcodes.php:3175
-#: video-share-vod.php:3315
+#: video-share-vod.php:3317
 msgid "You do not have permissions to share videos!"
 msgstr ""
 
@@ -3404,8 +3764,8 @@ msgstr ""
 #: inc/shortcodes.php:2809
 #: inc/shortcodes.php:3213
 #: inc/shortcodes.php:3217
-#: video-share-vod.php:846
-#: video-share-vod.php:1610
+#: video-share-vod.php:848
+#: video-share-vod.php:1612
 msgid "Playlist"
 msgstr ""
 
@@ -3510,314 +3870,314 @@ msgstr ""
 msgid "We couldn't find any video that matched your query. Please try again."
 msgstr ""
 
-#: video-share-vod.php:109
+#: video-share-vod.php:111
 msgctxt "Post Type General Name"
 msgid "Videos"
 msgstr ""
 
-#: video-share-vod.php:110
+#: video-share-vod.php:112
 msgctxt "Post Type Singular Name"
 msgid "Video"
 msgstr ""
 
-#: video-share-vod.php:112
+#: video-share-vod.php:114
 msgid "Parent Video:"
 msgstr ""
 
-#: video-share-vod.php:113
+#: video-share-vod.php:115
 msgid "All Videos"
 msgstr ""
 
-#: video-share-vod.php:114
+#: video-share-vod.php:116
 msgid "View Video"
 msgstr ""
 
-#: video-share-vod.php:115
+#: video-share-vod.php:117
 msgid "Add New Video"
 msgstr ""
 
-#: video-share-vod.php:116
+#: video-share-vod.php:118
 msgid "New Video"
 msgstr ""
 
-#: video-share-vod.php:117
+#: video-share-vod.php:119
 msgid "Edit Video"
 msgstr ""
 
-#: video-share-vod.php:118
+#: video-share-vod.php:120
 msgid "Update Video"
 msgstr ""
 
-#: video-share-vod.php:119
+#: video-share-vod.php:121
 msgid "Search Videos"
 msgstr ""
 
-#: video-share-vod.php:120
+#: video-share-vod.php:122
 msgid "No Videos found"
 msgstr ""
 
-#: video-share-vod.php:121
+#: video-share-vod.php:123
 msgid "No Videos found in Trash"
 msgstr ""
 
-#: video-share-vod.php:124
+#: video-share-vod.php:126
 msgid "New video published"
 msgstr ""
 
 #. translators: 1: user display name, 2: video URL.
-#: video-share-vod.php:127
+#: video-share-vod.php:129
 #, php-format
 msgid "%1$s posted a new <a href=\"%2$s\">video</a>"
 msgstr ""
 
 #. translators: 1: user display name, 2: video URL, 3: site name.
-#: video-share-vod.php:129
+#: video-share-vod.php:131
 #, php-format
 msgid "%1$s posted a new <a href=\"%2$s\">video</a>, on the site %3$s"
 msgstr ""
 
-#: video-share-vod.php:134
+#: video-share-vod.php:136
 msgid "video"
 msgstr ""
 
-#: video-share-vod.php:135
+#: video-share-vod.php:137
 msgid "Video Videos"
 msgstr ""
 
-#: video-share-vod.php:176
+#: video-share-vod.php:178
 msgctxt "taxonomy general name"
 msgid "Playlists"
 msgstr ""
 
-#: video-share-vod.php:177
+#: video-share-vod.php:179
 msgctxt "taxonomy singular name"
 msgid "Playlist"
 msgstr ""
 
-#: video-share-vod.php:178
+#: video-share-vod.php:180
 msgid "Search Playlists"
 msgstr ""
 
-#: video-share-vod.php:179
+#: video-share-vod.php:181
 msgid "All Playlists"
 msgstr ""
 
-#: video-share-vod.php:180
+#: video-share-vod.php:182
 msgid "Parent Playlist"
 msgstr ""
 
-#: video-share-vod.php:181
+#: video-share-vod.php:183
 msgid "Parent Playlist:"
 msgstr ""
 
-#: video-share-vod.php:182
+#: video-share-vod.php:184
 msgid "Edit Playlist"
 msgstr ""
 
-#: video-share-vod.php:183
+#: video-share-vod.php:185
 msgid "Update Playlist"
 msgstr ""
 
-#: video-share-vod.php:184
+#: video-share-vod.php:186
 msgid "Add New Playlist"
 msgstr ""
 
-#: video-share-vod.php:185
+#: video-share-vod.php:187
 msgid "New Playlist Name"
 msgstr ""
 
-#: video-share-vod.php:202
+#: video-share-vod.php:204
 msgctxt "Post Type General Name"
 msgid "TV Shows"
 msgstr ""
 
-#: video-share-vod.php:203
+#: video-share-vod.php:205
 msgctxt "Post Type Singular Name"
 msgid "TV Show"
 msgstr ""
 
-#: video-share-vod.php:205
+#: video-share-vod.php:207
 msgid "Parent TV Show:"
 msgstr ""
 
-#: video-share-vod.php:206
+#: video-share-vod.php:208
 msgid "All TV Shows"
 msgstr ""
 
-#: video-share-vod.php:207
+#: video-share-vod.php:209
 msgid "View TV Show"
 msgstr ""
 
-#: video-share-vod.php:208
+#: video-share-vod.php:210
 msgid "Add New TV Show"
 msgstr ""
 
-#: video-share-vod.php:209
+#: video-share-vod.php:211
 msgid "New TV Show"
 msgstr ""
 
-#: video-share-vod.php:210
+#: video-share-vod.php:212
 msgid "Edit TV Show"
 msgstr ""
 
-#: video-share-vod.php:211
+#: video-share-vod.php:213
 msgid "Update TV Show"
 msgstr ""
 
-#: video-share-vod.php:212
+#: video-share-vod.php:214
 msgid "Search TV Show"
 msgstr ""
 
-#: video-share-vod.php:213
+#: video-share-vod.php:215
 msgid "No TV Shows found"
 msgstr ""
 
-#: video-share-vod.php:214
+#: video-share-vod.php:216
 msgid "No TV Shows found in Trash"
 msgstr ""
 
-#: video-share-vod.php:218
+#: video-share-vod.php:220
 msgid "TV show"
 msgstr ""
 
-#: video-share-vod.php:461
+#: video-share-vod.php:463
 msgid "Once every four minutes"
 msgstr ""
 
-#: video-share-vod.php:703
+#: video-share-vod.php:705
 msgid "VideoShareVOD Videos"
 msgstr ""
 
-#: video-share-vod.php:707
+#: video-share-vod.php:709
 msgid "List videos and updates using AJAX."
 msgstr ""
 
-#: video-share-vod.php:850
+#: video-share-vod.php:852
 #: interface/editor-search.js:22
 msgid "Category ID"
 msgstr ""
 
-#: video-share-vod.php:856
+#: video-share-vod.php:858
 msgid "Video Date"
 msgstr ""
 
-#: video-share-vod.php:858
+#: video-share-vod.php:860
 msgid "Recently Watched"
 msgstr ""
 
-#: video-share-vod.php:869
+#: video-share-vod.php:871
 msgid "Videos per Page"
 msgstr ""
 
-#: video-share-vod.php:873
+#: video-share-vod.php:875
 msgid "Videos per Row"
 msgstr ""
 
-#: video-share-vod.php:877
+#: video-share-vod.php:879
 msgid "Category Selector"
 msgstr ""
 
-#: video-share-vod.php:883
+#: video-share-vod.php:885
 msgid "Tags Selector"
 msgstr ""
 
-#: video-share-vod.php:889
+#: video-share-vod.php:891
 msgid "Name Selector"
 msgstr ""
 
-#: video-share-vod.php:895
+#: video-share-vod.php:897
 msgid "Order Selector"
 msgstr ""
 
-#: video-share-vod.php:901
+#: video-share-vod.php:903
 msgid "Page Selector"
 msgstr ""
 
-#: video-share-vod.php:907
+#: video-share-vod.php:909
 msgid "Unique List ID"
 msgstr ""
 
-#: video-share-vod.php:911
+#: video-share-vod.php:913
 msgid "Include CSS"
 msgstr ""
 
-#: video-share-vod.php:1252
+#: video-share-vod.php:1254
 msgid "Invalid upload request."
 msgstr ""
 
-#: video-share-vod.php:1333
+#: video-share-vod.php:1335
 msgid "Unable to store the uploaded video."
 msgstr ""
 
-#: video-share-vod.php:1569
+#: video-share-vod.php:1571
 msgid "Static Playground video sample"
 msgstr ""
 
-#: video-share-vod.php:1571
+#: video-share-vod.php:1573
 msgid "This card demonstrates the VOD directory with a supplied poster only. It intentionally does not contain a video file, start playback, run FFmpeg, or contact an external video service."
 msgstr ""
 
-#: video-share-vod.php:1572
+#: video-share-vod.php:1574
 msgid "Back to videos"
 msgstr ""
 
-#: video-share-vod.php:1602
+#: video-share-vod.php:1604
 msgid "Channel"
 msgstr ""
 
-#: video-share-vod.php:1605
+#: video-share-vod.php:1607
 msgid "Paid Channel Video"
 msgstr ""
 
-#: video-share-vod.php:1605
+#: video-share-vod.php:1607
 msgid "This video is only accessible after paying for channel:"
 msgstr ""
 
-#: video-share-vod.php:1605
+#: video-share-vod.php:1607
 msgid "Paid Video Preview"
 msgstr ""
 
-#: video-share-vod.php:1622
+#: video-share-vod.php:1624
 msgid "Video Views"
 msgstr ""
 
-#: video-share-vod.php:1628
+#: video-share-vod.php:1630
 msgid "My Review"
 msgstr ""
 
-#: video-share-vod.php:1634
+#: video-share-vod.php:1636
 msgid "Reviews"
 msgstr ""
 
-#: video-share-vod.php:1656
+#: video-share-vod.php:1658
 msgid "Channel Playlist"
 msgstr ""
 
-#: video-share-vod.php:2330
+#: video-share-vod.php:2332
 msgid "Video preparation is disabled in the plugin settings."
 msgstr ""
 
-#: video-share-vod.php:2637
+#: video-share-vod.php:2639
 msgid "posted a new video"
 msgstr ""
 
-#: video-share-vod.php:3032
+#: video-share-vod.php:3034
 msgid "Invalid import request."
 msgstr ""
 
-#: video-share-vod.php:3437
+#: video-share-vod.php:3439
 msgid "Video was submitted and is pending approval."
 msgstr ""
 
-#: video-share-vod.php:3440
+#: video-share-vod.php:3442
 msgid "Video was published"
 msgstr ""
 
-#: video-share-vod.php:3440
+#: video-share-vod.php:3442
 msgid "Snapshot, video info and thumbnail will be processed shortly."
 msgstr ""
 
-#: video-share-vod.php:3494
+#: video-share-vod.php:3496
 msgid "Video Post"
 msgstr ""
 

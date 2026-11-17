@@ -6,7 +6,7 @@ if ( ! defined( 'ABSPATH' ) ) { exit; }
 final class Short_Drama_Catalog {
 	const INDEX = '_vwvs_drama_genre_v1_';
 	public static function genres() {
-		return array( 'romance' => __( 'Romance', 'video-share-vod' ), 'drama' => __( 'Drama', 'video-share-vod' ), 'comedy' => __( 'Comedy', 'video-share-vod' ), 'thriller' => __( 'Thriller and Mystery', 'video-share-vod' ), 'fantasy' => __( 'Fantasy', 'video-share-vod' ), 'action' => __( 'Action', 'video-share-vod' ), 'family' => __( 'Family', 'video-share-vod' ), 'documentary' => __( 'Documentary', 'video-share-vod' ) );
+		return array( 'romance' => __( 'Romance', 'video-share-vod' ), 'drama' => __( 'Drama', 'video-share-vod' ), 'comedy' => __( 'Comedy', 'video-share-vod' ), 'thriller' => __( 'Thriller and Mystery', 'video-share-vod' ), 'fantasy' => __( 'Fantasy', 'video-share-vod' ), 'action' => __( 'Action', 'video-share-vod' ), 'family' => __( 'Family', 'video-share-vod' ), 'documentary' => __( 'Documentary', 'video-share-vod' ), 'music' => __( 'Music', 'video-share-vod' ), 'nature' => __( 'Nature', 'video-share-vod' ), 'history' => __( 'History', 'video-share-vod' ), 'science' => __( 'Science', 'video-share-vod' ), 'sports' => __( 'Sports', 'video-share-vod' ), 'learning' => __( 'Learning', 'video-share-vod' ), 'fitness' => __( 'Fitness', 'video-share-vod' ), 'faith' => __( 'Faith', 'video-share-vod' ), 'food' => __( 'Food', 'video-share-vod' ), 'gaming' => __( 'Gaming', 'video-share-vod' ) );
 	}
 	public static function valid( $record ) {
 		$genres = $record['genres'] ?? array(); $seasons = $record['seasons'] ?? array();

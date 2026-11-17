@@ -10,7 +10,7 @@ License URI: https://www.gnu.org/licenses/gpl-2.0.html
 Requires at least: 6.9
 Requires PHP: 8.2
 Tested up to: 7.1
-Stable tag: trunk
+Stable tag: 3.14.0
 
 Build your own video sharing site with uploads, playlists, responsive discovery, playback and optional membership integrations.
 
@@ -24,6 +24,7 @@ Self-hosting keeps your videos, audience data, branding, contribution policies a
 
 = Key features and benefits =
 
+* **Create an OTT streaming catalog:** bring movies, series, documentaries and concerts together with genre/type filters, publisher age guidance, private mixed watchlists, opt-in history, simple local suggestions and approximate recent-play trending. Enable shared discovery tools separately for other site recipes.
 * **Build episodic Short Drama sites:** organize seasons and genres, add series/discovery blocks and portrait playback, retain native access, and review optional first-N-free MicroPayments prices before applying them.
 * **Build a browsable video library:** organize videos with playlists, categories and tags; help viewers search, filter and sort the collection.
 * **Choose how videos are discovered:** Styled tiles, Cards, List, Creator feed and Justified rows support different viewing styles, with optional compact layout controls.
@@ -38,6 +39,7 @@ Self-hosting keeps your videos, audience data, branding, contribution policies a
 
 = Popular ways to use Video Share VOD =
 
+* **A streaming catalog:** organize a licensed mix of films, episodic stories, documentaries and concerts with reviewed OTT setup pages and optional personal discovery.
 * **A creator's video home:** combine a searchable library with clear previews, playlists and optional individual or membership access.
 * **A tutorial or resource collection:** organize recordings by topic so visitors can watch on demand and find related material.
 * **A contributor video community:** let authorized members upload videos while staff manage review and publishing.
@@ -107,6 +109,12 @@ This release is English-first and includes a current translation template, with 
 Use native editor blocks with presentation presets and category search. Find an editable video by title, check its approved public artwork, then test playback and viewer access separately. Existing native video IDs remain supported. Optional Site Manager tools read permitted publication guidance or prepare plain-text editorial suggestions for review. They cannot save, publish, approve or change access. Each plugin remains independently usable.
 
 
+= Optional OTT catalog =
+
+Choose the OTT Streaming Service recipe to review draft catalog and private-library pages. In Catalog and discovery, separately enable the catalog, mixed movie/series watchlist, optional private history, local tag/genre suggestions and approximate seven-day trending. These tools also work with other recipes. Set content type, publisher age guidance/advice and genres in each native video editor. Series use existing ordered playlists and the highest episode guidance; any unrated episode makes the series unrated.
+
+Publisher guidance is a browsing aid, not an official classification, parental lock or age verification. Numeric age filters exclude unrated items. Native access is rechecked for every rendered title. History is opt-in, site/account-scoped, bounded to 100 titles and clearable through its own controls and WordPress privacy tools. Trending counts approximate qualified remembered plays, not page loads or verified audience. Discovery considers the latest 200 videos and 100 series; use native search for older titles. Existing MicroPayments bookmarks and Short Drama progress have separate controls. No recommendation service receives this data.
+
 == Installation ==
 
 1. Install and activate Video Share VOD, then open **Video Share VOD > Site setup**.
@@ -125,8 +133,9 @@ Screenshots show authentic plugin interfaces with fictional demo content. Genera
 5. An unentitled visitor sees an access notice and an explicitly public promotional poster.
 6. Find a Short Drama series in the native editor and preview its seasons without loading media or changing purchases.
 7. Private poster and trailer review requires explicit, separate public-use approval.
-8. Native video sharing catalog with presentation presets. Fictional demo content, artwork and ratings.
-9. Guided site setup with eleven visual recipes, reviewed starter drafts, page editing and a launch checklist.
+8. OTT discovery for movies, series, documentaries and concerts with type, genre and publisher age-guidance filters. Fictional generated demo artwork; guidance is not official classification or parental control.
+9. Guided site setup with twelve visual recipes including OTT, reviewed starter drafts, page editing and a launch checklist.
+10. Private movie/series watchlists and explicitly enabled watch history, with clear controls to stop remembering or clear history. Fictional demo content.
 
 == Documentation ==
 * [Video Site Plugin Homepage](https://videosharevod.com)
@@ -281,6 +290,10 @@ With MicroPayments' matching reader-state integration, ordinary full HTML5 playe
 This adapter marks only the current video's full HTML5 player. Public samples, hover clips, embeds, arbitrary embedded media and ads/Video.js timelines are not registered for automatic position tracking. A server-generated marker binds the player to the matching private controls; it is not an access grant. Position data contains an opaque identity and seconds, not a media URL or path. Native playback/access and conversion jobs are unchanged; no recording or processing starts from this integration. VOD remains standalone when MicroPayments is absent or older.
 
 == Changelog ==
+
+= 3.14.0 =
+* Add the reviewed OTT streaming recipe, reusable catalog features, publisher age guidance, content types and genre filters.
+* Add a private mixed video/series watchlist, optional account history, local tag/genre suggestions and approximate seven-day remembered-play trending. Existing native access, purchases and progress remain authoritative.
 
 = 3.13.0 =
 * Add guided site-type cards and setup steps, focused episode/pricing/page tabs, explanatory labels and local pricing presets that still require exact administrator review.

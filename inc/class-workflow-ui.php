@@ -15,7 +15,7 @@ final class Workflow_UI {
 		wp_enqueue_script( 'vwvs-workflow', plugins_url( 'interface/workflow.js', $file ), array(), '3.13.0', true );
 	}
 	public static function icon( $key ) {
-		$icons = array( 'setup' => 'magic', 'pages' => 'file alternate outline', 'launch' => 'check circle', 'content' => 'video', 'series' => 'film', 'settings' => 'sliders horizontal', 'search' => 'search', 'play' => 'play', 'locked' => 'lock', 'previous' => 'arrow left', 'next' => 'arrow right', 'price' => 'coins', 'help' => 'info circle', 'upload' => 'upload', 'genres' => 'tags', 'education' => 'graduation cap', 'creators' => 'users', 'fitness' => 'heartbeat', 'faith' => 'hands helping', 'films' => 'film', 'podcasts' => 'microphone', 'cooking' => 'utensils', 'music' => 'music', 'gaming' => 'gamepad', 'generic' => 'th large', 'short_drama' => 'film' );
+		$icons = array( 'setup' => 'magic', 'pages' => 'file alternate outline', 'launch' => 'check circle', 'content' => 'video', 'series' => 'film', 'settings' => 'sliders horizontal', 'search' => 'search', 'play' => 'play', 'locked' => 'lock', 'previous' => 'arrow left', 'next' => 'arrow right', 'price' => 'coins', 'help' => 'info circle', 'upload' => 'upload', 'genres' => 'tags', 'education' => 'graduation cap', 'creators' => 'users', 'fitness' => 'heartbeat', 'faith' => 'hands helping', 'films' => 'film', 'podcasts' => 'microphone', 'cooking' => 'utensils', 'music' => 'music', 'gaming' => 'gamepad', 'ott' => 'tv', 'generic' => 'th large', 'short_drama' => 'film' );
 		return '<i class="' . esc_attr( $icons[ $key ] ?? 'info circle' ) . ' icon" aria-hidden="true"></i>';
 	}
 	public static function navigation( $current ) {

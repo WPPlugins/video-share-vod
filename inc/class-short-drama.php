@@ -148,6 +148,7 @@ final class Short_Drama {
 		if ( false === $index ) { return '<p>' . esc_html__( 'This episode is unavailable.', 'video-share-vod' ) . '</p>'; }
 		$post = self::episode( $current, $id ); $allowed = $post && ! \VWvideoShare::video_access_error( $post, self::options() );
 		$html = '<section class="vwvs-drama" data-vwvs-series="' . esc_attr( $id ) . '" data-vwvs-episode="' . esc_attr( $current ) . '"><header>' . ( '' === $atts['series'] ? '<p><a href="' . esc_url( remove_query_arg( array( 'vwvs_series', 'vwvs_episode' ), self::link( $id ) ) ) . '">' . Workflow_UI::icon( 'previous' ) . esc_html__( 'Browse series', 'video-share-vod' ) . '</a></p>' : '' ) . '<h2>' . esc_html( $term->name ) . '</h2>' . Short_Drama_Catalog::labels( $r ) . '<p>' . esc_html( wp_strip_all_tags( $term->description ) ) . '</p></header><div class="vwvs-drama-layout"><div><div class="vwvs-drama-stage">';
+		if ( OTT_Catalog::features()['watchlist'] ) { $html .= OTT_Library::button( 'series:' . $id ); }
 		/* translators: %1$d: Current episode position; %2$d: Total episodes in the series. */
 		$position_label = sprintf( __( 'Episode %1$d of %2$d', 'video-share-vod' ), $index + 1, count( $r['episodes'] ) );
 		$html .= '<p class="vwvs-drama-current">' . esc_html( $position_label ) . ( $allowed ? ' · ' . esc_html( get_the_title( $post ) ) : '' ) . '</p><div class="vwvs-drama-player">';

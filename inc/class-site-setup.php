@@ -18,6 +18,7 @@ final class Site_Setup {
 	/** Stable keys are saved; translated labels are only generated for the screen/preview. */
 	public static function recipes() {
 		return array(
+			'ott' => array( 'label' => __( 'OTT Streaming Service', 'video-share-vod' ), 'description' => __( 'Movies, series, documentaries and concerts with optional catalog filters, watchlists and discovery.', 'video-share-vod' ), 'layout' => 'grid', 'title' => __( 'Streaming catalog', 'video-share-vod' ) ),
 			'generic' => array( 'label' => __( 'Generic Video Site', 'video-share-vod' ), 'description' => __( 'A searchable video library for a publisher or community.', 'video-share-vod' ), 'layout' => 'grid', 'title' => __( 'Video library', 'video-share-vod' ) ),
 			'short_drama' => array( 'label' => __( 'Short Drama', 'video-share-vod' ), 'description' => __( 'Ordered episodic stories with a portrait player and episode navigation.', 'video-share-vod' ), 'layout' => 'grid', 'title' => __( 'Short drama series', 'video-share-vod' ) ),
 			'creators' => array( 'label' => __( 'Creator Memberships', 'video-share-vod' ), 'description' => __( 'Creator videos with optional MicroPayments offers configured separately.', 'video-share-vod' ), 'layout' => 'feed', 'title' => __( 'Creator videos', 'video-share-vod' ) ),
@@ -44,6 +45,10 @@ final class Site_Setup {
 			'processing' => array( 'title' => __( 'My video processing', 'video-share-vod' ), 'content' => '[videowhisper_video_status]' ),
 		);
 		if ( $upload ) { $pages['contribute'] = array( 'title' => __( 'Upload a video', 'video-share-vod' ), 'content' => '[videowhisper_upload]' ); }
+		if ( 'ott' === $mode ) {
+			$pages[ $mode . '_catalog' ]['content'] = '[videowhisper_ott]';
+			$pages['ott_library'] = array( 'title' => __( 'My watchlist and history', 'video-share-vod' ), 'content' => '[videowhisper_watchlist]' );
+		}
 		return $pages;
 	}
 	/** Preview is read-only. Save accepts only a signed, site/user-bound, short-lived preview. */
@@ -101,6 +106,7 @@ final class Site_Setup {
 	/** Recipe-specific next steps are guidance only, never silent role or commerce presets. */
 	private static function guidance( $mode ) {
 		$steps = array(
+			'ott' => __( 'Enable reviewed catalog features in Catalog and discovery. Add movies, documentaries and concerts in the native video editor, set age guidance and genres, arrange episodic playlists in Short Drama, then test the catalog and private library as a viewer.', 'video-share-vod' ),
 			'generic' => __( 'Create topic playlists, upload a sample video and check the catalog search as a visitor.', 'video-share-vod' ),
 			'short_drama' => __( 'Create a playlist for each series, arrange episodes and season headings, choose genres, then review optional first-N-free prices and test a paid viewer.', 'video-share-vod' ),
 			'creators' => __( 'Review creator upload permissions, organize creator playlists and configure optional MicroPayments content offers separately.', 'video-share-vod' ),
@@ -114,6 +120,7 @@ final class Site_Setup {
 			'music' => __( 'Group performances or lessons by artist, instrument or event and check the rights for every recording.', 'video-share-vod' ),
 		);
 		$html = '<section><h2>' . esc_html__( 'Launch checklist', 'video-share-vod' ) . '</h2><p>' . esc_html( $steps[ $mode ] ?? $steps['generic'] ) . '</p><ol><li>' . esc_html__( 'Review upload permissions and create native playlists before adding content.', 'video-share-vod' ) . '</li><li>' . esc_html__( 'Play a published sample as a visitor and as the intended member. Check any purchase options on the native video page.', 'video-share-vod' ) . '</li><li>' . esc_html__( 'Review starter drafts, publish when ready and add their links to your menus.', 'video-share-vod' ) . '</li></ol><p><a class="button" href="' . esc_url( admin_url( class_exists( '\VWpaidMembership' ) ? 'admin.php?page=paid-membership' : 'plugins.php' ) ) . '">' . esc_html__( 'Review MicroPayments setup', 'video-share-vod' ) . '</a> <a class="button" href="' . esc_url( admin_url( 'themes.php' ) ) . '">' . esc_html__( 'Review active theme', 'video-share-vod' ) . '</a></p><p>' . esc_html__( 'MicroPayments status:', 'video-share-vod' ) . ' ' . esc_html( class_exists( '\VWpaidMembership' ) ? __( 'Active', 'video-share-vod' ) : __( 'Inactive', 'video-share-vod' ) ) . '</p></section>';
+		$html .= '<p><a class="button" href="' . esc_url( admin_url( 'admin.php?page=vwvs-ott' ) ) . '">' . esc_html__( 'Review optional catalog and library features', 'video-share-vod' ) . '</a></p>';
 		return $html;
 	}
 
