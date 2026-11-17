@@ -42,11 +42,11 @@ final class Short_Drama {
 		$queue = array( $content ); $seen = array(); $count = 0;
 		while ( $queue ) {
 			$content = array_shift( $queue );
-			if ( has_shortcode( $content, 'videowhisper_short_drama' ) ) { return true; }
+			if ( has_shortcode( $content, 'videowhisper_short_drama' ) || has_shortcode( $content, 'videowhisper_ott' ) ) { return true; }
 			$blocks = parse_blocks( $content );
 			while ( $blocks ) {
 				$block = array_pop( $blocks );
-				if ( in_array( $block['blockName'], array( 'videowhisper/short-drama-series', 'videowhisper/short-drama-discovery' ), true ) ) { return true; }
+				if ( in_array( $block['blockName'], array( 'videowhisper/short-drama-series', 'videowhisper/short-drama-discovery', 'videowhisper/ott-catalog' ), true ) ) { return true; }
 				if ( ++$count > 200 ) { return true; } // Conservative cache exclusion on excessive nesting.
 				foreach ( $block['innerBlocks'] as $inner ) { $blocks[] = $inner; }
 				if ( 'core/block' === $block['blockName'] ) {

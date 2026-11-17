@@ -26,10 +26,11 @@ final class OTT_Library {
 	}
 	private static function return_url() {
 		$url = get_permalink() ?: home_url( '/' ); $args = array();
-		foreach ( array( 'ott_type', 'ott_age', 'ott_search', 'ott_genre', 'ott_sort', 'vwvs_series', 'vwvs_episode', 'vwvs_series_page', 'vwvs_drama_block' ) as $key ) {
+		foreach ( array( 'ott_type', 'ott_age', 'ott_search', 'ott_genre', 'ott_sort', 'ott_layout', 'ott_after', 'ott_before', 'vwvs_series', 'vwvs_episode', 'vwvs_series_page', 'vwvs_drama_block' ) as $key ) {
 			// phpcs:ignore WordPress.Security.NonceVerification.Recommended,WordPress.Security.ValidatedSanitizedInput -- Retain only bounded sanitized read-only navigation; destination handlers revalidate each filter.
 			$value = isset( $_GET[ $key ] ) && is_string( $_GET[ $key ] ) ? wp_unslash( $_GET[ $key ] ) : '';
-			if ( '' !== $value && strlen( $value ) <= 100 && sanitize_text_field( $value ) === $value ) { $args[ $key ] = rawurlencode( $value ); }
+			$limit = in_array( $key, array( 'ott_after', 'ott_before' ), true ) ? 129 : 100;
+			if ( '' !== $value && strlen( $value ) <= $limit && sanitize_text_field( $value ) === $value ) { $args[ $key ] = rawurlencode( $value ); }
 		}
 		return add_query_arg( $args, $url );
 	}

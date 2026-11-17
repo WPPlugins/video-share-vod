@@ -28,7 +28,7 @@ final class Video_Blocks {
 		if ( ! defined( 'DONOTCACHEPAGE' ) ) { define( 'DONOTCACHEPAGE', true ); }
 		nocache_headers();
 		\VWvideoShare::enqueueUI( array( 'button', 'dropdown', 'api', 'loader', 'icon', 'message', 'segment', 'card', 'header', 'rating', 'label', 'menu', 'form', 'input', 'grid', 'transition' ) );
-		wp_enqueue_style( 'vwvs-listings', plugins_url( 'interface/listings.css', dirname( __DIR__ ) . '/video-share-vod.php' ), array(), '3.11.0' );
+		Listing_Presentation::assets();
 	}
 	public static function attributes( $player = false ) {
 		if ( $player ) { return array( 'video' => array( 'type' => 'string', 'default' => '' ) ); }
@@ -43,7 +43,7 @@ final class Video_Blocks {
 		wp_set_script_translations( 'vwvs-editor-search', 'video-share-vod', dirname( __DIR__ ) . '/languages' );
 		wp_register_script( 'vwvs-video-blocks', plugins_url( 'interface/video-blocks.js', $file ), array( 'wp-blocks', 'wp-element', 'wp-block-editor', 'wp-components', 'wp-i18n', 'wp-server-side-render', 'wp-api-fetch', 'wp-data', 'vwvs-editor-search' ), '3.11.0', true );
 		wp_register_style( 'vwvs-block-ui', plugins_url( 'interface/semantic/semantic.min.css', $file ), array(), '2.8.8' );
-		wp_register_style( 'vwvs-block-listings', plugins_url( 'interface/listings.css', $file ), array(), '3.11.0' );
+		wp_register_style( 'vwvs-block-listings', plugins_url( 'interface/listings.css', $file ), array(), '3.15.0' );
 		wp_register_style( 'vwvs-video-blocks', plugins_url( 'interface/video-blocks.css', $file ), array(), '3.11.0' );
 		wp_add_inline_script( 'vwvs-video-blocks', 'window.vwvsVideoBlocks=' . wp_json_encode( array( 'listing' => self::attributes(), 'player' => self::attributes( true ) ), JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT ) . ';', 'before' );
 		wp_set_script_translations( 'vwvs-video-blocks', 'video-share-vod', dirname( __DIR__ ) . '/languages' );

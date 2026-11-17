@@ -10,7 +10,7 @@ License URI: https://www.gnu.org/licenses/gpl-2.0.html
 Requires at least: 6.9
 Requires PHP: 8.2
 Tested up to: 7.1
-Stable tag: 3.14.0
+Stable tag: 3.15.0
 
 Build your own video sharing site with uploads, playlists, responsive discovery, playback and optional membership integrations.
 
@@ -113,7 +113,13 @@ Use native editor blocks with presentation presets and category search. Find an 
 
 Choose the OTT Streaming Service recipe to review draft catalog and private-library pages. In Catalog and discovery, separately enable the catalog, mixed movie/series watchlist, optional private history, local tag/genre suggestions and approximate seven-day trending. These tools also work with other recipes. Set content type, publisher age guidance/advice and genres in each native video editor. Series use existing ordered playlists and the highest episode guidance; any unrated episode makes the series unrated.
 
-Publisher guidance is a browsing aid, not an official classification, parental lock or age verification. Numeric age filters exclude unrated items. Native access is rechecked for every rendered title. History is opt-in, site/account-scoped, bounded to 100 titles and clearable through its own controls and WordPress privacy tools. Trending counts approximate qualified remembered plays, not page loads or verified audience. Discovery considers the latest 200 videos and 100 series; use native search for older titles. Existing MicroPayments bookmarks and Short Drama progress have separate controls. No recommendation service receives this data.
+Publisher guidance is a browsing aid, not an official classification, parental lock or age verification. Numeric age filters exclude unrated items. Native access is rechecked for every rendered title. History is opt-in, site/account-scoped, bounded to 100 titles and clearable through its own controls and WordPress privacy tools. Trending counts approximate qualified remembered plays, not page loads or verified audience. A per-site derived index supports paginated discovery beyond the former initial catalog window. Existing catalogs prepare in bounded batches; initial results remain available while preparation completes. Every displayed title is checked against current native content and viewing permissions. Use Catalog and discovery to rebuild derived data after an importer bypasses native WordPress hooks. Existing MicroPayments bookmarks and Short Drama progress have separate controls. No recommendation service receives this data.
+
+= Streaming catalog editor block and layouts =
+
+Insert **Streaming catalog** in the page editor. Choose OTT showcase (Justified), Video library (Cards) or Compact collection, then save a layout, page size and optional visitor layout controls. Use one Streaming catalog per page; filters and pagination apply to that catalog. The preview explains the structure without loading private account data or media. Open the page as an intended viewer to check its actual catalog. Existing OTT shortcodes keep the Cards default; use `[videowhisper_ott layout="justified" perpage="24" select_layout="1"]` for an explicit alternative.
+
+Mixed video/series discovery uses the five native layouts, optional accessible rating summaries and current watchlist controls. Filters, layout links and previous/continue navigation work without JavaScript. Paging links are bound to the current site, viewer and filters; changed content or a different account may require starting again. A bounded permission scan can show an empty portion with a continue link when many candidates are unavailable. Derived index data contains source title/filter metadata and approximate daily counts, never purchase receipts, media paths or private history/watchlists. Suggestions read only the current viewer's available saved/history tokens locally.
 
 == Installation ==
 
@@ -133,9 +139,10 @@ Screenshots show authentic plugin interfaces with fictional demo content. Genera
 5. An unentitled visitor sees an access notice and an explicitly public promotional poster.
 6. Find a Short Drama series in the native editor and preview its seasons without loading media or changing purchases.
 7. Private poster and trailer review requires explicit, separate public-use approval.
-8. OTT discovery for movies, series, documentaries and concerts with type, genre and publisher age-guidance filters. Fictional generated demo artwork; guidance is not official classification or parental control.
+8. Paginated OTT discovery in Justified layout with type, genre, publisher age-guidance filters, native ratings and watchlist controls. Fictional generated demo artwork; guidance is not official classification or parental control.
 9. Guided site setup with twelve visual recipes including OTT, reviewed starter drafts, page editing and a launch checklist.
 10. Private movie/series watchlists and explicitly enabled watch history, with clear controls to stop remembering or clear history. Fictional demo content.
+11. Streaming catalog editor block with reusable presets, layout, page-size and visitor controls. Structural previews load no media or private viewer data.
 
 == Documentation ==
 * [Video Site Plugin Homepage](https://videosharevod.com)
@@ -155,16 +162,18 @@ For more details see Video Share VOD - Documentation menu after installing plugi
 == Demo ==
 [Live Video Site Demo](https://demo.videosharevod.com/)
 
+Use **Site setup** to explore twelve included recipes: Generic Video Site, Short Drama, OTT Streaming Service, Creator Memberships, Education and Tutorials, Fitness and Wellness, Faith and Community, Gaming and Esports, Films and Documentaries, Video Podcasts and Interviews, Cooking and Practical Skills, and Music and Performances. Each recipe offers reviewed starter drafts and a launch checklist. Recipes are included in this plugin; optional recording, ratings and payment providers have their own setup and requirements.
+
 
 == Frequently Asked Questions ==
 
 = Site setup and Short Drama =
 
-Open **Video Share VOD > Site setup** to choose Generic Video Site, Short Drama, Creator Memberships, Education and Tutorials, Fitness and Wellness, Faith and Community, Gaming and Esports, Films and Documentaries, Video Podcasts and Interviews, Cooking and Practical Skills, or Music and Performances. Review the recipe and optional starter pages before saving. An optional upload draft uses existing upload permissions. A recipe-specific launch checklist links the next setup steps. Missing pages are created as drafts; edit and publish them in WordPress when ready. Existing pages and their edits, menus, homepage, permissions, payment offers and provider settings are retained. Recipes choose page presentation; formal courses, live broadcasts and paid offers require their own optional integration setup.
+Open **Video Share VOD > Site setup** to choose any of the twelve included site recipes, including OTT Streaming Service. Review the recipe and optional starter pages before saving. An optional upload draft uses existing upload permissions. A recipe-specific launch checklist links the next setup steps. Missing pages are created as drafts; edit and publish them in WordPress when ready. Existing pages and their edits, menus, homepage, permissions, payment offers and provider settings are retained. Recipes choose page presentation; formal courses, live broadcasts and paid offers require their own optional integration setup.
 
 For Short Drama, upload/import videos and assign them to a native playlist. Open **Video Share VOD > Short Drama**, choose the playlist, search its videos by title, add episodes and use Move up, Move down or Remove to arrange up to 200 videos. An episode-ID field remains available without JavaScript. Choose up to four genres and add a season heading to the starting episode of each season (up to 24 headings). Headings move with that episode; the flat episode order and individual access rules remain authoritative. Explicitly choose whether the series name, introduction, seasons and genres appear publicly. The directory supports title search and genre filters. Add `[videowhisper_short_drama]` to a page for the series directory, or `[videowhisper_short_drama series="123"]` for a specific playlist. The portrait viewing frame contains the native player with previous/next links and an episode list. Swipe left for the next episode or right for the previous episode on the player area or gesture strip. The gesture strip also accepts arrow keys; native player controls and vertical page scrolling remain available. It preserves the media's aspect ratio; it does not crop or transcode landscape files into portrait video.
 
-Each episode retains its own publication, password, watch/playlist, membership and purchase checks. Hidden or locked episode titles and source URLs are not exposed in this viewer. Locked published episodes link to their native page for access and any existing MicroPayments purchase choices. No prices, free-episode grants or purchases are created by series setup. Episode changes reload the native page and recheck access. There is no automatic advance, cross-episode preload or first-N pricing assistant. Use a cache configuration that respects WordPress private/no-cache responses and test guest/member access before launch.
+Each episode retains its own publication, password, watch/playlist, membership and purchase checks. Hidden or locked episode titles and source URLs are not exposed in this viewer. Locked published episodes link to their native page for access and any existing MicroPayments purchase choices. No prices, free-episode grants or purchases are created by series setup. Episode changes reload the native page and recheck access. There is no automatic advance or cross-episode preload. For wallet prices, use the separate reviewed first-N-free pricing assistant described below. Use a cache configuration that respects WordPress private/no-cache responses and test guest/member access before launch.
 
 = Short Drama editor blocks =
 
@@ -290,6 +299,12 @@ With MicroPayments' matching reader-state integration, ordinary full HTML5 playe
 This adapter marks only the current video's full HTML5 player. Public samples, hover clips, embeds, arbitrary embedded media and ads/Video.js timelines are not registered for automatic position tracking. A server-generated marker binds the player to the matching private controls; it is not an access grant. Position data contains an opaque identity and seconds, not a media URL or path. Native playback/access and conversion jobs are unchanged; no recording or processing starts from this integration. VOD remains standalone when MicroPayments is absent or older.
 
 == Changelog ==
+
+= 3.15.0 =
+* Free: indexed mixed video/series discovery with bounded preparation and permission rechecks, filter-aware pagination, and administrator repair after bulk imports.
+* Free: Streaming catalog editor block with saved layout presets, native listing layouts, keyboard focus and compact metadata improvements.
+* Document all twelve included setup recipes; retain existing pages, access rules, purchases, expiry and private-library choices.
+
 
 = 3.14.0 =
 * Add the reviewed OTT streaming recipe, reusable catalog features, publisher age guidance, content types and genre filters.
@@ -546,6 +561,9 @@ This adapter marks only the current video's full HTML5 player. Public samples, h
 
 
 == Upgrade Notice ==
+
+= 3.15.0 =
+Paginated streaming discovery and saved catalog layouts. Preparation runs in bounded batches; existing content, purchases, expiry and viewing rules are retained.
 
 = 3.13.0 =
 Adds Short Drama setup, seasons/genres, editor blocks, optional watch progress and reviewed prices. Existing purchases and native access rules are retained. Test your intended viewers after upgrading.

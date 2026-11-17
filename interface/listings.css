@@ -43,6 +43,13 @@ html[data-theme=dark] .videowhisperVideos,body[data-theme=dark] .videowhisperVid
 @media(max-width:520px){.vwvs-layout-list .vwvs-preview{width:35%;min-width:90px}.vwvs-layout-selector.ui.buttons .button{padding:.7em .8em}.vwvs-listing-filters.ui.form input.videowhisperInput{width:130px}}
 @media(prefers-reduced-motion:reduce){.videowhisperVideos .videowhisperVideo{transition:none}}
 
+/* Native overlay metadata wraps as a group instead of colliding on portrait tiles. */
+.videowhisperVideos:is(.vwvs-layout-legacy,.vwvs-layout-justified) .vwvs-overlay-meta{position:absolute;inset-inline:0;bottom:0;z-index:11;display:flex;flex-wrap:wrap;align-items:center;gap:2px 8px;padding:5px;background:#111d;color:#fff;box-sizing:border-box}
+.videowhisperVideos .vwvs-overlay-meta :is(.videowhisperVideoDuration,.videowhisperVideoDate,.videowhisperVideoViews){position:static;inset:auto;margin:0;padding:0;background:none;color:inherit;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.videowhisperVideos:is(.vwvs-layout-legacy,.vwvs-layout-justified) .videowhisperVideo:has(.vwvs-overlay-meta) .videowhisperVideoRating{bottom:calc(var(--vwvs-meta-height,48px) + 4px)}
+.videowhisperVideos a:focus-visible,.vwvs-layout-selector :is(a,button):focus-visible{outline:3px solid #b57900;outline-offset:3px}
+.videowhisperVideos .videowhisperVideo:focus-within{overflow:visible;z-index:12}
+
 .videowhisperVideo .vwpm-availability-note{font-size:.86em;line-height:1.4;overflow-wrap:anywhere;color:inherit;margin-block:.6em;display:flex;gap:.35em;align-items:baseline}
 
 /* Live theme variables keep native search fields legible when the mode changes. */

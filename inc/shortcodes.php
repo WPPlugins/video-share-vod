@@ -690,7 +690,7 @@ jQuery(".ui.accordion").accordion({exclusive:false});
 			if ( $selectLayout ) {
 				echo '<nav class="ui tiny buttons vwvs-layout-selector" aria-label="' . esc_attr__( 'Layout', 'video-share-vod' ) . '">';
 				foreach ( self::listing_layouts() as $key => $label ) {
-					$layout_icons = array( 'legacy' => 'images', 'grid' => 'th large', 'list' => 'list', 'feed' => 'stream', 'justified' => 'align justify' );
+					$layout_icons = Listing_Presentation::icons();
 					echo '<button type="button" aria-label="' . esc_attr( $label ) . '" data-tooltip="' . esc_attr( $label ) . '" data-position="top center" class="ui button' . ( $layout === $key ? ' active' : '' ) . '" aria-pressed="' . ( $layout === $key ? 'true' : 'false' ) . '" onclick="' . esc_attr( self::listing_event( $id, self::listing_url( array( 'layout' => $key, 'p' => 0 ), $ajaxurlA ), __( 'Loading videos', 'video-share-vod' ) ) ) . '"><i class="' . esc_attr( $layout_icons[ $key ] ) . ' icon" aria-hidden="true"></i>' . esc_html( $label ) . '</button>';
 				}
 				echo '</nav>';
@@ -771,9 +771,11 @@ jQuery(".ui.accordion").accordion({exclusive:false});
 					}
 
 						echo '<a href="' . esc_url( get_permalink( $item->ID ) ) . '" title="' . esc_attr( $info ) . '"><div class="videowhisperVideoTitle">' . esc_html( $item->post_title ) . '</div></a>';
+						if ( $overlay ) { echo '<div class="vwvs-overlay-meta">'; }
 						echo '<div class="videowhisperVideoDuration">' . esc_html( $duration ) . '</div>';
 						echo '<div class="videowhisperVideoDate">' . esc_html( $age ) . '</div>';
 						echo '<div class="videowhisperVideoViews">' . esc_html( $views ) . '</div>';
+						if ( $overlay ) { echo '</div>'; }
 						echo '<div class="videowhisperVideoResolution">' . esc_html( $height ) . 'p</div>';
 					if ( ! $overlay && is_callable( array( '\\VideoWhisper\\PaidContent\\Membership_Availability', 'notice' ) ) ) { echo wp_kses_post( \VideoWhisper\PaidContent\Membership_Availability::notice( $item->ID ) ); }
 
@@ -2535,11 +2537,10 @@ jQuery(".ui.accordion").accordion({exclusive:false});
 			// rating: star reviews; menu/form/grid: sidebar filter menu; transition: dropdown/rating animations.
 			self::enqueueUI( [ 'button', 'dropdown', 'api', 'loader', 'icon', 'message', 'segment', 'card', 'header', 'rating', 'label', 'menu', 'form', 'input', 'grid', 'transition' ] );
 
-			wp_enqueue_style( 'vwvs-listings', plugins_url( 'interface/listings.css', dirname( __DIR__ ) . '/video-share-vod.php' ), array(), '3.9.2' );
+			Listing_Presentation::assets();
 			$category_deps = array( 'jquery' );
 			foreach ( array( 'semantic', 'semantic-dropdown', 'semantic-api' ) as $handle ) { if ( wp_script_is( $handle, 'registered' ) ) { $category_deps[] = $handle; } }
 			wp_enqueue_script( 'vwvs-category-search', plugins_url( 'interface/category-search.js', dirname( __DIR__ ) . '/video-share-vod.php' ), $category_deps, '3.11.0', true );
-			wp_enqueue_script( 'vwvs-listings', plugins_url( 'interface/listings.js', dirname( __DIR__ ) . '/video-share-vod.php' ), array( 'vwvs-category-search' ), '3.11.0', true );
 			if ( ! empty( $options['rateStarReview'] ) && is_callable( array( '\\VWrateStarReview', 'enqueue_listing_assets' ) ) ) { \VWrateStarReview::enqueue_listing_assets(); }
 
 			// Generate fresh nonce for this request
