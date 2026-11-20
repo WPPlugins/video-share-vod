@@ -3,7 +3,7 @@
 Plugin Name: Video Share VOD - Turnkey Video Site Builder Script
 Plugin URI: https://videosharevod.com
 Description: Build a complete video sharing site for one creator or many contributors, with uploads, playlists, review, discovery and native playback.
-Version: 3.15.0
+Version: 3.15.1
 Requires at least: 6.9
 Author: VideoWhisper.com
 Author URI: https://videowhisper.com/
@@ -18,6 +18,24 @@ License URI: https://www.gnu.org/licenses/gpl-2.0.html
 if ( ! defined( 'ABSPATH' ) ) {
 	exit; // Exit if accessed directly
 }
+
+// The optional CRM companion provides the connection. The native entry is local.
+require_once __DIR__ . '/inc/class-videowhisper-connect-entry.php';
+\VideoWhisper_Connect_Entry_V1::register(
+	'video-share-vod',
+	'admin.php?page=video-share&tab=connect',
+	__FILE__,
+	static function () {
+		return array(
+			'notice'  => __( 'Video Share VOD: Connect for easier support and check for an eligible Pro trial.', 'video-share-vod' ),
+			'connect' => __( 'Open Connect', 'video-share-vod' ),
+			'day'     => __( 'Remind me tomorrow', 'video-share-vod' ),
+			'week'    => __( 'Remind me in a week', 'video-share-vod' ),
+			'forever' => __( 'Dismiss permanently', 'video-share-vod' ),
+		);
+	}
+);
+
 
 require_once __DIR__ . '/inc/class-site-plans-v1.php';
 require_once plugin_dir_path( __FILE__ ) . '/inc/class-private-origin-v1.php';

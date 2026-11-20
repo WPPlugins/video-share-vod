@@ -10,7 +10,7 @@ License URI: https://www.gnu.org/licenses/gpl-2.0.html
 Requires at least: 6.9
 Requires PHP: 8.2
 Tested up to: 7.1
-Stable tag: 3.15.0
+Stable tag: 3.15.1
 
 Build your own video sharing site with uploads, playlists, responsive discovery, playback and optional membership integrations.
 
@@ -95,6 +95,14 @@ The VAST option contacts the administrator-configured advertising endpoint from 
 
 Bundled UI/player scripts and fonts load locally. Fomantic's remote Twemoji image mappings use native Unicode glyphs instead, so selecting an emoji or flag does not request a third-party image. Native glyph appearance varies by platform. Source/build/license references are in interface/semantic/SOURCE.txt and video-js/SOURCE.txt.
 
+
+= Optional VideoWhisper support connection =
+
+Open **Video Share VOD → Connect** for setup. With the separately installed [VideoWhisper CRM Connection companion](https://consult.videowhisper.com/crm-connection/), an administrator can opt in to connect this site. The connection can prefill the website and product in support requests and provide shortcuts to previous conversations after CRM sign-in. The video library and publishing features remain available without this connection.
+
+The companion sends the site URL, product identifier, submitted contact name and email, and the emailed verification code to [VideoWhisper CRM](https://consult.videowhisper.com/) after you consent. Later requests use a limited site credential to refresh status, verify the site, accept an offer you approve, or disconnect. VideoWhisper may request a signed response from the site to verify ownership. The connection does not send site media or content. Disconnect from the Connect tab to stop future status requests. The CRM retains service records under its [Privacy Policy](https://www.videowhisper.com/view.php?p=Privacy+Policy) and [Terms of Use](https://www.videowhisper.com/view.php?p=Terms+of+Use).
+
+VideoWhisper may offer eligible sites time-limited access to separate services or add-ons. The offer shows its availability, duration and what happens at expiry before you accept. The service offer creates no paid subscription and does not install any add-on. The features included in this directory product continue after the offer ends.
 
 = Reviewed editorial suggestions =
 
@@ -299,6 +307,9 @@ With MicroPayments' matching reader-state integration, ordinary full HTML5 playe
 This adapter marks only the current video's full HTML5 player. Public samples, hover clips, embeds, arbitrary embedded media and ads/Video.js timelines are not registered for automatic position tracking. A server-generated marker binds the player to the matching private controls; it is not an access grant. Position data contains an opaque identity and seconds, not a media URL or path. Native playback/access and conversion jobs are unchanged; no recording or processing starts from this integration. VOD remains standalone when MicroPayments is absent or older.
 
 == Changelog ==
+
+= 3.15.1 =
+* Add optional Connect settings and delayed support reminders. The separately installed VideoWhisper CRM Connection companion provides consented support and trial offers.
 
 = 3.15.0 =
 * Free: indexed mixed video/series discovery with bounded preparation and permission rechecks, filter-aware pagination, and administrator repair after bulk imports.
