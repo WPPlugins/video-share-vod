@@ -2060,7 +2060,6 @@ jQuery(".ui.accordion").accordion({exclusive:false});
 			$atts = shortcode_atts(
 				array(
 					'post'   => '',
-					'path'   => '',
 					'prefix' => '_channel_',
 				),
 				$atts,
@@ -2074,12 +2073,13 @@ jQuery(".ui.accordion").accordion({exclusive:false});
 
 			$htmlCode = '';
 
-			$path = $atts['path'];
-			if ( ! $path ) {
-				$path = $options['vwls_archive_path'];
-			}
+			$path = $options['vwls_archive_path'] ?? '';
 
-			$channel = get_post( intval( $atts['post'] ) );
+			$channel_id = ctype_digit( (string) $atts['post'] ) ? (int) $atts['post'] : 0;
+			$channel = $channel_id ? get_post( $channel_id ) : null;
+			if ( ! self::can_manage_video_channel( $channel ) ) {
+				return '';
+			}
 			$playlist_slug = sanitize_title( $channel->post_name );
 			$playlist_taxonomy = sanitize_key( $options['custom_taxonomy'] ?? 'playlist' );
 			$manage_url = remove_query_arg( array( 'playlist_upload', 'playlist_import', 'playlist_assign', 'assign_name' ), self::getCurrentURLfull() );
@@ -2088,7 +2088,9 @@ jQuery(".ui.accordion").accordion({exclusive:false});
 			$assign_link = add_query_arg( array( 'playlist_assign' => $playlist_slug ), $manage_url );
 			$playlist_term = get_term_by( 'slug', $playlist_slug, $playlist_taxonomy );
 			$playlist_count = ( $playlist_term && ! is_wp_error( $playlist_term ) ) ? intval( $playlist_term->count ) : 0;
-			$archive_count = self::importFilesCount( sanitize_file_name( $channel->post_title ), self::extensions_import(), $path );
+			$archive_count = current_user_can( 'manage_options' ) && $path
+				? self::importFilesCount( sanitize_file_name( $channel->post_title ), self::extensions_import(), $path )
+				: '';
 			// phpcs:ignore WordPress.Security.NonceVerification.Missing,WordPress.Security.NonceVerification.Recommended -- These read-only flags select which management form to render; each mutation verifies its own nonce.
 			$is_upload_mode = ! empty( $_REQUEST['playlist_upload'] );
 			// phpcs:ignore WordPress.Security.NonceVerification.Missing,WordPress.Security.NonceVerification.Recommended -- These read-only flags select which management form to render; each mutation verifies its own nonce.
@@ -2134,8 +2136,10 @@ jQuery(".ui.accordion").accordion({exclusive:false});
 			$htmlCode .= '<div class="six wide right aligned column">';
 				/* translators: %d: number of videos in the channel. */
 				$htmlCode .= '<span class="ui small label vwvs-summary-label"><i class="video icon"></i>' . sprintf( esc_html__( '%d in this channel', 'video-share-vod' ), $playlist_count ) . '</span>';
+			if ( '' !== $archive_count ) {
 				/* translators: %d: number of archived video files. */
-				$htmlCode .= '<span class="ui small label vwvs-summary-label"><i class="folder open icon"></i>' . sprintf( esc_html__( '%d archived files', 'video-share-vod' ), $archive_count ) . '</span>';
+				$htmlCode .= '<span class="ui small label vwvs-summary-label"><i class="folder open icon"></i>' . sprintf( esc_html__( '%d archived files', 'video-share-vod' ), (int) $archive_count ) . '</span>';
+			}
 			$htmlCode .= '</div></div>';
 
 			if ( $is_upload_mode || $is_import_mode || $is_assign_mode ) {
@@ -2173,95 +2177,89 @@ jQuery(".ui.accordion").accordion({exclusive:false});
 
 
 		static function videowhisper_postvideos_process( $atts ) {
+			if ( ! is_user_logged_in() ) {
+				return '';
+			}
 
 			$atts = shortcode_atts(
 				array(
 					'post'      => '',
 					'post_type' => '',
-					'path'      => '',
 					'prefix'    => '_channel_',
 				),
 				$atts,
 				'videowhisper_postvideos_process'
 			);
-			$atts = array_map( 'esc_attr', $atts );
 
-			$options = get_option( 'VWvideoShareOptions' );
-
-			$path = $atts['path'];
-			if ( ! $path ) {
-				$path = $options['vwls_archive_path'];
+			$mode = '';
+			$channel_slug = '';
+			foreach ( array( 'playlist_upload', 'playlist_import', 'playlist_assign' ) as $field ) {
+				// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Selects the channel view. Each write verifies its own nonce.
+				if ( isset( $_GET[ $field ] ) && is_string( $_GET[ $field ] ) ) {
+					// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Only used to resolve the actual post before checking permission.
+					$channel_slug = sanitize_title( wp_unslash( $_GET[ $field ] ) );
+					$mode = $field;
+					break;
+				}
+			}
+			if ( '' === $channel_slug ) {
+				return '';
 			}
 
-			self::importFilesClean();
+			$post_type = sanitize_key( $atts['post_type'] );
+			if ( '' !== $atts['post'] ) {
+				$channel_id = ctype_digit( (string) $atts['post'] ) ? (int) $atts['post'] : 0;
+				$channel = $channel_id ? get_post( $channel_id ) : null;
+			} else {
+				$post_types = $post_type ? array( $post_type ) : get_post_types( array( 'public' => true ), 'names' );
+				$channel = get_page_by_path( $channel_slug, OBJECT, $post_types );
+			}
+			if ( ! $channel || $channel->post_name !== $channel_slug || ( $post_type && $channel->post_type !== $post_type ) || ! self::can_manage_video_channel( $channel ) ) {
+				return '';
+			}
 
+			$options = self::getOptions();
 			$htmlCode = '';
 			$playlist_taxonomy = sanitize_key( $options['custom_taxonomy'] ?? 'playlist' );
 			$manage_url = remove_query_arg( array( 'playlist_upload', 'playlist_import', 'playlist_assign', 'assign_name' ), self::getCurrentURLfull() );
 			$current_page_url = self::getCurrentURL();
-			$manage_videos_id = 0;
-			if ( isset( $_REQUEST['manageVideos'] ) ) {
-				$manage_videos_id = absint( wp_unslash( $_REQUEST['manageVideos'] ) );
+			// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Preserves the enclosing management view in links.
+			$manage_videos_id = isset( $_GET['manageVideos'] ) && is_string( $_GET['manageVideos'] ) ? absint( wp_unslash( $_GET['manageVideos'] ) ) : 0;
+
+			if ( 'playlist_upload' === $mode ) {
+				return do_shortcode( '[videowhisper_upload playlist="' . esc_attr( $channel_slug ) . '"]' );
 			}
 
-			if ( $channel_upload = esc_attr( sanitize_file_name( wp_unslash( $_REQUEST['playlist_upload'] ?? '' ) ) ) ) {
-				$htmlCode .= do_shortcode( '[videowhisper_upload playlist="' . esc_attr( $channel_upload ) . '"]' );
-			}
+			if ( 'playlist_import' === $mode ) {
+				$can_delete = current_user_can( 'manage_options' );
+				if ( ! self::hasPriviledge( $options['shareList'] ?? '' ) || ( ! $can_delete && ! self::is_video_archive_channel( $channel ) ) ) {
+					return '';
+				}
 
-			if ( $channel_name = esc_attr( sanitize_file_name( wp_unslash( $_REQUEST['playlist_import'] ?? '' ) ) ) ) {
-
-				$url = add_query_arg( array( 'playlist_import' => $channel_name ), $manage_url );
+				$url = add_query_arg( 'playlist_import', $channel_slug, $manage_url );
+				$prefix = $can_delete && '_channel_' !== $atts['prefix'] ? sanitize_file_name( $atts['prefix'] ) : '';
+				$prefix = $prefix ?: $channel_slug;
 
 				$htmlCode .= '<div class="ui ' . esc_attr( $options['interfaceClass'] ) . ' form segment"><form id="videowhisperImport" name="videowhisperImport" action="' . esc_url( $url ) . '" method="post">';
-
-				$htmlCode .= '<h3>Import ' . esc_html ( $channel_name  ). ' Videos to Playlist</h3>';
 				$htmlCode .= '<div class="ui info message"><div class="header">' . esc_html__( 'Import archived videos into this channel', 'video-share-vod' ) . '</div><p>' . esc_html__( 'Select files already stored on the server. Each selected file becomes a new video post assigned to this channel playlist.', 'video-share-vod' ) . '</p></div>';
-
-				$prefix = $atts['prefix'];
-				if ( $prefix == '_channel_' ) {
-					$prefix = $channel_name;
+				$htmlCode .= self::importFilesSelect( $prefix, self::extensions_import(), $options['vwls_archive_path'] ?? '', $channel );
+				$htmlCode .= '<input type="hidden" name="playlist" id="playlist" value="' . esc_attr( $channel_slug ) . '">';
+				$categories = wp_get_post_categories( $channel->ID );
+				if ( $categories ) {
+					$htmlCode .= '<input type="hidden" name="category" id="category" value="' . esc_attr( array_pop( $categories ) ) . '">';
 				}
-
-				$htmlCode .= self::importFilesSelect( $prefix, self::extensions_import(), $path );
-
-				$htmlCode .= '<input type="hidden" name="playlist" id="playlist" value="' . esc_attr( $channel_name ) . '">';
-
-				// same category as post
-				$category = 0;
-				if ( $atts['post'] ) {
-					$postID = $atts['post'];
-				} else { // search by name
-					global $wpdb;
-					if ( $atts['post_type'] ) {
-						// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- Prepared lookup preserves support for arbitrary post types selected by the shortcode.
-						$postID = $wpdb->get_var( $wpdb->prepare( "SELECT ID FROM {$wpdb->posts} WHERE post_name = %s AND post_type = %s LIMIT 1", $channel_name, sanitize_key( $atts['post_type'] ) ) );
-					} else {
-						// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- Prepared lookup preserves legacy cross-post-type channel resolution.
-						$postID = $wpdb->get_var( $wpdb->prepare( "SELECT ID FROM {$wpdb->posts} WHERE post_name = %s LIMIT 1", $channel_name ) );
-					}
+				$htmlCode .= '<input class="ui primary button" type="submit" name="import" id="import" value="Import">';
+				if ( $can_delete ) {
+					$htmlCode .= ' <input class="ui button" type="submit" name="delete" id="delete" value="Delete">';
 				}
-
-				if ( $postID ) {
-					$cats = wp_get_post_categories( $postID );
-					if ( count( $cats ) ) {
-						$category = array_pop( $cats );
-					}
-					if ( $category ) {
-						$htmlCode .= '<input type="hidden" name="category" id="category" value="' . esc_attr( $category ) . '">';
-					}
-				}
-
-				$htmlCode .= '<INPUT class="ui primary button" TYPE="submit" name="import" id="import" value="Import">';
-
-				$htmlCode .= ' <INPUT class="ui button" TYPE="submit" name="delete" id="delete" value="Delete">';
-
-				$htmlCode .= '</form></div>';
+				return $htmlCode . '</form></div>';
 			}
 
-			if ( $channel_assign = esc_attr( sanitize_file_name( wp_unslash( $_REQUEST['playlist_assign'] ?? '' ) ) ) ) {
+			if ( 'playlist_assign' === $mode ) {
+				$channel_assign = $channel_slug;
 				$current_user = wp_get_current_user();
-				$assign_search = sanitize_text_field( wp_unslash( $_REQUEST['assign_name'] ?? '' ) );
-				$assign_mode = sanitize_key( wp_unslash( $_POST['assign_mode'] ?? 'add' ) );
+				$assign_search = isset( $_REQUEST['assign_name'] ) && is_string( $_REQUEST['assign_name'] ) ? sanitize_text_field( wp_unslash( $_REQUEST['assign_name'] ) ) : '';
+				$assign_mode = isset( $_POST['assign_mode'] ) && is_string( $_POST['assign_mode'] ) ? sanitize_key( wp_unslash( $_POST['assign_mode'] ) ) : 'add';
 				if ( ! in_array( $assign_mode, array( 'move', 'add' ), true ) ) {
 					$assign_mode = 'add';
 				}
@@ -2275,43 +2273,16 @@ jQuery(".ui.accordion").accordion({exclusive:false});
 					$current_page_url
 				);
 
-				$postID = 0;
-				$assign_post_type = $atts['post_type'];
-				if ( $atts['post'] ) {
-					$postID = intval( $atts['post'] );
-					$assign_post_type = get_post_type( $postID );
-				} else {
-					global $wpdb;
-					if ( $assign_post_type ) {
-						// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- Prepared lookup preserves support for arbitrary post types selected by the shortcode.
-						$postID = intval( $wpdb->get_var( $wpdb->prepare( "SELECT ID FROM {$wpdb->posts} WHERE post_name = %s AND post_type = %s LIMIT 1", $channel_assign, sanitize_key( $assign_post_type ) ) ) );
-					} else {
-						// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- Prepared lookup preserves legacy cross-post-type channel resolution.
-						$postID = intval( $wpdb->get_var( $wpdb->prepare( "SELECT ID FROM {$wpdb->posts} WHERE post_name = %s LIMIT 1", $channel_assign ) ) );
-					}
-				}
-
-				$channel_post = $postID ? get_post( $postID ) : null;
-				if ( ! $assign_post_type && $channel_post ) {
-					$assign_post_type = $channel_post->post_type;
-				}
-
-				$target_term = get_term_by( 'slug', $channel_assign, $playlist_taxonomy );
-				if ( ! $target_term && $channel_post ) {
-					$created_term = wp_insert_term(
-						$channel_post->post_title,
-						$playlist_taxonomy,
-						array(
-							'slug' => $channel_assign,
-						)
-					);
-					if ( ! is_wp_error( $created_term ) ) {
-						$target_term = get_term( $created_term['term_id'], $playlist_taxonomy );
-					}
-				}
-
 				if ( isset( $_POST['assign_existing_videos'] ) && check_admin_referer( 'vwvs_assign_channel_' . $channel_assign ) ) {
 					$selected_ids = array_map( 'intval', (array) ( $_POST['video_ids'] ?? array() ) );
+					$target_term = get_term_by( 'slug', $channel_assign, $playlist_taxonomy );
+					if ( ! $target_term && $selected_ids ) {
+						$created_term = wp_insert_term( $channel->post_title, $playlist_taxonomy, array( 'slug' => $channel_assign ) );
+						if ( ! is_wp_error( $created_term ) ) {
+							$target_term = get_term( $created_term['term_id'], $playlist_taxonomy );
+						}
+					}
+
 					$updated = 0;
 					$skipped = 0;
 					$errors = array();
@@ -2374,7 +2345,7 @@ jQuery(".ui.accordion").accordion({exclusive:false});
 				) {
 				$rv_id   = absint( wp_unslash( $_GET['remove_video_id'] ) );
 					$rv_slug = sanitize_key( wp_unslash( $_GET['remove_playlist_slug'] ) );
-					if ( current_user_can( 'edit_post', $rv_id ) ) {
+					if ( $rv_id && current_user_can( 'edit_post', $rv_id ) ) {
 						$rv_terms = wp_get_post_terms( $rv_id, $playlist_taxonomy );
 						if ( ! is_wp_error( $rv_terms ) ) {
 							$new_ids = array();
@@ -2654,7 +2625,7 @@ HTMLCODE;
 			}
 			$username = $current_user->$userName;
 
-			if ( ! self::hasPriviledge( $options['shareList'] ) ) {
+			if ( ! current_user_can( 'manage_options' ) || ! self::hasPriviledge( $options['shareList'] ) ) {
 				return esc_html__( 'You do not have permissions to share videos!', 'video-share-vod' );
 			}
 
@@ -2683,10 +2654,6 @@ HTMLCODE;
 
 			if ( ! $atts['path'] ) {
 				return 'videowhisper_import: Path required!';
-			}
-
-			if ( ! file_exists( $atts['path'] ) ) {
-				return 'videowhisper_import: Path not found!';
 			}
 
 			if ( $atts['category'] ) {
@@ -2727,7 +2694,7 @@ HTMLCODE;
 
 			$htmlCode = '';
 
-			$htmlCode .= '<div class="ui info message"><div class="header">' . esc_html__( 'Import Videos', 'video-share-vod' ) . '</div><p>' . esc_html__( 'Create new video posts from files that already exist on the server. Playlist, tags and description apply to each selected file.', 'video-share-vod' ) . '</p></div>' . esc_html( $atts['path'] . $atts['prefix'] );
+			$htmlCode .= '<div class="ui info message"><div class="header">' . esc_html__( 'Import Videos', 'video-share-vod' ) . '</div><p>' . esc_html__( 'Create new video posts from files that already exist on the server. Playlist, tags and description apply to each selected file.', 'video-share-vod' ) . '</p></div>';
 
 			$htmlCode .= '<form action="' . wp_nonce_url( self::getCurrentURLfull(), 'vwsec' ) . '" method="post">';
 

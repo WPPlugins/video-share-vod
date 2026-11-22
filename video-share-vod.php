@@ -3,7 +3,7 @@
 Plugin Name: Video Share VOD - Turnkey Video Site Builder Script
 Plugin URI: https://videosharevod.com
 Description: Build a complete video sharing site for one creator or many contributors, with uploads, playlists, review, discovery and native playback.
-Version: 3.15.1
+Version: 3.15.2
 Requires at least: 6.9
 Author: VideoWhisper.com
 Author URI: https://videowhisper.com/
@@ -2965,13 +2965,40 @@ if ( ! class_exists( 'VWvideoShare' ) ) {
 
 
 		// ! import
-		static function importFilesClean() {
-			$options = get_option( 'VWvideoShareOptions' );
+		private static function is_video_archive_channel( $channel ) {
+			$streaming_options = get_option( 'VWliveStreamingOptions', array() );
+			$channel_type = $streaming_options['custom_post'] ?? 'channel';
+			return class_exists( 'VWliveStreaming', false ) && $channel_type === $channel->post_type && 'publish' === $channel->post_status;
+		}
 
-			if ( ! $options['importClean'] ) {
+		private static function can_manage_video_channel( $channel ) {
+			if ( ! is_user_logged_in() || ! $channel instanceof WP_Post || in_array( $channel->post_status, array( 'trash', 'auto-draft', 'inherit' ), true ) ) {
+				return false;
+			}
+
+			return current_user_can( 'edit_post', $channel->ID ) || (
+				self::is_video_archive_channel( $channel ) &&
+				get_current_user_id() === (int) $channel->post_author
+			);
+		}
+
+		private static function import_directory( $path ) {
+			if ( ! is_string( $path ) || '' === $path || str_contains( $path, "\0" ) || wp_is_stream( $path ) ) {
+				return false;
+			}
+
+			$directory = realpath( $path );
+			return $directory && is_dir( $directory ) ? trailingslashit( wp_normalize_path( $directory ) ) : false;
+		}
+
+		static function importFilesClean() {
+			$options = self::getOptions();
+			$retention_days = $options['importClean'] ?? 0;
+			if ( ! is_numeric( $retention_days ) || $retention_days <= 0 ) {
 				return;
 			}
-			if ( ! file_exists( $options['importPath'] ) ) {
+			$folder = self::import_directory( $options['importPath'] ?? '' );
+			if ( ! $folder || ! current_user_can( 'manage_options' ) ) {
 				return;
 			}
 			if ( ! file_exists( $options['uploadsPath'] ) ) {
@@ -2998,196 +3025,173 @@ if ( ! class_exists( 'VWvideoShare' ) ) {
 				return;
 			}
 
-			// scan files and clean
-			$folder         = $options['importPath'];
-			$extensions     = self::extensions_video();
-			$ignored        = array( '.', '..', '.svn', '.htaccess' );
-			$expirationTime = time() - $options['importClean'] * 86400;
-
-			$fileList = scandir( $folder );
-			foreach ( $fileList as $fileName ) {
-				if ( in_array( $fileName, $ignored ) ) {
+			$extensions = self::extensions_video();
+			$expiration_time = time() - (float) $retention_days * DAY_IN_SECONDS;
+			foreach ( scandir( $folder ) ?: array() as $file_name ) {
+				$file = $folder . $file_name;
+				if ( ! in_array( strtolower( pathinfo( $file_name, PATHINFO_EXTENSION ) ), $extensions, true ) || is_link( $file ) || ! is_file( $file ) ) {
 					continue;
 				}
-				if ( ! in_array( strtolower( pathinfo( $fileName, PATHINFO_EXTENSION ) ), $extensions ) ) {
-					continue;
-				}
-
-				if ( filemtime( $folder . $fileName ) < $expirationTime ) {
-					wp_delete_file( $folder . $fileName );
+				$modified = filemtime( $file );
+				if ( $modified && $modified < $expiration_time ) {
+					wp_delete_file_from_directory( $file, $folder );
 				}
 			}
-
 		}
 
 
-		static function importFilesSelect( $prefix, $extensions, $folder ) {
-			if ( ! file_exists( $folder ) ) {
-				return "<div class='error segment'>Video folder not found: $folder !</div>";
+		static function importFilesSelect( $prefix, $extensions, $folder, ?WP_Post $channel = null ) {
+			$options = self::getOptions();
+			$can_delete = current_user_can( 'manage_options' );
+			if ( ! is_user_logged_in() || ! self::hasPriviledge( $options['shareList'] ?? '' ) ||
+				( $channel ? ! self::can_manage_video_channel( $channel ) : ! $can_delete ) ||
+				( ! $can_delete && ! self::is_video_archive_channel( $channel ) ) ) {
+				return '';
 			}
 
-			$folder = rtrim( $folder, '/' ) . '/';
+			$folder = self::import_directory( $folder );
+			$archive_root = self::import_directory( $options['vwls_archive_path'] ?? '' );
+			$import_root = self::import_directory( $options['importPath'] ?? '' );
+			if ( ! $folder || ( $channel ? $folder !== $archive_root : (
+				( ! $archive_root || ! str_starts_with( $folder, $archive_root ) ) &&
+				( ! $import_root || ! str_starts_with( $folder, $import_root ) )
+			) ) ) {
+				return '<div class="ui warning message">' . esc_html__( 'The video import directory is unavailable.', 'video-share-vod' ) . '</div>';
+			}
 
-			$options = self::getOptions();
+			// Bind the form to the folder, listing and, where applicable, the channel post.
+			$nonce_action = 'vwvs_import_files_' . hash( 'sha256', serialize( array( $folder, $prefix, $extensions, $channel->ID ?? 0 ) ) );
+			// phpcs:ignore WordPress.Security.NonceVerification.Missing -- Selects the action whose nonce is verified below.
+			$import_requested = isset( $_POST['import'] ) && 'Import' === $_POST['import'];
+			// phpcs:ignore WordPress.Security.NonceVerification.Missing -- Selects the action whose nonce is verified below.
+			$delete_requested = isset( $_POST['delete'] ) && 'Delete' === $_POST['delete'];
+			$invalid_request = '<div class="ui negative message">' . esc_html__( 'Invalid import request.', 'video-share-vod' ) . '</div>';
+			if ( $import_requested || $delete_requested ) {
+				$nonce = isset( $_POST['vwvs_import_nonce'] ) && is_string( $_POST['vwvs_import_nonce'] ) ? sanitize_key( wp_unslash( $_POST['vwvs_import_nonce'] ) ) : '';
+				$request_method = isset( $_SERVER['REQUEST_METHOD'] ) && is_string( $_SERVER['REQUEST_METHOD'] ) ? sanitize_text_field( wp_unslash( $_SERVER['REQUEST_METHOD'] ) ) : '';
+				if ( 'POST' !== $request_method || ( $delete_requested && ( ! $can_delete || $import_requested ) ) || ! wp_verify_nonce( $nonce, $nonce_action ) ) {
+					return $invalid_request;
+				}
+			}
 
-			global $wp;
-
-			self::importFilesClean();
-
-			// check if folder is web-accessible (under webroot, upload dir, or home path)
-			require_once ABSPATH . 'wp-admin/includes/file.php';
-			$upload_dir       = wp_upload_dir();
-			$document_root = isset( $_SERVER['DOCUMENT_ROOT'] ) ? sanitize_text_field( wp_unslash( $_SERVER['DOCUMENT_ROOT'] ) ) : '';
-			$folderAccessible = (
-				strstr( $folder, $upload_dir['basedir'] ) !== false ||
-				strstr( $folder, get_home_path() ) !== false ||
-				( $document_root && strstr( $folder, $document_root ) !== false )
-			);
+			// A plain prefix is ambiguous in a shared archive. Match the whole stream
+			// identifier and timestamp for delegated access to VideoWhisper recordings.
+			$recording_pattern = $can_delete ? '' : '/^' . preg_quote( $channel->post_name, '/' ) . '_[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}-[0-9]{2}-[0-9]{2}$/D';
+			$files = array();
+			foreach ( scandir( $folder ) ?: array() as $file_name ) {
+				$file = $folder . $file_name;
+				if ( ! in_array( strtolower( pathinfo( $file_name, PATHINFO_EXTENSION ) ), $extensions, true ) ||
+					( $can_delete ? ! str_starts_with( $file_name, $prefix ) : ! preg_match( $recording_pattern, pathinfo( $file_name, PATHINFO_FILENAME ) ) ) ||
+					is_link( $file ) || ! is_file( $file ) ) {
+					continue;
+				}
+				$files[ $file_name ] = filemtime( $file );
+			}
+			arsort( $files );
 
 			$htmlCode = '';
-			$import_requested = isset( $_POST['import'] ) && 'Import' === sanitize_text_field( wp_unslash( $_POST['import'] ) );
-			$delete_requested = isset( $_POST['delete'] ) && 'Delete' === sanitize_text_field( wp_unslash( $_POST['delete'] ) );
-			$import_files     = isset( $_POST['importFiles'] ) ? array_map( 'sanitize_file_name', (array) wp_unslash( $_POST['importFiles'] ) ) : array();
-
 			if ( $import_requested || $delete_requested ) {
-				$nonce = isset( $_POST['vwvs_import_nonce'] ) ? sanitize_text_field( wp_unslash( $_POST['vwvs_import_nonce'] ) ) : '';
-				if ( ! wp_verify_nonce( $nonce, 'vwvs_import_files' ) ) {
-					return '<div class="ui negative message">' . esc_html__( 'Invalid import request.', 'video-share-vod' ) . '</div>';
+				static $handled = array();
+				if ( isset( $handled[ $nonce_action ] ) ) {
+					return '';
 				}
-			}
-
-			// import files
-			if ( $import_requested ) {
-
-						$importFiles = $import_files;
-				if ( count( $importFiles ) ) {
-
-						$owner = isset( $_POST['owner'] ) ? absint( wp_unslash( $_POST['owner'] ) ) : 0;
-
-					$current_user = wp_get_current_user();
-
-					if ( ! $owner ) {
-						$owner = $current_user->ID;
-					} elseif ( $owner != $current_user->ID && ! current_user_can( 'edit_users' ) ) {
-						return 'Only admin can import for others!';
-					}
-
-					// handle one or many playlists
-						$playlist = isset( $_POST['playlist'] ) ? sanitize_text_field( wp_unslash( $_POST['playlist'] ) ) : '';
-
-					// if csv sanitize as array
-					if ( strpos( $playlist, ',' ) !== false ) {
-						$playlists = explode( ',', $playlist );
-						foreach ( $playlists as $key => $value ) {
-							$playlists[ $key ] = sanitize_file_name( trim( $value ) );
-						}
-						$playlist = $playlists;
-					}
-
-					if ( ! $playlist ) {
-						return 'Importing requires a playlist name!';
-					}
-
-					// handle one or many tags
-						$tag = isset( $_POST['tag'] ) ? sanitize_text_field( wp_unslash( $_POST['tag'] ) ) : '';
-
-					// if csv sanitize as array
-					if ( strpos( $tag, ',' ) !== false ) {
-						$tags = explode( ',', $playlist );
-						foreach ( $tags as $key => $value ) {
-							$tags[ $key ] = sanitize_file_name( trim( $value ) );
-						}
-						$tag = $tags;
-					}
-
-						$description = isset( $_POST['description'] ) ? sanitize_textarea_field( wp_unslash( $_POST['description'] ) ) : '';
-
-						$category = isset( $_POST['category'] ) ? absint( wp_unslash( $_POST['category'] ) ) : 0;
-
-					foreach ( $importFiles as $fileName ) {
-						// $fileName = sanitize_file_name($fileName);
-						$ext = pathinfo( $fileName, PATHINFO_EXTENSION );
-						if ( ! $ztime = filemtime( $folder . $fileName ) ) {
-							$ztime = time();
-						}
-						$videoName = basename( $fileName, '.' . $ext ) . ' ' . gmdate( 'M j', $ztime );
-
-						$htmlCode .= self::importFile( $folder . $fileName, $videoName, $owner, $playlist, $category, $tag, $description );
-					}
-				} else {
-					$htmlCode .= '<div class="ui ' . esc_attr( $options['interfaceClass'] ) . ' warning segment">No files selected to import!</div>';
+				// phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Each submitted name must exactly match an eligible directory entry below.
+				$selected = isset( $_POST['importFiles'] ) && is_array( $_POST['importFiles'] ) ? wp_unslash( $_POST['importFiles'] ) : array();
+				if ( ! $selected ) {
+					return $invalid_request;
 				}
-			}
-
-			// delete files
-			if ( $delete_requested ) {
-
-					$importFiles = $import_files;
-				if ( count( $importFiles ) ) {
-					foreach ( $importFiles as $fileName ) {
-						$htmlCode .= '<BR>Deleting ' . esc_html( $fileName ) . ' ... ';
-						if ( ! wp_delete_file( $folder . $fileName ) ) {
-							$htmlCode .= 'Removing file failed!';
+				foreach ( $selected as $file_name ) {
+					if ( ! is_string( $file_name ) || ! isset( $files[ $file_name ] ) ) {
+						return $invalid_request;
+					}
+				}
+				$selected = array_unique( $selected );
+				$handled[ $nonce_action ] = true;
+				if ( $delete_requested ) {
+					foreach ( $selected as $file_name ) {
+						$file = $folder . $file_name;
+						clearstatcache( true, $file );
+						if ( is_link( $file ) || ! is_file( $file ) || ! wp_delete_file_from_directory( $file, $folder ) ) {
+							$htmlCode .= '<p>' . esc_html( $file_name ) . ': ' . esc_html__( 'Removing file failed!', 'video-share-vod' ) . '</p>';
 						} else {
-							$htmlCode .= 'Success.';
+							unset( $files[ $file_name ] );
+							$htmlCode .= '<p>' . esc_html( $file_name ) . ': ' . esc_html__( 'Deleted.', 'video-share-vod' ) . '</p>';
 						}
 					}
 				} else {
-					$htmlCode .= '<div class="warning">No files selected to delete!</div>';
+					$owner = ! $channel && isset( $_POST['owner'] ) && is_string( $_POST['owner'] ) ? absint( wp_unslash( $_POST['owner'] ) ) : 0;
+					if ( $owner && $owner !== get_current_user_id() && ( ! current_user_can( 'edit_users' ) || ! get_userdata( $owner ) ) ) {
+						return $invalid_request;
+					}
+					$owner = $owner ?: get_current_user_id();
+
+					$playlist = $channel ? $channel->post_name : ( isset( $_POST['playlist'] ) && is_string( $_POST['playlist'] ) ? sanitize_text_field( wp_unslash( $_POST['playlist'] ) ) : '' );
+					if ( ! $playlist ) {
+						return $invalid_request;
+					}
+					if ( str_contains( $playlist, ',' ) ) {
+						$playlist = array_map( 'trim', explode( ',', $playlist ) );
+					}
+
+					$tag = isset( $_POST['tag'] ) && is_string( $_POST['tag'] ) ? sanitize_text_field( wp_unslash( $_POST['tag'] ) ) : '';
+					if ( str_contains( $tag, ',' ) ) {
+						$tag = array_map( 'trim', explode( ',', $tag ) );
+					}
+					$description = isset( $_POST['description'] ) && is_string( $_POST['description'] ) ? sanitize_textarea_field( wp_unslash( $_POST['description'] ) ) : '';
+					$category = isset( $_POST['category'] ) && is_string( $_POST['category'] ) ? absint( wp_unslash( $_POST['category'] ) ) : 0;
+
+					foreach ( $selected as $file_name ) {
+						$file = $folder . $file_name;
+						clearstatcache( true, $file );
+						if ( is_link( $file ) || ! is_file( $file ) || wp_normalize_path( (string) realpath( $file ) ) !== $file ) {
+							$htmlCode .= $invalid_request;
+							continue;
+						}
+						$video_name = sanitize_text_field( pathinfo( $file_name, PATHINFO_FILENAME ) ) . ' ' . gmdate( 'M j', $files[ $file_name ] ?: time() );
+						$imported_id = null;
+						$htmlCode .= wp_kses_post( self::importFile( $file, $video_name, $owner, $playlist, $category, $tag, $description, $imported_id, false, $can_delete ) );
+					}
+				}
+				if ( $can_delete ) {
+					self::importFilesClean();
+				}
+				foreach ( array_keys( $files ) as $file_name ) {
+					if ( ! is_file( $folder . $file_name ) ) {
+						unset( $files[ $file_name ] );
+					}
 				}
 			}
 
-			// preview file
-			if ( $preview_name = isset( $_GET['import_preview'] ) ? sanitize_file_name( wp_unslash( $_GET['import_preview'] ) ) : '' ) {
-				$htmlCode .= '<h4>Preview ' . esc_html( $preview_name ) . '</h4>';
+			// Preview only entries from the same allowlisted file set.
+			require_once ABSPATH . 'wp-admin/includes/file.php';
+			$upload_dir = wp_upload_dir();
+			$document_root = isset( $_SERVER['DOCUMENT_ROOT'] ) ? sanitize_text_field( wp_unslash( $_SERVER['DOCUMENT_ROOT'] ) ) : '';
+			$folderAccessible = false;
+			foreach ( array( $upload_dir['basedir'], get_home_path(), $document_root ) as $web_path ) {
+				$web_root = self::import_directory( $web_path );
+				if ( $web_root && str_starts_with( $folder, $web_root ) ) {
+					$folderAccessible = true;
+					break;
+				}
+			}
 
-				if ( ! $folderAccessible ) {
-					$htmlCode .= '<div class="notice notice-warning inline"><p><strong>Preview not available:</strong> The import folder is outside the web-accessible directory. Files can be imported but cannot be previewed directly.</p></div>';
+			// phpcs:ignore WordPress.Security.NonceVerification.Recommended,WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Read-only preview requires an exact eligible filename below.
+			$preview_name = isset( $_GET['import_preview'] ) && is_string( $_GET['import_preview'] ) ? wp_unslash( $_GET['import_preview'] ) : '';
+			if ( isset( $files[ $preview_name ] ) ) {
+				$htmlCode .= '<h4>' . esc_html( $preview_name ) . '</h4>';
+				$ext = strtolower( pathinfo( $preview_name, PATHINFO_EXTENSION ) );
+				if ( ! $folderAccessible || ! in_array( $ext, array( 'mp4', 'webm', 'ogg' ), true ) ) {
+					$htmlCode .= '<p>' . esc_html__( 'Preview is unavailable for this file.', 'video-share-vod' ) . '</p>';
 				} else {
-					$ext         = pathinfo( $preview_name, PATHINFO_EXTENSION );
-					$preview_url = self::path2url( $folder . $preview_name );
-
-					if ( in_array( $ext, array( 'flv', 'f4v' ) ) ) {
-						$htmlCode .= 'Flash Player is no longer supported, to handle this extension: ' . esc_html( $ext );
-					} elseif ( in_array( $ext, array( 'mp4', 'webm', 'ogg' ) ) ) {
-						$htmlCode .= '<video src="' . esc_url( $preview_url ) . '" controls>Your browser does not support the video tag.</video>';
-					} else {
-						$htmlCode .= 'Extension not supported: ' . esc_html( $ext );
-					}
+					$preview_url = self::path2url( $folder . rawurlencode( $preview_name ) );
+					$htmlCode .= '<video src="' . esc_url( $preview_url ) . '" controls></video>';
 				}
 			}
 
-			// list files
-			$fileList = scandir( $folder );
-
-			$ignored = array( '.', '..', '.svn', '.htaccess' );
-
-			$prefixL = strlen( $prefix );
-
-			// list by date
-			$files = array();
-			foreach ( $fileList as $fileName ) {
-
-				if ( in_array( $fileName, $ignored ) ) {
-					continue;
-				}
-				if ( ! in_array( strtolower( pathinfo( $fileName, PATHINFO_EXTENSION ) ), $extensions ) ) {
-					continue;
-				}
-				if ( $prefixL ) {
-					if ( substr( $fileName, 0, $prefixL ) != $prefix ) {
-						continue;
-					}
-				}
-
-					$files[ $fileName ] = filemtime( $folder . $fileName );
-			}
-
-			arsort( $files );
 			$fileList = array_keys( $files );
 
 			if ( ! $fileList ) {
-				$htmlCode .= "<div class='warning'>No matching $prefix videos found at '$folder'!</div>";
+				$htmlCode .= '<div class="ui warning message">' . esc_html__( 'No matching videos found.', 'video-share-vod' ) . '</div>';
 			} else {
 				$htmlCode .=
 					'<script language="JavaScript">
@@ -3229,7 +3233,7 @@ function vwImportDuplicateCheck(cb) {
 				$tS = 0;
 
 				foreach ( $fileList as $fileName ) {
-					$fsize = filesize( $folder . $fileName );
+					$fsize = wp_filesize( $folder . $fileName );
 					$tN++;
 					$tS += $fsize;
 
@@ -3240,13 +3244,12 @@ function vwImportDuplicateCheck(cb) {
 						$importedTitles = implode( ', ', array_column( $importedPosts, 'post_title' ) );
 						$importedAttr   = ' data-imported="' . esc_attr( $importedTitles ) . '" onclick="return vwImportDuplicateCheck(this)"';
 					}
-					$htmlCode .= '<td><input type="checkbox" name="importFiles[]" value="' . $fileName . '"' . ( $fileName == $preview_name ? ' checked' : '' ) . $importedAttr . '></td>';
-					$htmlCode .= "<td>$fileName</td>";
+					$htmlCode .= '<td><input type="checkbox" name="importFiles[]" value="' . esc_attr( $fileName ) . '"' . checked( $fileName, $preview_name, false ) . $importedAttr . '></td>';
+					$htmlCode .= '<td>' . esc_html( $fileName ) . '</td>';
 					$htmlCode .= '<td>';
 					$link      = add_query_arg(
 						array(
-							'playlist_import' => ( $prefix ? $prefix : '_channel_' ),
-							'import_preview'  => $fileName,
+							'import_preview' => rawurlencode( $fileName ),
 						),
 						self::getCurrentURLfull()
 					);
@@ -3256,9 +3259,9 @@ function vwImportDuplicateCheck(cb) {
 					} else {
 						$htmlCode .= " <span class='ui small button disabled' title='Preview not available: folder is outside web-accessible directory'>Play</span> ";
 					}
-					echo '</td>';
-					$htmlCode .= '<td>' . self::humanFilesize( $fsize ) . '</td>';
-					$htmlCode .= '<td>' . gmdate( 'jS F Y H:i:s', filemtime( $folder . $fileName ) ) . '</td>';
+					$htmlCode .= '</td>';
+					$htmlCode .= '<td>' . esc_html( self::humanFilesize( $fsize ) ) . '</td>';
+					$htmlCode .= '<td>' . esc_html( gmdate( 'jS F Y H:i:s', $files[ $fileName ] ) ) . '</td>';
 					// Imported column
 					if ( $importedPosts ) {
 						$importLinks = array();
@@ -3275,7 +3278,7 @@ function vwImportDuplicateCheck(cb) {
 				$htmlCode .= '</table>';
 
 			}
-			$htmlCode .= wp_nonce_field( 'vwvs_import_files', 'vwvs_import_nonce', true, false );
+			$htmlCode .= wp_nonce_field( $nonce_action, 'vwvs_import_nonce', true, false );
 			return $htmlCode;
 
 		}
@@ -3318,7 +3321,7 @@ function vwImportDuplicateCheck(cb) {
 		}
 
 
-		public static function importFile( $path, $name, $owner, $playlists, $category = '', $tags = '', $description = '', &$post_id = null, $guest = false) {
+		public static function importFile( $path, $name, $owner, $playlists, $category = '', $tags = '', $description = '', &$post_id = null, $guest = false, $allow_source_removal = true ) {
 			
 			if (!$guest)
 			{
@@ -3384,7 +3387,7 @@ function vwImportDuplicateCheck(cb) {
 
 			// $htmlCode .= "<br>Importing $name as $newFile ... ";
 
-			if ( $options['deleteOnImport'] ) {
+			if ( $allow_source_removal && $options['deleteOnImport'] ) {
 				if ( ! self::moveFile( $path, $newPath ) ) {
 					$htmlCode .= 'Rename failed. Trying copy ...';
 					if ( ! copy( $path, $newPath ) ) {
@@ -3790,6 +3793,9 @@ Server path where to create video file links for easy download
 
 
 		static function adminLiveStreaming() {
+			 if ( ! current_user_can( 'manage_options' ) ) {
+				 return;
+			 }
 			 $options = get_option( 'VWvideoShareOptions' );
 
 						?>
@@ -3799,7 +3805,7 @@ This allows importing stream archives to playlist of their video channel. <a tar
 			<?php
 
 				// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- This GET parameter only selects the import form; mutations require its form nonce.
-				if ( $channel_name = isset( $_GET['playlist_import'] ) ? sanitize_file_name( wp_unslash( $_GET['playlist_import'] ) ) : '' ) {
+				if ( $channel_name = isset( $_GET['playlist_import'] ) && is_string( $_GET['playlist_import'] ) ? sanitize_file_name( wp_unslash( $_GET['playlist_import'] ) ) : '' ) {
 
 				$url = add_query_arg( array( 'playlist_import' => $channel_name ), admin_url( 'admin.php?page=video-share-ls' ) );
 
@@ -3812,6 +3818,7 @@ This allows importing stream archives to playlist of their video channel. <a tar
 				// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Prepared lookup for the selected live-stream channel.
 				$postID = $wpdb->get_var( $wpdb->prepare( "SELECT ID FROM $wpdb->posts WHERE post_name = %s and post_type='channel' LIMIT 0,1", sanitize_file_name( $channel_name ) ) );
 
+				$category = 0;
 				if ( $postID ) {
 					$channel = get_post( $postID );
 					$owner   = $channel->post_author;

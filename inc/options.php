@@ -1437,9 +1437,9 @@ https://videosharevod.com/turnkey-site/
 		<br>owner: User is default owner. Only admins with edit_users capability can use different.
 
 	   <h4>[videowhisper_import path="" playlist="" category="" owner=""]</h4>
-		Displays interface to import videos.
-		<br>path: Path where to import from.
-		<br>playlist: If not defined owner name is used as playlist for regular users. Admins with edit_users capability can write any playlist name. Multiple playlists can be provided as comma separated values.
+		<?php esc_html_e( 'Displays the server import form for site administrators.', 'video-share-vod' ); ?>
+		<br><?php esc_html_e( 'The path must be a configured import or archive directory, or a subdirectory of one.', 'video-share-vod' ); ?>
+		<br><?php esc_html_e( 'Enter one playlist name or a comma-separated list of playlists.', 'video-share-vod' ); ?>
 		<br>category: If not define a dropdown is listed.
 		<br>owner: User is default owner. Only admins with edit_users capability can use different.
 
@@ -1470,7 +1470,7 @@ https://videosharevod.com/turnkey-site/
 		Manage post associated videos. Required: post
 
 	<h4>[videowhisper_postvideos_process post="" post_type=""]</h4>
-		Process post associated videos (needs to be on same page with [videowhisper_postvideos] for that to work).
+		<?php esc_html_e( 'Process videos for a post the signed-in user can manage. Archive files come from the configured live archive directory.', 'video-share-vod' ); ?>
 
 	<h4>[videowhisper_postvideo_assign post_id="" meta="video_teaser" content="id" show="1" showWidth="320"]</h4>
 	Displays a form to select a video for a post and also shows current setting (including video player if "show" enabled).
