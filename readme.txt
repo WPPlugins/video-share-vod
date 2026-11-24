@@ -10,7 +10,7 @@ License URI: https://www.gnu.org/licenses/gpl-2.0.html
 Requires at least: 6.9
 Requires PHP: 8.2
 Tested up to: 7.1
-Stable tag: 3.15.2
+Stable tag: 3.15.5
 
 Build your own video sharing site with uploads, playlists, responsive discovery, playback and optional membership integrations.
 
@@ -98,9 +98,9 @@ Bundled UI/player scripts and fonts load locally. Fomantic's remote Twemoji imag
 
 = Optional VideoWhisper support connection =
 
-Open **Video Share VOD → Connect** for setup. With the separately installed [VideoWhisper CRM Connection companion](https://consult.videowhisper.com/crm-connection/), an administrator can opt in to connect this site. The connection can prefill the website and product in support requests and provide shortcuts to previous conversations after CRM sign-in. The video library and publishing features remain available without this connection.
+Open **Video Share VOD → Connect** to connect an existing VideoWhisper contact or register a new one. Confirm using the emailed code. If VideoWhisper Updater already verified the website, you can choose its account instead. Setup runs directly in Video Share VOD. The optional connection prefills support requests and provides shortcuts to previous conversations after CRM sign-in.
 
-The companion sends the site URL, product identifier, submitted contact name and email, and the emailed verification code to [VideoWhisper CRM](https://consult.videowhisper.com/) after you consent. Later requests use a limited site credential to refresh status, verify the site, accept an offer you approve, or disconnect. VideoWhisper may request a signed response from the site to verify ownership. The connection does not send site media or content. Disconnect from the Connect tab to stop future status requests. The CRM retains service records under its [Privacy Policy](https://www.videowhisper.com/view.php?p=Privacy+Policy) and [Terms of Use](https://www.videowhisper.com/view.php?p=Terms+of+Use).
+VideoWhisper CRM is an optional external service for registration and account-linked support. The Connect screen opens without contacting the CRM before connection. Clicking **Load registration form** sends the product identifier to [VideoWhisper CRM](https://consult.videowhisper.com/) to retrieve the configured form. Submitting the form with consent sends the site URL, product identifier, contact name and email, and the answers you enter. Email code confirmation sends the code to the CRM. Optional support diagnostics are shown for review. An administrator can disconnect in Connect to end future status checks. See the [privacy policy](https://www.videowhisper.com/view.php?p=Privacy+Policy) and [terms of use](https://www.videowhisper.com/view.php?p=Terms+of+Use).
 
 VideoWhisper may offer eligible sites time-limited access to separate services or add-ons. The offer shows its availability, duration and what happens at expiry before you accept. The service offer creates no paid subscription and does not install any add-on. The features included in this directory product continue after the offer ends.
 
@@ -308,12 +308,23 @@ This adapter marks only the current video's full HTML5 player. Public samples, h
 
 == Changelog ==
 
+= 3.15.5 =
+* Load the selected VideoWhisper CRM registration form on request in Connect.
+
+= 3.15.4 =
+* Load the shared built-in Connect client for email sign-in, registration and support.
+* Use text links in the Connect reminder.
+
+= 3.15.3 =
+* Connect, register and open contextual support directly from Video Share VOD.
+* Use text links to open, snooze or dismiss the Connect reminder.
+
 = 3.15.2 =
 * Security: Require authorization for archived video management and restrict import and deletion to eligible files in configured directories.
 * Site administrators can delete archive originals. Channel managers can copy their channel's VideoWhisper recordings into the video library. Use the administrator import screen for other archive filenames.
 
 = 3.15.1 =
-* Add optional Connect settings and delayed support reminders. The separately installed VideoWhisper CRM Connection companion provides consented support and trial offers.
+* Add optional Connect settings for contextual support and eligible account offers. The separately installed CRM Connection companion handles the consented connection.
 
 = 3.15.0 =
 * Free: indexed mixed video/series discovery with bounded preparation and permission rechecks, filter-aware pagination, and administrator repair after bulk imports.

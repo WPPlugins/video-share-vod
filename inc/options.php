@@ -2029,12 +2029,7 @@ echo \VideoWhisper\VideoShareVOD\Workflow_UI::navigation( 'settings' ); ?>
 </h2>
 <?php
 if ( 'connect' === $active_tab ) {
-	\VideoWhisper_Connect_Entry_V1::render(
-		'video-share-vod',
-		__( 'Connect for support with your website and product filled in, access to your previous conversations, and eligible bonus Pro trials.', 'video-share-vod' ),
-		__( 'Install and activate the optional VideoWhisper CRM Connection companion to connect this website.', 'video-share-vod' ),
-		__( 'Get the CRM Connection companion', 'video-share-vod' )
-	);
+	\VideoWhisper\Connect\VideoShareVOD\CRM_Connection::render_native();
 	echo '</div>';
 	return;
 }
