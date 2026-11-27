@@ -3,7 +3,7 @@
 Plugin Name: Video Share VOD - Turnkey Video Site Builder Script
 Plugin URI: https://videosharevod.com
 Description: Build a complete video sharing site for one creator or many contributors, with uploads, playlists, review, discovery and native playback.
-Version: 3.15.5
+Version: 3.15.6
 Requires at least: 6.9
 Author: VideoWhisper.com
 Author URI: https://videowhisper.com/

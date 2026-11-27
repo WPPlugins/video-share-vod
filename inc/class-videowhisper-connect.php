@@ -1,7 +1,7 @@
 <?php
 /**
  * Built-in VideoWhisper CRM connection.
- * Generated from the shared Connect library d1740c6fa9e0.
+ * Generated from the shared Connect library 1230e4d8df9a.
  * Source tooling and update instructions are in tools/crm-connect.
  *
  * @package VideoWhisper
@@ -604,7 +604,8 @@ final class CRM_Connection {
 		if ( true === ( $status['support_intake'] ?? false ) ) {
 			// phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Native nonce and escaped HTML from form().
 			echo self::form( $adapter, 'support' );
-			echo '<fieldset><legend>' . esc_html__( 'Details to share with support', 'video-share-vod' ) . '</legend><p>' . esc_html__( 'The request starts with this website’s URL and the originating plugin. Review your details on VideoWhisper before sending the request.', 'video-share-vod' ) . '</p>';
+			echo '<fieldset><legend>' . esc_html__( 'Details to share with support', 'video-share-vod' ) . '</legend><p>' . esc_html__( 'Review the assigned department, its fields and the details you selected before sending the request in VideoWhisper.', 'video-share-vod' ) . '</p>';
+			echo '<p><label for="vws-video_share_vod-support-message">' . esc_html__( 'Message', 'video-share-vod' ) . '</label><br><textarea id="vws-video_share_vod-support-message" name="message" class="large-text" rows="6" maxlength="10000"></textarea></p>';
 			echo '<p><label><input type="checkbox" name="videowhisper_plugins" value="1" checked> ' . esc_html__( 'VideoWhisper plugins, versions and activation status', 'video-share-vod' ) . '</label></p>';
 			echo '<p><label><input type="checkbox" name="all_plugins" value="1"> ' . esc_html__( 'All installed WordPress plugins and the active theme, including versions and activation status', 'video-share-vod' ) . '</label></p></fieldset>';
 			echo '<p><button type="submit" class="button button-primary">' . esc_html__( 'Review support request on VideoWhisper', 'video-share-vod' ) . '</button></p></form>';
@@ -738,7 +739,14 @@ final class CRM_Connection {
 				if ( empty( $data['consent'] ) || true !== ( $data['status']['support_intake'] ?? false ) ) {
 					throw new RuntimeException( 'support_connection' );
 				}
-				self::redirect_to_support( $body + self::diagnostics( $input ) );
+				$message = $input['message'] ?? '';
+				if ( ! is_string( $message ) || strlen( $message ) > 10000 ) {
+					throw new RuntimeException( 'support_message' );
+				}
+				self::redirect_to_support( $body + self::diagnostics( $input ) + array(
+					'main_app' => 1,
+					'message' => sanitize_textarea_field( $message ),
+				) );
 				return;
 
 			case 'bonus':
@@ -896,7 +904,15 @@ final class CRM_Connection {
 
 	private static function redirect_to_support( array $body ): void {
 		$result = self::request( 'connection/support', $body );
-		$url = self::inquiry_url( $result['inquiry_url'] ?? null );
+		if ( isset( $result['review_url'] ) ) {
+			$url = $result['review_url'];
+			$prefix = self::provider() . '/?vws_support_review=1#vws-draft=';
+			if ( ! is_string( $url ) || ! str_starts_with( $url, $prefix ) || ! preg_match( '/\A[a-f0-9]{64}\z/', substr( $url, strlen( $prefix ) ) ) ) {
+				throw new RuntimeException( 'support_link' );
+			}
+		} else {
+			$url = self::inquiry_url( $result['inquiry_url'] ?? null );
+		}
 		nocache_headers();
 		header( 'Referrer-Policy: no-referrer' );
 		$provider_host = wp_parse_url( self::provider(), PHP_URL_HOST );

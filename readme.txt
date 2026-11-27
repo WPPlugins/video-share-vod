@@ -10,7 +10,7 @@ License URI: https://www.gnu.org/licenses/gpl-2.0.html
 Requires at least: 6.9
 Requires PHP: 8.2
 Tested up to: 7.1
-Stable tag: 3.15.5
+Stable tag: 3.15.6
 
 Build your own video sharing site with uploads, playlists, responsive discovery, playback and optional membership integrations.
 
@@ -100,7 +100,7 @@ Bundled UI/player scripts and fonts load locally. Fomantic's remote Twemoji imag
 
 Open **Video Share VOD → Connect** to connect an existing VideoWhisper contact or register a new one. Confirm using the emailed code. If VideoWhisper Updater already verified the website, you can choose its account instead. Setup runs directly in Video Share VOD. The optional connection prefills support requests and provides shortcuts to previous conversations after CRM sign-in.
 
-VideoWhisper CRM is an optional external service for registration and account-linked support. The Connect screen opens without contacting the CRM before connection. Clicking **Load registration form** sends the product identifier to [VideoWhisper CRM](https://consult.videowhisper.com/) to retrieve the configured form. Submitting the form with consent sends the site URL, product identifier, contact name and email, and the answers you enter. Email code confirmation sends the code to the CRM. Optional support diagnostics are shown for review. An administrator can disconnect in Connect to end future status checks. See the [privacy policy](https://www.videowhisper.com/view.php?p=Privacy+Policy) and [terms of use](https://www.videowhisper.com/view.php?p=Terms+of+Use).
+VideoWhisper CRM is an optional external service for registration and account-linked support. The Connect screen opens without contacting the CRM before connection. Clicking **Load registration form** sends the product identifier to [VideoWhisper CRM](https://consult.videowhisper.com/) to retrieve the configured form. Submitting the form with consent sends the site URL, product identifier, contact name and email, and the answers you enter. Email code confirmation sends the code to the CRM. A connected administrator can enter a support message and choose whether to include VideoWhisper plugins or all installed plugins and the active theme. VideoWhisper CRM receives the message, this website and plugin identifier, and the selected names, versions and activation statuses. The private review shows the assigned department and its fields before the administrator submits a conversation. An administrator can disconnect in Connect to end future status checks. See the [privacy policy](https://www.videowhisper.com/view.php?p=Privacy+Policy) and [terms of use](https://www.videowhisper.com/view.php?p=Terms+of+Use).
 
 VideoWhisper may offer eligible sites time-limited access to separate services or add-ons. The offer shows its availability, duration and what happens at expiry before you accept. The service offer creates no paid subscription and does not install any add-on. The features included in this directory product continue after the offer ends.
 
@@ -307,6 +307,9 @@ With MicroPayments' matching reader-state integration, ordinary full HTML5 playe
 This adapter marks only the current video's full HTML5 player. Public samples, hover clips, embeds, arbitrary embedded media and ads/Video.js timelines are not registered for automatic position tracking. A server-generated marker binds the player to the matching private controls; it is not an access grant. Position data contains an opaque identity and seconds, not a media URL or path. Native playback/access and conversion jobs are unchanged; no recording or processing starts from this integration. VOD remains standalone when MicroPayments is absent or older.
 
 == Changelog ==
+
+= 3.15.6 =
+* Write a support message in Connect and review the assigned department, its fields and selected plugin information in the VideoWhisper support app before sending.
 
 = 3.15.5 =
 * Load the selected VideoWhisper CRM registration form on request in Connect.
@@ -587,6 +590,9 @@ This adapter marks only the current video's full HTML5 player. Public samples, h
 
 
 == Upgrade Notice ==
+
+= 3.15.6 =
+Connected administrators can write a support request and review its department and optional plugin details before sending it.
 
 = 3.15.0 =
 Paginated streaming discovery and saved catalog layouts. Preparation runs in bounded batches; existing content, purchases, expiry and viewing rules are retained.
