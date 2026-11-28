@@ -9,9 +9,8 @@ License: GPL-2.0-or-later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 Requires at least: 6.9
 Requires PHP: 8.2
-Tested up to: 7.1
-Stable tag: 3.15.6
-
+Tested up to: 7.2
+Stable tag: 3.15.6.1
 Build your own video sharing site with uploads, playlists, responsive discovery, playback and optional membership integrations.
 
 == Description ==
@@ -307,6 +306,9 @@ With MicroPayments' matching reader-state integration, ordinary full HTML5 playe
 This adapter marks only the current video's full HTML5 player. Public samples, hover clips, embeds, arbitrary embedded media and ads/Video.js timelines are not registered for automatic position tracking. A server-generated marker binds the player to the matching private controls; it is not an access grant. Position data contains an opaque identity and seconds, not a media URL or path. Native playback/access and conversion jobs are unchanged; no recording or processing starts from this integration. VOD remains standalone when MicroPayments is absent or older.
 
 == Changelog ==
+
+= 3.15.6.1 =
+* Update the reviewed WordPress 7.2 compatibility metadata.
 
 = 3.15.6 =
 * Write a support message in Connect and review the assigned department, its fields and selected plugin information in the VideoWhisper support app before sending.
