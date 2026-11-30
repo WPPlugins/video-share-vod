@@ -10,7 +10,7 @@ License URI: https://www.gnu.org/licenses/gpl-2.0.html
 Requires at least: 6.9
 Requires PHP: 8.2
 Tested up to: 7.2
-Stable tag: 3.15.7
+Stable tag: 3.15.8
 Build your own video sharing site with uploads, playlists, responsive discovery, playback and optional membership integrations.
 
 == Description ==
@@ -306,6 +306,9 @@ With MicroPayments' matching reader-state integration, ordinary full HTML5 playe
 This adapter marks only the current video's full HTML5 player. Public samples, hover clips, embeds, arbitrary embedded media and ads/Video.js timelines are not registered for automatic position tracking. A server-generated marker binds the player to the matching private controls; it is not an access grant. Position data contains an opaque identity and seconds, not a media URL or path. Native playback/access and conversion jobs are unchanged; no recording or processing starts from this integration. VOD remains standalone when MicroPayments is absent or older.
 
 == Changelog ==
+
+= 3.15.8 =
+* Security: protect internal video paths and confine original, converted and HLS file cleanup to verified media. Older originals without a verified ownership record are retained when their posts are permanently deleted.
 
 = 3.15.7 =
 * Organize Connect into Account and Support tabs, add an existing-code sign-in form, and make registration choices easier to review.

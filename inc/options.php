@@ -1077,58 +1077,34 @@ static function sizeTree( $dir ) {
 
 
 static function spaceVideo( $post_id ) {
-	// calculate statistics for video
-
 	if ( ! $post_id ) {
 		return;
 	}
+
 	$options = get_option( 'VWvideoShareOptions' );
-
-	$spaceStatistics = array();
-
-	// source
-	$space     = 0;
-	$videoPath = get_post_meta( $post_id, 'video-source-file', true );
-	if ( file_exists( $videoPath ) ) {
-		$space = filesize( $videoPath );
+	$root    = $options['uploadsPath'] ?? '';
+	$source  = get_post_meta( $post_id, 'video-source-file', true );
+	$bytes   = self::clean_managed_file( $source, $root, false );
+	if ( ! $bytes && Private_Delivery::marked( $post_id ) ) {
+		$path = \VideoWhisper\Media\Private_Origin_V1::file( $source, (int) get_post_field( 'post_author', $post_id ) );
+		$bytes = $path ? (int) filesize( $path ) : 0;
 	}
-	$spaceStatistics['source'] = $space;
+	$spaceStatistics = array( 'source' => $bytes );
 
-	// all generated video files
-	$videoAdaptive = get_post_meta( $post_id, 'video-adaptive', true );
-	if ( $videoAdaptive ) {
-		$videoAlts = $videoAdaptive;
-	} else {
-		$videoAlts = array();
-	}
-
-	$space = 0;
-	foreach ( $videoAlts as $alt ) {
-		if ( file_exists( $alt['file'] ) ) {
-			$spaceStatistics[ $alt['id'] ] = filesize( $alt['file'] );
+	$variants = get_post_meta( $post_id, 'video-adaptive', true );
+	foreach ( is_array( $variants ) ? $variants : array() as $format => $variant ) {
+		if ( ! is_array( $variant ) ) {
+			continue;
 		}
-
-		$logpath                                 = dirname( $alt['file'] );
-		$log                                     = $logpath . '/' . $post_id . '-' . $alt['id'] . '.txt';
-		$logc                                    = $logpath . '/' . $post_id . '-' . $alt['id'] . '-cmd.txt';
-		$spaceStatistics[ $alt['id'] . '_logs' ] = 0;
-		if ( file_exists( $log ) ) {
-			$spaceStatistics[ $alt['id'] . '_logs' ] += filesize( $log );
+		$file = $variant['file'] ?? '';
+		if ( self::managed_video_output( $post_id, $format, $file ) ) {
+			$spaceStatistics[ $format ] = self::clean_managed_file( $file, $root, false );
+			$logpath = dirname( $file ) . '/' . absint( $post_id ) . '-' . $format;
+			$spaceStatistics[ $format . '_logs' ] = self::clean_managed_file( $logpath . '.txt', $root, false ) + self::clean_managed_file( $logpath . '-cmd.txt', $root, false );
 		}
-		if ( file_exists( $logc ) ) {
-			$spaceStatistics[ $alt['id'] . '_logs' ] += filesize( $logc );
-		}
-
-		if ( file_exists( $alt['file'] ) ) {     // hls space
-			if ( isset($alt['hls']) ) {
-				if ( strstr( $alt['hls'], $options['uploadsPath'] ) ) {
-					if ( file_exists( $alt['hls'] ) ) {
-						if ( is_dir( $alt['hls'] ) ) {
-							$spaceStatistics[ $alt['id'] . '_hls' ] = self::sizeTree( $alt['hls'] );
-						}
-					}
-				}
-			}
+		$hls = self::clean_managed_hls( $post_id, $format, $variant['hls'] ?? '', $root, false );
+		if ( $hls ) {
+			$spaceStatistics[ $format . '_hls' ] = $hls;
 		}
 	}
 

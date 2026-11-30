@@ -203,6 +203,9 @@ final class Creator_Media {
 		$record = array_merge( $record, array( 'state' => 'accepted', 'root_id' => hash( 'sha256', $root ), 'sha256' => $hash, 'size' => filesize( $target ), 'playable' => self::playable( $source['data'] ) ) );
 		if ( ! empty( $source['private'] ) ) { update_post_meta( $post_id, '_vwvs_private_origin_v1', array( 'v' => 1, 'site_id' => get_current_blog_id(), 'owner_id' => get_current_user_id(), 'attachment_id' => $attachment_id ) ); }
 		update_post_meta( $post_id, 'video-source-file', $target );
+		if ( empty( $source['private'] ) ) {
+			add_post_meta( $post_id, '_vwvs_managed_source_file', wp_slash( $target ), true );
+		}
 		update_post_meta( $post_id, 'video-adaptive', array() );
 		foreach ( array( 'video-width' => 'width', 'video-height' => 'height', 'video-duration' => 'length', 'video-bitrate' => 'bitrate' ) as $key => $field ) { update_post_meta( $post_id, $key, (int) ( $source['data'][ $field ] ?? 0 ) ); }
 		update_post_meta( $post_id, 'video-source-size', filesize( $target ) );

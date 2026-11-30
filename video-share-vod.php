@@ -3,7 +3,7 @@
 Plugin Name: Video Share VOD - Turnkey Video Site Builder Script
 Plugin URI: https://videosharevod.com
 Description: Build a complete video sharing site for one creator or many contributors, with uploads, playlists, review, discovery and native playback.
-Version: 3.15.7
+Version: 3.15.8
 Requires at least: 6.9
 Author: VideoWhisper.com
 Author URI: https://videowhisper.com/
@@ -20,6 +20,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 require_once __DIR__ . '/inc/class-videowhisper-connect.php';
+require_once __DIR__ . '/inc/class-managed-media-cleanup.php';
 \VideoWhisper\Connect\VideoShareVOD\CRM_Connection::boot( __FILE__ );
 
 
@@ -279,107 +280,41 @@ if ( ! class_exists( 'VWvideoShare' ) ) {
 		}
 
 
+		/** Preview or delete the verified media selected by native maintenance. */
 		static function cleanVideo( $post_id, $clean = 'source', $confirm = 0, $options = null ) {
-			// cleans certain files for video (source, hls)
-
-			if ( ! $options ) {
-				$options = get_option( 'VWvideoShareOptions' );
-			}
-			if ( get_post_type( $post_id ) != $options['custom_post'] ) {
+			$options = $options ?: get_option( 'VWvideoShareOptions' );
+			$root    = $options['uploadsPath'] ?? '';
+			if ( get_post_type( $post_id ) !== ( $options['custom_post'] ?? '' ) || '' === $root ) {
 				return 0;
 			}
 
-			switch ( $clean ) {
-				case 'source':
-					// delete source video
-					$videoPath = get_post_meta( $post_id, 'video-source-file', true );
-
-					if ( ! file_exists( $videoPath ) ) {
-						return 0;
+			$bytes = 0;
+			if ( 'source' === $clean ) {
+				$file = self::managed_video_source( $post_id );
+				$bytes = self::clean_managed_file( $file, $root, $confirm );
+			} elseif ( in_array( $clean, array( 'hls', 'logs' ), true ) ) {
+				$variants = get_post_meta( $post_id, 'video-adaptive', true );
+				foreach ( is_array( $variants ) ? $variants : array() as $format => $variant ) {
+					if ( ! is_array( $variant ) ) {
+						continue;
 					}
-
-					$space += filesize( $videoPath );
-
-					if ( $confirm ) {
-						wp_delete_file( $videoPath );
+					if ( 'hls' === $clean ) {
+						$bytes += self::clean_managed_hls( $post_id, $format, $variant['hls'] ?? '', $root, $confirm );
+						continue;
 					}
-
-					break;
-
-				case 'hls':
-					// delete all generated video files
-					$videoAdaptive = get_post_meta( $post_id, 'video-adaptive', true );
-					if ( $videoAdaptive ) {
-						$videoAlts = $videoAdaptive;
-					} else {
-						$videoAlts = array();
-					}
-
-					foreach ( $videoAlts as $alt ) {
-
-						// clean segmentation
-						if ( $alt['hls'] ) {
-							if ( strstr( $alt['hls'], $options['uploadsPath'] ) ) {
-								$space += self::sizeTree( $alt['hls'] );
-								if ( $confirm ) {
-									if ( is_dir( $alt['hls'] ) ) {
-										self::delTree( $alt['hls'] );
-									}
-								}
-							}
+					$file = $variant['file'] ?? '';
+					if ( self::managed_video_output( $post_id, $format, $file ) &&
+						VideoShareVOD\Managed_Media_Cleanup::resolve( dirname( $file ), $root, true ) ) {
+						foreach ( array( '.txt', '-cmd.txt' ) as $suffix ) {
+							$log = dirname( $file ) . '/' . absint( $post_id ) . '-' . $format . $suffix;
+							$bytes += self::clean_managed_file( $log, $root, $confirm );
 						}
 					}
-
-					break;
-
-				case 'logs':
-					// delete all generated video files
-					$videoAdaptive = get_post_meta( $post_id, 'video-adaptive', true );
-					if ( $videoAdaptive ) {
-						$videoAlts = $videoAdaptive;
-					} else {
-						$videoAlts = array();
-					}
-
-					foreach ( $videoAlts as $alt ) {
-
-						$logpath                                 = dirname( $alt['file'] );
-						$log                                     = $logpath . '/' . $post_id . '-' . $alt['id'] . '.txt';
-						$logc                                    = $logpath . '/' . $post_id . '-' . $alt['id'] . '-cmd.txt';
-						$spaceStatistics[ $alt['id'] . '_logs' ] = 0;
-						if ( file_exists( $log ) ) {
-							$space += filesize( $log );
-						}
-						if ( file_exists( $logc ) ) {
-							$space += filesize( $logc );
-						}
-
-						if ( $confirm ) {
-							wp_delete_file( $log );
-						}
-						if ( $confirm ) {
-							wp_delete_file( $logc );
-						}
-					}
-
-					break;
+				}
 			}
 
-			// recalculate video space
 			self::spaceVideo( $post_id );
-
-			return $space;
-
-		}
-
-
-		static function delTree( $dir ) {
-			$files = array_diff( scandir( $dir ), array( '.', '..' ) );
-			foreach ( $files as $file ) {
-				( is_dir( "$dir/$file" ) ) ? self::delTree( "$dir/$file" ) : wp_delete_file( "$dir/$file" );
-			}
-			$filesystem = self::filesystem();
-			return $filesystem ? $filesystem->rmdir( $dir ) : false;
+			return $bytes;
 		}
 
 
@@ -413,52 +348,85 @@ if ( ! class_exists( 'VWvideoShare' ) ) {
 		}
 
 
+		/** Keep the internal paths out of generic editor and API meta writes. */
+		static function protect_managed_video_meta( $protected, $key, $type ) {
+			return $protected || ( 'post' === $type && is_string( $key ) && in_array( strtolower( $key ), array( 'video-source-file', 'video-adaptive', 'video-thumbnail', 'video-snapshot', '_vwvs_managed_source_file' ), true ) );
+		}
+
+		/** Legacy editable source metadata is insufficient evidence of ownership. */
+		private static function managed_video_source( $post_id ) {
+			$source  = get_post_meta( $post_id, 'video-source-file', true );
+			$managed = get_post_meta( $post_id, '_vwvs_managed_source_file', true );
+			return is_string( $managed ) && $source === $managed ? $managed : '';
+		}
+
+		/** The converter names each derived file and HLS directory for one post. */
+		private static function managed_video_output( $post_id, $format, $path, $directory = false ) {
+			if ( ! in_array( $format, array( 'high', 'mobile', 'preview' ), true ) || ! is_string( $path ) ) {
+				return false;
+			}
+			$name   = basename( wp_normalize_path( $path ) );
+			$suffix = $directory ? '' : '\\.mp4';
+			return 1 === preg_match( '/\\A' . absint( $post_id ) . '_' . $format . '_[a-f0-9]{32}' . $suffix . '\\z/', $name );
+		}
+
+		private static function clean_managed_file( $path, $root, $confirm ) {
+			$file = VideoShareVOD\Managed_Media_Cleanup::resolve( $path, $root );
+			if ( '' === $file ) {
+				return 0;
+			}
+			$size = (int) filesize( $file );
+			return ! $confirm || VideoShareVOD\Managed_Media_Cleanup::delete( $path, $root ) ? $size : 0;
+		}
+
+		/** Clean only the converter's own flat HLS output directory. */
+		private static function clean_managed_hls( $post_id, $format, $path, $root, $confirm ) {
+			if ( ! self::managed_video_output( $post_id, $format, $path, true ) ) {
+				return 0;
+			}
+
+			$dir = VideoShareVOD\Managed_Media_Cleanup::resolve( $path, $root, true );
+			if ( '' === $dir || ! is_readable( $dir ) ) {
+				return 0;
+			}
+
+			$bytes = 0;
+			foreach ( scandir( $dir ) ?: array() as $name ) {
+				if ( preg_match( '/\\A(?:index\\.m3u8|segment[0-9]+\\.ts)\\z/', $name ) ) {
+					$bytes += self::clean_managed_file( untrailingslashit( $path ) . '/' . $name, $root, $confirm );
+				}
+			}
+
+			// Leave unexpected files and links in place. Never recursively remove a directory.
+			$remaining = $confirm && $dir === VideoShareVOD\Managed_Media_Cleanup::resolve( $path, $root, true ) ? scandir( $dir ) : false;
+			if ( array( '.', '..' ) === $remaining ) {
+				$filesystem = self::filesystem();
+				if ( $filesystem ) {
+					$filesystem->rmdir( $dir, false );
+				}
+			}
+			return $bytes;
+		}
+
 		static function video_delete( $video_id ) {
 			$options = get_option( 'VWvideoShareOptions' );
-			if ( get_post_type( $video_id ) != $options['custom_post'] ) {
+			$root    = $options['uploadsPath'] ?? '';
+			if ( get_post_type( $video_id ) !== ( $options['custom_post'] ?? '' ) || '' === $root ) {
 				return;
 			}
 
-			// delete source video
-			$videoPath = get_post_meta( $video_id, 'video-source-file', true );
-			if ( file_exists( $videoPath ) ) {
-				wp_delete_file( $videoPath );
-			}
-
-			// delete all generated video files
-			$videoAdaptive = get_post_meta( $video_id, 'video-adaptive', true );
-			if ( $videoAdaptive ) {
-				$videoAlts = $videoAdaptive;
-			} else {
-				$videoAlts = array();
-			}
-
-			foreach ( $videoAlts as $alt ) {
-				if ( file_exists( $alt['file'] ) ) {
-					wp_delete_file( $alt['file'] );
+			VideoShareVOD\Managed_Media_Cleanup::delete( self::managed_video_source( $video_id ), $root );
+			$variants = get_post_meta( $video_id, 'video-adaptive', true );
+			foreach ( is_array( $variants ) ? $variants : array() as $format => $variant ) {
+				if ( ! is_array( $variant ) ) {
+					continue;
 				}
-
-				// clean segmentation
-				if ( $alt['hls'] ) {
-					if ( strstr( $alt['hls'], $options['uploadsPath'] ) ) {
-						if ( file_exists( $alt['hls'] ) ) {
-							$files = glob( $alt['hls'] . '/*' ); // get all file names
-							foreach ( $files as $file ) { // iterate files
-								if ( is_file( $file ) ) {
-									wp_delete_file( $file ); // delete file
-								}
-							}
-						}
-
-						if ( is_dir( $alt['hls'] ) ) {
-							self::delTree( $alt['hls'] );
-						} else {
-							wp_delete_file( $alt['hls'] );
-						}
-					}
+				$file = $variant['file'] ?? '';
+				if ( self::managed_video_output( $video_id, $format, $file ) ) {
+					VideoShareVOD\Managed_Media_Cleanup::delete( $file, $root );
 				}
+				self::clean_managed_hls( $video_id, $format, $variant['hls'] ?? '', $root, true );
 			}
-
 		}
 
 
@@ -564,6 +532,7 @@ if ( ! class_exists( 'VWvideoShare' ) ) {
 			add_filter( 'parse_query', array( 'VWvideoShare', 'parse_query' ) );
 
 			add_action( 'before_delete_post', array( 'VWvideoShare', 'video_delete' ) );
+			add_filter( 'is_protected_meta', array( 'VWvideoShare', 'protect_managed_video_meta' ), 10, 3 );
 
 			// add_filter( 'category_description', 'category_description' );
 
@@ -2021,11 +1990,9 @@ if ( ! class_exists( 'VWvideoShare' ) ) {
 					);
 				} else {
 					// delete old file if present
-					$oldFile = $videoAlts['preview']['file'];
-					if ( $oldFile ) {
-						if ( file_exists( $oldFile ) ) {
-													wp_delete_file( $oldFile );
-						}
+					$oldFile = $videoAlts['preview']['file'] ?? '';
+					if ( self::managed_video_output( $post_id, 'preview', $oldFile ) ) {
+						VideoShareVOD\Managed_Media_Cleanup::delete( $oldFile, $options['uploadsPath'] ?? '' );
 					}
 
 					unset( $videoAlts['preview'] );
@@ -2067,12 +2034,9 @@ if ( ! class_exists( 'VWvideoShare' ) ) {
 					);
 				} else {
 					// delete old file if present
-					if (isset($videoAlts['mobile'])) $oldFile = $videoAlts['mobile']['file']; else $oldFile = '';
-					
-					if ( $oldFile ) {
-						if ( file_exists( $oldFile ) ) {
-													wp_delete_file( $oldFile );
-						}
+					$oldFile = $videoAlts['mobile']['file'] ?? '';
+					if ( self::managed_video_output( $post_id, 'mobile', $oldFile ) ) {
+						VideoShareVOD\Managed_Media_Cleanup::delete( $oldFile, $options['uploadsPath'] ?? '' );
 					}
 
 					unset( $videoAlts['mobile'] );
@@ -2128,11 +2092,9 @@ if ( ! class_exists( 'VWvideoShare' ) ) {
 
 				} else {
 					// delete old file if present
-					$oldFile = $videoAlts['high']['file'];
-					if ( $oldFile ) {
-						if ( file_exists( $oldFile ) ) {
-													wp_delete_file( $oldFile );
-						}
+					$oldFile = $videoAlts['high']['file'] ?? '';
+					if ( self::managed_video_output( $post_id, 'high', $oldFile ) ) {
+						VideoShareVOD\Managed_Media_Cleanup::delete( $oldFile, $options['uploadsPath'] ?? '' );
 					}
 
 					unset( $videoAlts['high'] );
@@ -2162,14 +2124,9 @@ if ( ! class_exists( 'VWvideoShare' ) ) {
 						$alt['file']     = $path . '/' . $newFile;
 
 						// delete old file
-						if (isset($videoAlts[ $format['id'] ]['file'])) $oldFile = $videoAlts[ $format['id'] ]['file']; else $oldFile = '';
-						
-						if ( $oldFile ) {
-							if ( $oldFile != $alt['file'] ) {
-								if ( file_exists( $oldFile ) ) {
-									wp_delete_file( $oldFile );
-								}
-							}
+						$oldFile = $videoAlts[ $format['id'] ]['file'] ?? '';
+						if ( $oldFile !== $alt['file'] && self::managed_video_output( $post_id, $format['id'], $oldFile ) ) {
+							VideoShareVOD\Managed_Media_Cleanup::delete( $oldFile, $options['uploadsPath'] ?? '' );
 						}
 
 						$cmdS .= ' ' . $format['cmd'] . ' "' . ( $alt['file'] ?? '_none_' ) . '"';
@@ -2199,22 +2156,6 @@ if ( ! class_exists( 'VWvideoShare' ) ) {
 
 						// segment output for HLS
 						if ( $options['convertHLS'] ) {
-
-							// clean  previous segmentation
-							if ( $alt['hls'] ?? false) {
-								if ( strstr( $alt['hls'], $path ) ) {
-									if ( file_exists( $alt['hls'] ) ) {
-										$files = glob( $alt['hls'] . '/*' ); // get all file names
-										foreach ( $files as $file ) { // iterate files
-											if ( is_file( $file ) ) {
-												wp_delete_file( $file ); // delete file
-											}
-										}
-									}
-
-									wp_delete_file( $alt['hls'] );
-								}
-							}
 
 							if ( !isset($alt['noHLS']) || !$alt['noHLS'] ) {
 								$newF = $path . '/' . $post_id . '_' . $alt['id'] . '_' . md5( uniqid( $post_id . $alt['id'], true ) );
@@ -3415,6 +3356,7 @@ function vwImportDuplicateCheck(cb) {
 			$post_id = wp_insert_post( $post );
 			if ( $post_id ) {
 				update_post_meta( $post_id, 'video-source-file', $newPath );
+				add_post_meta( $post_id, '_vwvs_managed_source_file', wp_slash( $newPath ), true );
 				update_post_meta( $post_id, 'video-views', 0 );
 				update_post_meta( $post_id, 'video-lastview', 0 );
 
