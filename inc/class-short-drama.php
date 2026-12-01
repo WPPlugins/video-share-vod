@@ -63,8 +63,26 @@ final class Short_Drama {
 		return false;
 	}
 	public static function page() { $p = get_queried_object(); return is_singular() && $p instanceof \WP_Post && self::contains( $p->post_content ); }
-	public static function headers() { if ( self::page() ) { self::private_response(); } }
-	public static function page_assets() { if ( self::page() ) { self::assets(); } }
+	public static function headers() { if ( self::page() || self::is_episode_page() ) { self::private_response(); } }
+	public static function page_assets() {
+		if ( self::page() ) { self::assets(); }
+		if ( self::is_episode_page() ) { Listing_Presentation::assets(); }
+	}
+	private static function is_episode_page() {
+		$post = get_queried_object();
+		if ( ! is_singular( self::options()['custom_post'] ?? 'video' ) || ! $post instanceof \WP_Post || 'publish' !== $post->post_status || '' !== $post->post_password ) { return false; }
+		$terms = get_the_terms( $post, self::taxonomy() );
+		foreach ( is_array( $terms ) ? $terms : array() as $term ) {
+			$record = self::record( $term->term_id );
+			if ( ! empty( $record['public'] ) && in_array( (int) $post->ID, $record['episodes'], true ) ) { return true; }
+		}
+		return false;
+	}
+
+	public static function video_page_labels( $post, $options ) {
+		return $post instanceof \WP_Post && self::$private_headers && is_singular( $post->post_type ) && get_queried_object_id() === $post->ID
+			? self::listing_labels( $post, $options ) : '';
+	}
 	private static function assets() {
 		Workflow_UI::icons();
 		$file = dirname( __DIR__ ) . '/video-share-vod.php';
@@ -109,21 +127,107 @@ final class Short_Drama {
 		}
 		$catalog = Short_Drama_Catalog::fields( $fields, $ids, self::record( $id ) ?: array() );
 		if ( false === $catalog ) { return self::error(); }
-		$lock = 'vwvs_short_drama_lock_' . $id; $token = wp_generate_uuid4();
-		if ( ! add_option( $lock, $token, '', false ) ) { return self::error(); }
-		try {
+		return self::with_series_lock( $id, static function () use ( $id, $ids, $fields, $catalog ) {
 			wp_cache_delete( $id, 'term_meta' );
 			if ( self::revision( $id ) !== $fields['revision'] ) { return self::error(); }
-			$before = get_term_meta( $id, self::META, true );
 			$record = array( 'v' => 1, 'site_id' => get_current_blog_id(), 'taxonomy' => self::taxonomy(), 'public' => '1' === ( $fields['public'] ?? '0' ), 'episodes' => $ids ) + $catalog;
-			if ( $record !== $before ) {
-				$saved = metadata_exists( 'term', $id, self::META ) ? update_term_meta( $id, self::META, $record, $before ) : add_term_meta( $id, self::META, $record, true );
-				if ( is_wp_error( $saved ) || ! $saved ) { return self::error(); }
-			}
-			if ( get_term_meta( $id, self::META, true ) !== $record ) { return self::error(); }
+			if ( ! self::write_record( $id, $record ) ) { return self::error(); }
 			if ( ! Short_Drama_Catalog::index( $id, $record['genres'] ) ) { return new \WP_Error( 'vwvs_drama_genre_index', __( 'Series saved, but genre discovery could not be updated. Save this series again to rebuild its genre index.', 'video-share-vod' ) ); }
 			return array( 'saved' => true );
-		} finally { if ( get_option( $lock ) === $token ) { delete_option( $lock ); } }
+		} );
+	}
+
+	private static function with_series_lock( $id, $callback ) {
+		global $wpdb;
+		$key = 'vwvs_short_drama_lock_' . $id;
+		$now = time();
+		$previous = get_option( $key );
+		if ( is_string( $previous ) && preg_match( '/\A([0-9]+):[a-f0-9-]+\z/', $previous, $lease ) && (int) $lease[1] < $now ) {
+			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- Clear only the same expired lock after an interrupted request.
+			$wpdb->query( $wpdb->prepare( "DELETE FROM {$wpdb->options} WHERE option_name = %s AND BINARY option_value = BINARY %s", $key, $previous ) );
+			wp_cache_delete( $key, 'options' );
+		}
+		$token = ( $now + 5 * MINUTE_IN_SECONDS ) . ':' . wp_generate_uuid4();
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- Insert-only unique lock shared by native series edits and batch assignment.
+		if ( 1 !== $wpdb->query( $wpdb->prepare( "INSERT IGNORE INTO {$wpdb->options} (option_name, option_value, autoload) VALUES (%s, %s, 'off')", $key, $token ) ) ) {
+			return self::error();
+		}
+		wp_cache_delete( 'notoptions', 'options' );
+		try {
+			return $callback();
+		} finally {
+			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- Release only this writer's lock.
+			$wpdb->query( $wpdb->prepare( "DELETE FROM {$wpdb->options} WHERE option_name = %s AND option_value = %s", $key, $token ) );
+			wp_cache_delete( $key, 'options' );
+		}
+	}
+
+	private static function write_record( $id, $record ) {
+		$before = get_term_meta( $id, self::META, true );
+		if ( $record !== $before ) {
+			$saved = metadata_exists( 'term', $id, self::META ) ? update_term_meta( $id, self::META, $record, $before ) : add_term_meta( $id, self::META, $record, true );
+			if ( is_wp_error( $saved ) || ! $saved ) { return false; }
+		}
+		return $record === get_term_meta( $id, self::META, true );
+	}
+
+	/** Guard native playlist roles and channel access independently of the reviewer. */
+	public static function assignment_destination_allowed( string $name, string $slug ): bool {
+		$options = self::options();
+		$key = strtolower( trim( $name ) );
+		return ! in_array( $key, array( 'free', 'registered', 'unpublished' ), true ) && ( empty( $options['vod_role_playlist'] ) || ! get_role( $key ) )
+			&& ( empty( $options['vwls_channel'] ) || ! get_page_by_path( $slug, OBJECT, array( 'channel' ) ) );
+	}
+
+	/** @internal The supported entry point is Series_Assignment_V1. */
+	public static function append_drafts( int $id, string $revision, array $drafts ) {
+		$tax = get_taxonomy( self::taxonomy() );
+		if ( ! $tax || ! current_user_can( 'manage_options' ) || ! current_user_can( $tax->cap->edit_terms ) || ! current_user_can( $tax->cap->assign_terms )
+			|| ! current_user_can( 'edit_term', $id ) || ( is_multisite() && ! is_user_member_of_blog( get_current_user_id() ) )
+			|| ! $drafts || count( $drafts ) > 200 || ! array_is_list( $drafts ) ) {
+			return self::error();
+		}
+		return self::with_series_lock( $id, static function () use ( $id, $revision, $drafts, $tax ) {
+			wp_cache_delete( $id, 'terms' );
+			wp_cache_delete( $id, 'term_meta' );
+			$term = get_term( $id, $tax->name );
+			$record = self::record( $id );
+			if ( ! $term instanceof \WP_Term || ! self::assignment_destination_allowed( $term->name, $term->slug ) || self::revision( $id ) !== $revision || ( ! $record && metadata_exists( 'term', $id, self::META ) ) ) {
+				return self::error();
+			}
+			$record = $record ?: array( 'v' => 1, 'site_id' => get_current_blog_id(), 'taxonomy' => $tax->name, 'public' => false, 'episodes' => array(), 'genres' => array(), 'seasons' => array() );
+			$order = array_merge( $record['episodes'], $drafts );
+			if ( count( $order ) > 200 || count( array_unique( $order, SORT_REGULAR ) ) !== count( $order ) ) {
+				return self::error();
+			}
+			foreach ( $drafts as $post_id ) {
+				if ( ! is_int( $post_id ) || $post_id < 1 ) { return self::error(); }
+				clean_post_cache( $post_id );
+				$post = get_post( $post_id );
+				if ( ! $post || 'draft' !== $post->post_status || $post->post_type !== ( self::options()['custom_post'] ?? 'video' )
+					|| ! current_user_can( 'edit_post', $post_id ) || ! current_user_can( 'read_post', $post_id ) ) {
+					return self::error();
+				}
+			}
+
+			$added = array();
+			$saved = false;
+			try {
+				foreach ( $drafts as $post_id ) {
+					if ( has_term( $id, $tax->name, $post_id ) ) { continue; }
+					$assigned = wp_set_object_terms( $post_id, array( $id ), $tax->name, true );
+					if ( is_wp_error( $assigned ) || ! has_term( $id, $tax->name, $post_id ) ) { return self::error(); }
+					$added[] = $post_id;
+				}
+				$record['episodes'] = $order;
+				$saved = self::write_record( $id, $record );
+				return $saved ? array( 'saved' => true, 'episodes' => $order ) : self::error();
+			} finally {
+				if ( ! $saved ) {
+					foreach ( $added as $post_id ) { wp_remove_object_terms( $post_id, array( $id ), $tax->name ); }
+				}
+			}
+		} );
 	}
 	/** Publication/password/playlist checks precede native access. Never expose unpublished titles. */
 	private static function episode( $id, $series ) {

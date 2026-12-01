@@ -10,7 +10,7 @@ License URI: https://www.gnu.org/licenses/gpl-2.0.html
 Requires at least: 6.9
 Requires PHP: 8.2
 Tested up to: 7.2
-Stable tag: 3.15.10
+Stable tag: 3.15.11
 Build your own video sharing site with uploads, playlists, responsive discovery, playback and optional membership integrations.
 
 == Description ==
@@ -27,7 +27,7 @@ Self-hosting keeps your videos, audience data, branding, contribution policies a
 * **Build episodic Short Drama sites:** organize seasons and genres, add series/discovery blocks and portrait playback, retain native access, and review optional first-N-free MicroPayments prices before applying them.
 * **Build a browsable video library:** organize videos with playlists, categories and tags; help viewers search, filter and sort the collection.
 * **Choose how videos are discovered:** Styled tiles, Cards, List, Creator feed and Justified rows support different viewing styles, with optional compact layout controls.
-* **Bring uploads and imports together:** use frontend drag-and-drop batch uploads or import existing server files into native video posts.
+* **Bring uploads and imports together:** accept frontend batch uploads or review and import private server files as drafts.
 * **Prepare media on your own host:** configured FFmpeg processing can create playback renditions, snapshots, short previews and HLS segments. A conversion queue helps manage processing work.
 * **Offer useful previews:** approved posters and short hover clips let visitors explore a video before opening it. Public promotions and full-video access remain separate.
 * **Control contribution and viewing:** choose native upload, publication, role and playlist rules; review submissions before publication when required.
@@ -152,6 +152,7 @@ Screenshots show authentic plugin interfaces with demo content. Short Drama view
 11. Streaming catalog editor block with reusable presets, layout, page-size and visitor controls. Structural previews load no media or private viewer data.
 12. The mobile Short Drama player fits the original aspect ratio and keeps the episode list available below.
 13. Short Drama episode cards in Discover show linked series names and episode positions.
+14. An individual episode page shows its position and links back to the public series above the player.
 
 == Documentation ==
 * [Video Site Plugin Homepage](https://videosharevod.com)
@@ -177,7 +178,15 @@ Use **Site setup** to explore twelve included recipes: Generic Video Site, Short
 
 == Frequently Asked Questions ==
 
+= How do I import a private batch of episodes? =
+
+Open **Video Share VOD > Import Inbox** and follow **Set up the private inbox**. Your host supplies two separate absolute paths outside all public web paths and aliases. Set `VW_VOD_IMPORT_INBOX` and `VIDEOWHISPER_PRIVATE_MEDIA_ROOT` in `wp-config.php`. On multisite, give each site its own `site-{id}` subfolder under the inbox. WordPress needs read access to the inbox and read/write access to the protected media directory.
+
+Transfer complete H.264 MP4 files and wait for each transfer to finish. Review and queue up to eight files and 256 MB per batch, subject to your WordPress per-file limit. The job uses WordPress cron and retains your original. In **Assign drafts to a series**, select completed imports, set the episode positions, and confirm the preview. New series start private. Existing series keep their order and the added videos stay drafts. Use the native editors to review any future publication, pricing and public preview. Access-controlled playlists are managed separately in their native editors.
+
 = Site setup and Short Drama =
+
+Individual episode pages show the episode position and link to its public series when the current viewer can watch it. Normal publishing and purchase rules apply.
 
 Open **Video Share VOD > Site setup** to choose any of the twelve included site recipes, including OTT Streaming Service. Review the recipe and optional starter pages before saving. An optional upload draft uses existing upload permissions. A recipe-specific launch checklist links the next setup steps. Missing pages are created as drafts; edit and publish them in WordPress when ready. Existing pages and their edits, menus, homepage, permissions, payment offers and provider settings are retained. Recipes choose page presentation; formal courses, live broadcasts and paid offers require their own optional integration setup.
 
@@ -309,6 +318,11 @@ With MicroPayments' matching reader-state integration, ordinary full HTML5 playe
 This adapter marks only the current video's full HTML5 player. Public samples, hover clips, embeds, arbitrary embedded media and ads/Video.js timelines are not registered for automatic position tracking. A server-generated marker binds the player to the matching private controls; it is not an access grant. Position data contains an opaque identity and seconds, not a media URL or path. Native playback/access and conversion jobs are unchanged; no recording or processing starts from this integration. VOD remains standalone when MicroPayments is absent or older.
 
 == Changelog ==
+
+= 3.15.11 =
+* Add a private Import Inbox for server MP4 files, administrator-reviewed draft creation and batch-to-series assignment in a confirmed episode order.
+* Show eligible viewers the linked series name and episode position on individual native video pages.
+* Provide a versioned PHP contract for native draft assignment reviews and confirmation.
 
 = 3.15.10 =
 * Add a recently added series shelf for homepages and other pages with the `[videowhisper_recent_series]` shortcode.

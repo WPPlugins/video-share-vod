@@ -3,7 +3,7 @@
 Plugin Name: Video Share VOD - Turnkey Video Site Builder Script
 Plugin URI: https://videosharevod.com
 Description: Build a complete video sharing site for one creator or many contributors, with uploads, playlists, review, discovery and native playback.
-Version: 3.15.10
+Version: 3.15.11
 Requires at least: 6.9
 Author: VideoWhisper.com
 Author URI: https://videowhisper.com/
@@ -51,6 +51,9 @@ require_once __DIR__ . '/inc/class-video-license.php';
 require_once __DIR__ . '/inc/class-site-setup.php';
 require_once __DIR__ . '/inc/class-short-drama-catalog.php';
 require_once __DIR__ . '/inc/class-short-drama.php';
+require_once __DIR__ . '/inc/class-import-inbox.php';
+require_once __DIR__ . '/inc/class-series-assignment-v1.php';
+require_once __DIR__ . '/inc/class-import-inbox-admin.php';
 require_once __DIR__ . '/inc/class-short-drama-routes.php';
 require_once __DIR__ . '/inc/class-short-drama-picker.php';
 require_once __DIR__ . '/inc/class-short-drama-progress.php';
@@ -66,7 +69,7 @@ use VideoWhisper\VideoShareVOD;
 
 if ( ! class_exists( 'VWvideoShare' ) ) {
 	class VWvideoShare {
-		public const VERSION = '3.15.10';
+		public const VERSION = '3.15.11';
 
 
 		use VideoWhisper\VideoShareVOD\Shortcodes;
@@ -1560,7 +1563,8 @@ if ( ! class_exists( 'VWvideoShare' ) ) {
 				$wCode = '';
 			}
 
-			$addCode = '<div class="videowhisperPlayerContainer"><!--video_page:' . $postID . $wCode . '-->[videowhisper_player video="' . $postID . '" embed="1" ' . $wCode . ']</div>';
+			$addCode = VideoShareVOD\Short_Drama::video_page_labels( get_post( $postID ), $options );
+			$addCode .= '<div class="videowhisperPlayerContainer"><!--video_page:' . $postID . $wCode . '-->[videowhisper_player video="' . $postID . '" embed="1" ' . $wCode . ']</div>';
 			$addCode .= VideoShareVOD\Video_License::render( get_post( $postID ), $options );
 
 			// playlist

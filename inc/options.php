@@ -1475,6 +1475,7 @@ https://videosharevod.com/turnkey-site/
 private static function server_import_folder_setup( $options, $folder ) {
 	?>
 	<h3 id="vwvs-import-folder"><?php esc_html_e( 'Server import folder', 'video-share-vod' ); ?></h3>
+	<p><a href="<?php echo esc_url( Import_Inbox_Admin::url() . '#vwvs-private-inbox-setup' ); ?>"><?php esc_html_e( 'Set up a private Import Inbox for reviewed drafts', 'video-share-vod' ); ?></a></p>
 	<?php if ( ! $folder ) : ?>
 		<div class="notice notice-warning inline">
 			<p><strong>Video Share VOD:</strong> <?php esc_html_e( 'WordPress cannot open the configured import folder. Check the path, directory permissions and any PHP open_basedir restrictions with your host.', 'video-share-vod' ); ?>
