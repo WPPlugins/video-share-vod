@@ -63,3 +63,9 @@ html[data-theme=dark] .videowhisperVideos,body[data-theme=dark] .videowhisperVid
 .vwvs-listing-filters.ui.form .ui.input>i.icon{color:var(--text-color,inherit);opacity:.8}
 .vwvs-listing-filters.ui.form input.videowhisperInput::placeholder{color:var(--text-color,#666);opacity:.7}
 @media(max-width:640px){[id^="videowhisperVideos"] .vwItemsWrapper{grid-template-columns:minmax(0,1fr);grid-template-areas:"sidebar" "content"}[id^="videowhisperVideos"] .vwItemsSidebar{display:flex;gap:8px;flex-wrap:wrap}[id^="videowhisperVideos"] .vwItemsSidebar>.ui.accordion{flex:1 1 130px;min-width:0}[id^="videowhisperVideos"] .vwItemsSidebar .menu{max-width:100%!important}}
+
+.vwvs-listing-series{flex-basis:100%;list-style:none;padding:0;margin:.35rem 0;font-size:.84em;line-height:1.35}
+.vwvs-listing-series li{display:flex;align-items:baseline;flex-wrap:wrap;gap:.22rem .5rem;margin-block:.1rem}
+.vwvs-listing-series a{color:inherit;text-decoration:underline;font-weight:600;overflow-wrap:anywhere}
+.vwvs-listing-series span{border:1px solid currentColor;border-radius:.3rem;padding:.03rem .3rem;white-space:nowrap}
+.videowhisperVideos .vwvs-overlay-meta .vwvs-listing-series{margin:0}

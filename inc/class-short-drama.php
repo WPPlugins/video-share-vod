@@ -10,6 +10,7 @@ final class Short_Drama {
 	private static $catalog_options = array();
 	public static function register() {
 		add_shortcode( 'videowhisper_short_drama', array( __CLASS__, 'shortcode' ) );
+		add_shortcode( 'videowhisper_recent_series', array( __CLASS__, 'recent_series' ) );
 		add_action( 'admin_menu', array( __CLASS__, 'menu' ), 20 );
 		add_action( 'template_redirect', array( __CLASS__, 'headers' ), 1 );
 		add_action( 'wp_enqueue_scripts', array( __CLASS__, 'page_assets' ) );
@@ -46,7 +47,7 @@ final class Short_Drama {
 		$queue = array( $content ); $seen = array(); $count = 0;
 		while ( $queue ) {
 			$content = array_shift( $queue );
-			if ( has_shortcode( $content, 'videowhisper_short_drama' ) || has_shortcode( $content, 'videowhisper_ott' ) ) { return true; }
+			if ( has_shortcode( $content, 'videowhisper_short_drama' ) || has_shortcode( $content, 'videowhisper_ott' ) || has_shortcode( $content, 'videowhisper_recent_series' ) ) { return true; }
 			$blocks = parse_blocks( $content );
 			while ( $blocks ) {
 				$block = array_pop( $blocks );
@@ -67,7 +68,7 @@ final class Short_Drama {
 	private static function assets() {
 		Workflow_UI::icons();
 		$file = dirname( __DIR__ ) . '/video-share-vod.php';
-		wp_enqueue_style( 'vwvs-short-drama', plugins_url( 'interface/short-drama.css', $file ), array(), '3.15.9' );
+		wp_enqueue_style( 'vwvs-short-drama', plugins_url( 'interface/short-drama.css', $file ), array(), \VWvideoShare::VERSION );
 		wp_enqueue_script( 'vwvs-short-drama', plugins_url( 'interface/short-drama.js', $file ), array(), '3.15.9', true );
 		wp_localize_script( 'vwvs-short-drama', 'vwvsDramaLabels', array(
 			'failed' => __( 'Progress could not be saved. Reload the page to check your sign-in and access.', 'video-share-vod' ),
@@ -217,6 +218,59 @@ final class Short_Drama {
 		if ( ! is_string( $genre ) || ( $genre && ! isset( Short_Drama_Catalog::genres()[ $genre ] ) ) || ! is_string( $search ) || strlen( $search ) > 100 || $search !== sanitize_text_field( $search ) || ! is_int( $page ) || $page < 1 || $page > 1000 || ! is_int( $per_page ) || $per_page < 1 || $per_page > 20 ) { return new \WP_Error( 'vwvs_drama_catalog' ); }
 		// phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_key,WordPress.DB.SlowDBQuery.slow_db_query_meta_value -- Bounded opt-in native term discovery, never a media/source query.
 		return get_terms( array( 'taxonomy' => self::taxonomy(), 'hide_empty' => false, 'number' => $per_page + 1, 'offset' => ( $page - 1 ) * $per_page, 'orderby' => 'term_id', 'order' => 'DESC', 'search' => $search, 'meta_key' => $genre ? Short_Drama_Catalog::INDEX . $genre : self::META, 'meta_value' => $genre ? '1' : '' ) );
+	}
+	/** Publish-only shelf. Covers are served only for episodes the visitor may watch. */
+	public static function recent_series( $atts = array() ) {
+		if ( is_admin() || is_feed() || wp_is_rest_endpoint() || ! self::private_response() ) { return ''; }
+		$atts = shortcode_atts( array( 'limit' => '4' ), $atts, 'videowhisper_recent_series' );
+		$limit = min( 8, self::id( $atts['limit'] ) ?: 4 );
+		// Query the public flag in the v1 record so private series do not take up shelf slots.
+		// phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_key,WordPress.DB.SlowDBQuery.slow_db_query_meta_value -- Indexed metadata key and a bounded query. Each result still passes the canonical public check.
+		$terms = get_terms( array( 'taxonomy' => self::taxonomy(), 'hide_empty' => false, 'number' => $limit, 'orderby' => 'term_id', 'order' => 'DESC', 'meta_key' => self::META, 'meta_value' => 's:6:"public";b:1;', 'meta_compare' => 'LIKE' ) );
+		if ( is_wp_error( $terms ) ) { return ''; }
+		$cards = '';
+		$count = 0;
+		foreach ( $terms as $term ) {
+			$url = Short_Drama_Routes::catalog_link( $term->term_id );
+			if ( ! $url ) { continue; }
+			$record = self::record( $term->term_id );
+			$cards .= self::series_card( $term, $record, $url );
+			if ( ++$count === $limit ) { break; }
+		}
+		if ( ! $cards ) { return ''; }
+		self::assets();
+		$all = Short_Drama_Routes::catalog_link();
+		return '<section class="vwvs-drama vwvs-recent-series"><h2>' . esc_html__( 'Recently added series', 'video-share-vod' ) . '</h2><ul class="vwvs-drama-catalog">' . $cards . '</ul>'
+			. ( $all ? '<p><a href="' . esc_url( $all ) . '">' . esc_html__( 'Browse all series', 'video-share-vod' ) . '</a></p>' : '' ) . '</section>';
+	}
+
+	private static function series_card( $term, $record, $url ) {
+		$cover = self::allowed_episode( $term->term_id, $record['episodes'][0] ) ? $record['episodes'][0] : 0;
+		return '<li><a class="vwvs-drama-cover" href="' . esc_url( $url ) . '">' . Workflow_UI::thumbnail( $cover ) . '<strong>' . esc_html( $term->name ) . '</strong></a>'
+			. Short_Drama_Catalog::labels( $record ) . '<p>' . esc_html( wp_strip_all_tags( $term->description ) ) . '</p></li>';
+	}
+
+	/** Listing metadata does not grant access or count unpublished episode slots. */
+	public static function listing_labels( $post, $options ) {
+		static $published_lists = array();
+		if ( 'publish' !== $post->post_status || '' !== $post->post_password ) { return ''; }
+		$terms = get_the_terms( $post, self::taxonomy() );
+		if ( ! is_array( $terms ) ) { return ''; }
+		$output = '';
+		foreach ( $terms as $term ) {
+			$record = self::record( $term->term_id );
+			if ( empty( $record['public'] ) || ! in_array( (int) $post->ID, $record['episodes'], true ) ) { continue; }
+			if ( '' !== \VWvideoShare::video_access_error( $post, $options ) ) { return ''; }
+			$key = get_current_blog_id() . ':' . $term->term_id;
+			$published = $published_lists[ $key ] ??= array_values( array_filter( $record['episodes'], static fn( $id ) => self::episode( $id, $term->term_id ) ) );
+			$position = array_search( (int) $post->ID, $published, true );
+			$url = Short_Drama_Routes::catalog_link( $term->term_id );
+			if ( false === $position || ! $url ) { continue; }
+			/* translators: %1$d: Episode position. %2$d: Number of published episodes. */
+			$label = sprintf( __( 'Episode %1$d/%2$d', 'video-share-vod' ), $position + 1, count( $published ) );
+			$output .= '<li><a href="' . esc_url( $url ) . '">' . esc_html( $term->name ) . '</a><span>' . esc_html( $label ) . '</span></li>';
+		}
+		return $output ? '<ul class="vwvs-listing-series" aria-label="' . esc_attr__( 'Series and episode', 'video-share-vod' ) . '">' . $output . '</ul>' : '';
 	}
 	/** Blocks reuse the shortcode viewer; request navigation is scoped to the block position. */
 	public static function block_view( $kind, $attributes, $instance ) {

@@ -24,17 +24,14 @@ final class Short_Drama_Routes {
 			return self::$catalogs[ $blog ];
 		}
 		$result = null;
-		$structure = get_option( 'permalink_structure' );
-		if ( $structure && ! str_starts_with( $structure, '/index.php/' ) ) {
-			$options = \VWvideoShare::getOptions();
-			$setup = get_option( Site_Setup::OPTION, array() );
-			$id = Short_Drama::id( $options['shortDramaPage'] ?? 0 ) ?: Short_Drama::id( $setup['pages']['short_drama_catalog'] ?? 0 );
-			$page = $id ? get_post( $id ) : get_page_by_path( 'series' );
-			// A fixed-series shortcode does not handle catalog navigation.
-			if ( $page instanceof \WP_Post && 'page' === $page->post_type && 'publish' === $page->post_status && '' === $page->post_password
-				&& preg_match( '/\[videowhisper_short_drama\s*\/?\]/', $page->post_content ) && (int) get_option( 'page_on_front' ) !== $page->ID ) {
-				$result = $page;
-			}
+		$options = \VWvideoShare::getOptions();
+		$setup = get_option( Site_Setup::OPTION, array() );
+		$id = Short_Drama::id( $options['shortDramaPage'] ?? 0 ) ?: Short_Drama::id( $setup['pages']['short_drama_catalog'] ?? 0 );
+		$page = $id ? get_post( $id ) : get_page_by_path( 'series' );
+		// A fixed-series shortcode does not handle catalog navigation.
+		if ( $page instanceof \WP_Post && 'page' === $page->post_type && 'publish' === $page->post_status && '' === $page->post_password
+			&& preg_match( '/\[videowhisper_short_drama\s*\/?\]/', $page->post_content ) && (int) get_option( 'page_on_front' ) !== $page->ID ) {
+			$result = $page;
 		}
 		self::$catalogs[ $blog ] = $result;
 		return $result;
@@ -59,8 +56,30 @@ final class Short_Drama_Routes {
 		return home_url( user_trailingslashit( '/' . self::path( $page, $term, $post ), 'page' ) );
 	}
 
-	public static function url( $series, $episode, $page_id ) {
+	private static function pretty() {
+		$structure = get_option( 'permalink_structure' );
+		return is_string( $structure ) && '' !== $structure && ! str_starts_with( $structure, '/index.php/' );
+	}
+
+	/** Cross-page links for feeds, shelves and video cards. */
+	public static function catalog_link( $series = 0 ) {
 		$page = self::catalog();
+		if ( ! $series ) {
+			return $page ? get_permalink( $page ) : '';
+		}
+		$term = self::public_term( $series );
+		if ( ! $term instanceof \WP_Term ) {
+			return '';
+		}
+		if ( $page ) {
+			return self::url( $series, 0, $page->ID ) ?: add_query_arg( 'vwvs_series', $series, get_permalink( $page ) );
+		}
+		$url = get_term_link( $term );
+		return is_wp_error( $url ) ? '' : $url;
+	}
+
+	public static function url( $series, $episode, $page_id ) {
+		$page = self::pretty() ? self::catalog() : null;
 		$term = $page && $page_id === $page->ID && $series ? self::public_term( $series ) : null;
 		if ( ! ( $term instanceof \WP_Term ) || ! self::slug( $term->slug ) ) {
 			return '';
@@ -76,7 +95,7 @@ final class Short_Drama_Routes {
 	}
 
 	public static function parse( $wp ) {
-		if ( is_admin() || isset( $wp->query_vars['rest_route'] ) ) {
+		if ( is_admin() || ! self::pretty() || isset( $wp->query_vars['rest_route'] ) ) {
 			return;
 		}
 		$page = self::catalog();

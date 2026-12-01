@@ -154,3 +154,7 @@
 .vwvs-drama-episodes [aria-current] { background:rgba(127,127,127,.12); }
 .vwvs-drama-current { font-size:1rem; font-weight:600; line-height:1.45; margin-block:0 .6rem; }
 .vwvs-drama-catalog-search button { cursor:pointer; padding:.6rem .8rem; border-radius:.3rem; }
+
+.vwvs-recent-series .vwvs-drama-catalog {
+  grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr));
+}

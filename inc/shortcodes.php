@@ -772,6 +772,8 @@ jQuery(".ui.accordion").accordion({exclusive:false});
 
 						echo '<a href="' . esc_url( get_permalink( $item->ID ) ) . '" title="' . esc_attr( $info ) . '"><div class="videowhisperVideoTitle">' . esc_html( $item->post_title ) . '</div></a>';
 						if ( $overlay ) { echo '<div class="vwvs-overlay-meta">'; }
+						// phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- The shared series presenter escapes labels and links.
+						echo Short_Drama::listing_labels( $item, $options );
 						echo '<div class="videowhisperVideoDuration">' . esc_html( $duration ) . '</div>';
 						echo '<div class="videowhisperVideoDate">' . esc_html( $age ) . '</div>';
 						echo '<div class="videowhisperVideoViews">' . esc_html( $views ) . '</div>';

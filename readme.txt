@@ -10,7 +10,7 @@ License URI: https://www.gnu.org/licenses/gpl-2.0.html
 Requires at least: 6.9
 Requires PHP: 8.2
 Tested up to: 7.2
-Stable tag: 3.15.9
+Stable tag: 3.15.10
 Build your own video sharing site with uploads, playlists, responsive discovery, playback and optional membership integrations.
 
 == Description ==
@@ -151,6 +151,7 @@ Screenshots show authentic plugin interfaces with demo content. Short Drama view
 10. Private movie/series watchlists and explicitly enabled watch history, with clear controls to stop remembering or clear history. Fictional demo content.
 11. Streaming catalog editor block with reusable presets, layout, page-size and visitor controls. Structural previews load no media or private viewer data.
 12. The mobile Short Drama player fits the original aspect ratio and keeps the episode list available below.
+13. Short Drama episode cards in Discover show linked series names and episode positions.
 
 == Documentation ==
 * [Video Site Plugin Homepage](https://videosharevod.com)
@@ -159,6 +160,7 @@ Screenshots show authentic plugin interfaces with demo content. Short Drama view
 
 = Shortcodes =
 * videowhisper_videos playlist="" perpage="" perrow="" - Video list.
+* videowhisper_recent_series limit="4" - Shelf of recently added public series, with up to eight cards.
 * videowhisper_upload playlist="" category="" owner="" - Upload form.
 * videowhisper_player video="0" - Video player.
 * videowhisper_preview video="0" - Preview only.
@@ -168,7 +170,7 @@ Screenshots show authentic plugin interfaces with demo content. Short Drama view
 For more details see Video Share VOD - Documentation menu after installing plugin.
 
 == Demo ==
-[Live Video Site Demo](https://demo.videosharevod.com/)
+[Live Video Site Demo](https://demo.videosharevod.com/) | [Short Drama series and episode listings](https://shortdrama.videosharevod.com/discover/)
 
 Use **Site setup** to explore twelve included recipes: Generic Video Site, Short Drama, OTT Streaming Service, Creator Memberships, Education and Tutorials, Fitness and Wellness, Faith and Community, Gaming and Esports, Films and Documentaries, Video Podcasts and Interviews, Cooking and Practical Skills, and Music and Performances. Each recipe offers reviewed starter drafts and a launch checklist. Recipes are included in this plugin; optional recording, ratings and payment providers have their own setup and requirements.
 
@@ -307,6 +309,11 @@ With MicroPayments' matching reader-state integration, ordinary full HTML5 playe
 This adapter marks only the current video's full HTML5 player. Public samples, hover clips, embeds, arbitrary embedded media and ads/Video.js timelines are not registered for automatic position tracking. A server-generated marker binds the player to the matching private controls; it is not an access grant. Position data contains an opaque identity and seconds, not a media URL or path. Native playback/access and conversion jobs are unchanged; no recording or processing starts from this integration. VOD remains standalone when MicroPayments is absent or older.
 
 == Changelog ==
+
+= 3.15.10 =
+* Add a recently added series shelf for homepages and other pages with the `[videowhisper_recent_series]` shortcode.
+* Show linked public series names and episode positions beside eligible video titles in standard listings and streaming discovery. Draft and password-protected videos are excluded from episode counts.
+* Link discovery cards to the designated Short Drama catalog when one is configured, including sites using plain permalinks.
 
 = 3.15.9 =
 * Use readable playlist and episode URLs on a designated Short Drama catalog page with pretty permalinks. Existing viewing links remain supported.

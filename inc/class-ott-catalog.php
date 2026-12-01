@@ -44,6 +44,10 @@ final class OTT_Catalog {
 		return $p && $p->post_type === ( $o['custom_post'] ?? 'video' ) && 'publish' === $p->post_status && '' === $p->post_password && '' === \VWvideoShare::video_access_error( $p, $o ) ? $p : false;
 	}
 	public static function series_url( $id ) {
+		if ( Short_Drama_Routes::catalog_link() ) {
+			$url = Short_Drama_Routes::catalog_link( $id );
+			if ( $url ) { return $url; }
+		}
 		$current = get_queried_object();
 		if ( is_singular() && $current instanceof \WP_Post && 'publish' === $current->post_status && ! $current->post_password && OTT_Block::contains( $current->post_content ) ) { return add_query_arg( 'vwvs_series', $id, get_permalink( $current ) ); }
 		$state = get_option( Site_Setup::OPTION, array() ); $ids = is_array( $state ) && is_array( $state['pages'] ?? null ) ? $state['pages'] : array();
@@ -84,6 +88,10 @@ final class OTT_Catalog {
 		$html = '<article class="vwvs-ott-card"><a class="vwvs-ott-poster" href="' . esc_url( $item['url'] ) . '" aria-label="' . esc_attr( $item['title'] ) . '">';
 		$html .= $item['poster'] ? '<img loading="lazy" src="' . esc_url( $item['poster'] ) . '" alt="">' : '<i class="play circle outline icon" aria-hidden="true"></i>';
 		$html .= '</a><div class="vwvs-ott-card-body"><p class="vwvs-ott-label">' . esc_html( $type ) . ' · ' . esc_html( self::ages()[ $meta['age'] ] ) . '</p><h3><a href="' . esc_url( $item['url'] ) . '">' . esc_html( $item['title'] ) . '</a></h3>';
+		if ( 'video' === $item['kind'] ) {
+			$post = get_post( $item['id'] );
+			if ( $post ) { $html .= Short_Drama::listing_labels( $post, self::options() ); }
+		}
 		if ( $meta['advice'] ) { $html .= '<p>' . esc_html( $meta['advice'] ) . '</p>'; }
 		if ( $note ) { $html .= '<p class="description">' . esc_html( $note ) . '</p>'; }
 		if ( $controls ) { $html .= OTT_Library::button( $item['key'] ); }
