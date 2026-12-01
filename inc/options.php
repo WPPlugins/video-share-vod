@@ -566,7 +566,10 @@ static function admin_menu() {
 	add_submenu_page( 'video-share', 'Conversions', 'Conversions', 'manage_options', 'video-share-conversion', array( 'VWvideoShare', 'adminConversion' ) );
 
 	add_submenu_page( 'video-share', 'Upload', 'Upload', 'manage_options', 'video-share-upload', array( 'VWvideoShare', 'adminUpload' ) );
-	add_submenu_page( 'video-share', 'Import', 'Import', 'manage_options', 'video-share-import', array( 'VWvideoShare', 'adminImport' ) );
+	$import_page = add_submenu_page( 'video-share', __( 'Server import', 'video-share-vod' ), __( 'Import', 'video-share-vod' ), 'manage_options', 'video-share-import', array( 'VWvideoShare', 'adminImport' ) );
+	if ( $import_page ) {
+		add_action( 'load-' . $import_page, array( 'VWvideoShare', 'save_server_import_settings' ) );
+	}
 	add_submenu_page( 'video-share', 'Export', 'Export', 'manage_options', 'video-share-export', array( 'VWvideoShare', 'adminExport' ) );
 
 	if ( class_exists( 'VWliveStreaming' ) ) {
@@ -1028,9 +1031,9 @@ static function adminStats() {
 		echo 'VideoShareVOD (' . esc_html( $options['uploadsPath'] ) . '): ' . esc_html( self::humanFilesize( self::sizeTree( $options['uploadsPath'] ) ) );
 	}
 
-	if ( file_exists( $options['importPath'] ) ) {
-		echo '<BR>Import (' . esc_html( $options['importPath'] ) . '): ' . esc_html( self::humanFilesize( self::sizeTree( $options['importPath'] ) ) );
-	}
+	?>
+	<p><a href="<?php echo esc_url( admin_url( 'admin.php?page=video-share-import' ) ); ?>"><?php esc_html_e( 'Open the import screen to check the folder and view file sizes.', 'video-share-vod' ); ?></a></p>
+	<?php
 
 	if ( file_exists( $options['streamsPath'] ) ) {
 		echo '<BR>Streams (' . esc_html( $options['streamsPath'] ) . '): ' . esc_html( self::humanFilesize( self::sizeTree( $options['streamsPath'] ) ) );
@@ -1414,7 +1417,8 @@ https://videosharevod.com/turnkey-site/
 
 	   <h4>[videowhisper_import path="" playlist="" category="" owner=""]</h4>
 		<?php esc_html_e( 'Displays the server import form for site administrators.', 'video-share-vod' ); ?>
-		<br><?php esc_html_e( 'The path must be a configured import or archive directory, or a subdirectory of one.', 'video-share-vod' ); ?>
+		<br><?php esc_html_e( 'The path must be a configured import or archive directory, or a subdirectory of one. WordPress can read folders outside the document root when your host grants access.', 'video-share-vod' ); ?>
+		<br><a href="<?php echo esc_url( admin_url( 'admin.php?page=video-share-import#vwvs-import-settings' ) ); ?>"><?php esc_html_e( 'Open import folder setup', 'video-share-vod' ); ?></a>
 		<br><?php esc_html_e( 'Enter one playlist name or a comma-separated list of playlists.', 'video-share-vod' ); ?>
 		<br>category: If not define a dropdown is listed.
 		<br>owner: User is default owner. Only admins with edit_users capability can use different.
@@ -1467,103 +1471,113 @@ https://videosharevod.com/turnkey-site/
 	<?php
 }
 
+/** Display the same import setup in the dedicated screen and Server settings. */
+private static function server_import_folder_setup( $options, $folder ) {
+	?>
+	<h3 id="vwvs-import-folder"><?php esc_html_e( 'Server import folder', 'video-share-vod' ); ?></h3>
+	<?php if ( ! $folder ) : ?>
+		<div class="notice notice-warning inline">
+			<p><strong>Video Share VOD:</strong> <?php esc_html_e( 'WordPress cannot open the configured import folder. Check the path, directory permissions and any PHP open_basedir restrictions with your host.', 'video-share-vod' ); ?>
+				<a href="#vwvs-import-folder-steps"><?php esc_html_e( 'See folder setup steps', 'video-share-vod' ); ?></a>
+			</p>
+		</div>
+	<?php elseif ( self::import_directory_web_mapped( $folder ) ) : ?>
+		<p class="description"><?php esc_html_e( 'WordPress can read this folder. It is under a configured web location. Use a folder outside the document root for originals that should stay private.', 'video-share-vod' ); ?></p>
+	<?php else : ?>
+		<p class="description"><?php esc_html_e( 'WordPress can read this folder outside its known web locations. Files can be imported from here. Direct browser previews of the source files are unavailable.', 'video-share-vod' ); ?></p>
+	<?php endif; ?>
+	<?php // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_is_writable -- This tests the PHP worker's access, independent of any WordPress FTP configuration.
+	if ( $folder && ! is_writable( $folder ) ) : ?>
+		<p class="description"><?php esc_html_e( 'The folder is read-only for WordPress. Copy files from it with source removal and cleanup disabled.', 'video-share-vod' ); ?></p>
+	<?php endif; ?>
+	<p><label for="importPath"><strong><?php esc_html_e( 'Absolute server path', 'video-share-vod' ); ?></strong></label><br>
+		<input name="importPath" type="text" id="importPath" class="large-text code" maxlength="256" value="<?php echo esc_attr( $options['importPath'] ); ?>" aria-describedby="vwvs-import-path-help">
+		<span id="vwvs-import-path-help" class="description"><?php esc_html_e( 'For example, /home/account/vod-inbox. Use a filesystem path from your hosting control panel.', 'video-share-vod' ); ?></span>
+	</p>
+	<details id="vwvs-import-folder-steps"<?php echo $folder ? '' : ' open'; ?>>
+		<summary><?php esc_html_e( 'Create and populate an import folder', 'video-share-vod' ); ?></summary>
+		<ol>
+			<li><?php esc_html_e( 'In your hosting file manager or SSH session, create a dedicated folder such as vod-inbox in your hosting account home, alongside public_html.', 'video-share-vod' ); ?></li>
+			<li><?php esc_html_e( 'Use the hosting account that runs PHP as the folder owner. If PHP runs as that account, start with directory permissions 0700 and file permissions 0600. If PHP uses a separate identity, ask your host to grant only that worker the required access.', 'video-share-vod' ); ?></li>
+			<li><?php esc_html_e( 'Transfer completed videos using File Manager, SFTP or FTPS. Place files directly in the folder. Review source removal and cleanup below before saving the path.', 'video-share-vod' ); ?></li>
+		</ol>
+		<p><?php esc_html_e( 'The import folder is an intake location. The standard importer places files in the configured video storage and applies the site’s publishing rules. Use a reviewed private media workflow if video bytes must stay private until approval.', 'video-share-vod' ); ?></p>
+	</details>
+	<?php
+}
+
+private static function server_import_retention_fields( $options ) {
+	?>
+	<p><label for="deleteOnImport"><strong><?php esc_html_e( 'Original files after import', 'video-share-vod' ); ?></strong></label><br>
+		<select name="deleteOnImport" id="deleteOnImport">
+			<option value="0" <?php selected( empty( $options['deleteOnImport'] ) ); ?>><?php esc_html_e( 'Keep originals and copy files', 'video-share-vod' ); ?></option>
+			<option value="1" <?php selected( ! empty( $options['deleteOnImport'] ) ); ?>><?php esc_html_e( 'Move files out of the import folder', 'video-share-vod' ); ?></option>
+		</select>
+	</p>
+	<p><label for="importClean"><strong><?php esc_html_e( 'Automatic cleanup age in days', 'video-share-vod' ); ?></strong></label><br>
+		<input name="importClean" type="text" id="importClean" size="5" maxlength="8" value="<?php echo esc_attr( $options['importClean'] ); ?>" aria-describedby="vwvs-import-clean-help">
+		<span id="vwvs-import-clean-help" class="description"><?php esc_html_e( 'Enter 0 to keep all inbox files. A positive age can remove older videos during an administrator import or delete action, including files that have never been imported.', 'video-share-vod' ); ?></span>
+	</p>
+	<?php
+}
+
+static function save_server_import_settings() {
+	// phpcs:ignore WordPress.Security.NonceVerification.Missing -- This field selects the settings form; its nonce is checked before any write.
+	if ( ! isset( $_POST['vwvs_save_import_settings'] ) || ! current_user_can( 'manage_options' ) ) {
+		return;
+	}
+
+	check_admin_referer( 'vwvs_save_import_settings' );
+	$options = self::setupOptions();
+	foreach ( array( 'importPath', 'deleteOnImport', 'importClean', 'originalLibrary', 'bpActivityPost', 'bpActivityInsert', 'bpActivityRepairSchedule' ) as $key ) {
+		if ( isset( $_POST[ $key ] ) && is_string( $_POST[ $key ] ) ) {
+			$options[ $key ] = trim( sanitize_textarea_field( wp_unslash( $_POST[ $key ] ) ) );
+		}
+	}
+	update_option( 'VWvideoShareOptions', $options );
+	self::setup_schedule();
+	wp_safe_redirect( admin_url( 'admin.php?page=video-share-import#vwvs-import-settings' ) );
+	exit;
+}
+
 static function adminImport() {
-	$options        = self::setupOptions();
-	$optionsDefault = self::adminOptionsDefault();
-
-	if ( isset( $_POST ) ) {
-		if ( ! empty( $_POST ) ) {
-
-			$nonce = isset( $_REQUEST['_wpnonce'] ) ? sanitize_text_field( wp_unslash( $_REQUEST['_wpnonce'] ) ) : '';
-			if ( ! wp_verify_nonce( $nonce, 'vwsec' ) ) {
-					echo 'Invalid nonce!';
-					exit;
-			}
-
-			foreach ( $options as $key => $value ) {
-				if ( isset( $_POST[ $key ] ) ) {
-				$options[ $key ] = trim( sanitize_textarea_field( wp_unslash( $_POST[ $key ] ) ) );
-				}
-			}
-			update_option( 'VWvideoShareOptions', $options );
-			self::setup_schedule();
-		}
+	if ( ! current_user_can( 'manage_options' ) ) {
+		return;
 	}
 
+	$options = self::setupOptions();
+	$folder = self::readable_import_directory( $options['importPath'] );
 	?>
-<h2>Import Videos from Folder</h2>
-	Use this to mass import any number of videos already existent on server.
-
-
+<div class="wrap">
+<h1><?php esc_html_e( 'Import videos from a server folder', 'video-share-vod' ); ?></h1>
+<p><?php esc_html_e( 'Use the standard importer to create video posts from completed files already on this server. Your publishing permissions determine whether imports go live immediately or are submitted for approval.', 'video-share-vod' ); ?></p>
+<?php if ( $folder && ( ! empty( $options['deleteOnImport'] ) || (float) $options['importClean'] > 0 ) ) : ?>
+	<div class="notice notice-warning inline">
+		<p><strong>Video Share VOD:</strong> <?php esc_html_e( 'The current import settings can remove source files. To retain your inbox, choose Keep originals and copy files and enter 0 for automatic cleanup.', 'video-share-vod' ); ?>
+			<a href="#vwvs-import-settings"><?php esc_html_e( 'Review import settings', 'video-share-vod' ); ?></a>
+		</p>
+	</div>
+<?php endif; ?>
+<h2 id="vwvs-import-files"><?php esc_html_e( 'Available files', 'video-share-vod' ); ?></h2>
+<p class="description"><?php esc_html_e( 'Only videos directly inside the folder are listed. For best compatibility, start with a completed H.264 MP4 with AAC audio.', 'video-share-vod' ); ?></p>
+<?php
+if ( $folder ) {
+	// phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- The native import form renders its own HTML and escapes file names.
+	echo self::videowhisper_import( array( 'path' => $options['importPath'] ) );
+} else {
+	?>
+	<p><a href="#vwvs-import-settings"><?php esc_html_e( 'Set up the import folder below.', 'video-share-vod' ); ?></a></p>
 	<?php
-	if ( file_exists( $options['importPath'] ) ) {
-		echo do_shortcode( '[videowhisper_import path="' . esc_attr( $options['importPath'] ) . '"]' );
-	} else {
-		echo 'Import folder not found on server: ' . esc_html( $options['importPath'] );
-	}
-	?>
-* Note: Some codecs (e.g. VP8/Opus from WebRTC streams) cannot be directly imported without transcoding. Pre-transcoded archive files (typically prefixed with "i_") can be imported instead.
-<br>Videos in subfolders are not listed.
-
-<h3>Import Settings</h3>
-<form method="post" action="<?php echo esc_url( wp_nonce_url( self::getCurrentURL(), 'vwsec' ) ); ?>">
-<h4>Import Path</h4>
-<p>Server path to import videos from</p>
+}
+?>
+<h2 id="vwvs-import-settings"><?php esc_html_e( 'Import settings', 'video-share-vod' ); ?></h2>
+<form method="post" action="<?php echo esc_url( admin_url( 'admin.php?page=video-share-import' ) ); ?>">
+	<?php wp_nonce_field( 'vwvs_save_import_settings' ); ?>
+	<input type="hidden" name="vwvs_save_import_settings" value="1">
 	<?php
-	if ( $options['importPath'] == sanitize_text_field( $optionsDefault['importPath'] ) ) {
-		if ( ! file_exists( $options['importPath'] ) && file_exists( ABSPATH . 'streams' ) ) {
-			$options['importPath'] = ABSPATH . 'streams/';
-			echo 'Save to apply! Detected: ' . esc_html( $options['importPath'] ) . '<br>';
-		}
-	}
+	self::server_import_folder_setup( $options, $folder );
+	self::server_import_retention_fields( $options );
 	?>
-<input name="importPath" type="text" id="importPath" size="100" maxlength="256" value="<?php echo esc_attr( $options['importPath'] ); ?>"/>
-<br>Ex: /home/[youraccount]/public_html/wp-content/uploads/vw_videoshare/uploads/ (ending in /)
-<br>Common paths that may contain video files:
-<br>
-	<?php
-	echo esc_attr( $options['uploadsPath'] ) . '/plupload/';
-		echo ' ' . esc_html( self::humanFilesize( self::sizeTree( $options['uploadsPath'] . '/plupload/' ) ) );
-	?>
- - web upload from PLupload
-<br>
-	<?php
-	echo esc_attr( $options['uploadsPath'] ) . '/uploads/';
-		echo ' ' . esc_html( self::humanFilesize( self::sizeTree( $options['uploadsPath'] . '/uploads/' ) ) );
-	?>
- - web uploads from old HTML5 uploader
-<br>
-	<?php
-	echo esc_attr( $options['exportPath'] );
-		echo ' ' . esc_html( self::humanFilesize( self::sizeTree( $options['exportPath'] ) ) );
-	?>
- - exports (configured path)
-<br>
-	<?php
-	echo esc_attr( $options['vwls_archive_path'] );
-		echo ' ' . esc_html( self::humanFilesize( self::sizeTree( $options['vwls_archive_path'] ) ) );
-	?>
- - BroadcastLiveVideo / Live Streaming archive (configured path)
-<br>
-	<?php
-	echo esc_attr( $options['streamsPath'] );
-		echo ' ' . esc_html( self::humanFilesize( self::sizeTree( $options['streamsPath'] ) ) );
-	?>
- - streams from live streaming server (configured path)
-
-
-
-<h4>Delete Original on Import</h4>
-<select name="deleteOnImport" id="deleteOnImport">
-  <option value="1" <?php echo $options['deleteOnImport'] ? 'selected' : ''; ?>>Yes</option>
-  <option value="0" <?php echo $options['deleteOnImport'] ? '' : 'selected'; ?>>No</option>
-</select>
-<br>Move (rename) original file to new location instead of copying — faster and recommended. Falls back to copy+delete if move fails (e.g. cross-filesystem).
-
-<h4>Import Clean</h4>
-<p>Delete videos older than:</p>
-<input name="importClean" type="text" id="importClean" size="5" maxlength="8" value="<?php echo esc_attr( $options['importClean'] ); ?>"/>days
-<br>Set 0 to disable automated cleanup (not recommended as an active site can fill up server disks with broadcast archives). Cleanup does not occur more often than 10h to prevent high load.
 
 <h4>Add Original to Media Library</h4>
 <select name="originalLibrary" id="originalLibrary">
@@ -1597,6 +1611,7 @@ static function adminImport() {
 
 	<?php submit_button(); ?>
 </form>
+</div>
 	<?php
 
 }
@@ -1694,6 +1709,8 @@ static function adminOptionsDefault() {
 		'videoWidth'               => '',
 
 		'player_default'           => 'html5',
+		'videoLicenseDisplay'      => 'required',
+		'shortDramaPage'           => 0,
 		'html5_player'             => 'video-js',
 		'player_ios'               => 'html5',
 		'player_safari'            => 'html5',
@@ -1942,6 +1959,10 @@ static function adminOptions() {
 				if ( isset( $_POST[ $key ] ) && is_string( $_POST[ $key ] ) ) {
 					if ( 'creatorPublishMode' === $key ) {
 						$options[ $key ] = 'direct' === wp_unslash( $_POST[ $key ] ) ? 'direct' : 'review';
+					} elseif ( 'videoLicenseDisplay' === $key ) {
+						$options[ $key ] = Video_License::policy( wp_unslash( $_POST[ $key ] ) );
+					} elseif ( 'shortDramaPage' === $key ) {
+						$options[ $key ] = Short_Drama::id( wp_unslash( $_POST[ $key ] ) );
 					} elseif ( 'catalogLayout' === $key ) {
 						$options[ $key ] = self::listing_layout( sanitize_key( wp_unslash( $_POST[ $key ] ) ), $options );
 					} elseif ( in_array( $key, array( 'showLayoutSelector', 'listingStars', 'listingLikes' ), true ) ) {
@@ -2739,12 +2760,10 @@ For best experience with implementing all plugin features and site performance, 
 
 	?>
 
-<h4>Delete Original on Import</h4>
-<select name="deleteOnImport" id="deleteOnImport">
-  <option value="1" <?php echo $options['deleteOnImport'] ? 'selected' : ''; ?>>Yes</option>
-  <option value="0" <?php echo $options['deleteOnImport'] ? '' : 'selected'; ?>>No</option>
-</select>
-<br>Move (rename) original file to new location instead of copying — faster and recommended. Falls back to copy+delete if move fails (e.g. cross-filesystem).
+<?php self::server_import_folder_setup( $options, self::readable_import_directory( $options['importPath'] ) ); ?>
+<p><a href="<?php echo esc_url( admin_url( 'admin.php?page=video-share-import' ) ); ?>"><?php esc_html_e( 'Open the server import screen', 'video-share-vod' ); ?></a></p>
+
+<?php self::server_import_retention_fields( $options ); ?>
 
 <h4>Add Original to Media Library</h4>
 <select name="originalLibrary" id="originalLibrary">
@@ -2753,24 +2772,6 @@ For best experience with implementing all plugin features and site performance, 
 </select>
 <br>Requires keeping originals (do not remove or clean) to prevent orphaned entries. Conversions can also be added to Media Library if enabled from Conversion settings.
 
-
-<h4>Import Path</h4>
-<p>Server path to import videos from</p>
-						<?php
-						if ( $options['importPath'] == $optionsDefault['importPath'] ) {
-							if ( ! file_exists( $options['importPath'] ) && file_exists( ABSPATH . 'streams' ) ) {
-								$options['importPath'] = ABSPATH . 'streams/';
-								echo 'Save to apply! Detected: ' . esc_html( $options['importPath'] ) . '<br>';
-							}
-						}
-						?>
-<input name="importPath" type="text" id="importPath" size="100" maxlength="256" value="<?php echo esc_attr( $options['importPath'] ); ?>"/>
-<br>Ex: /home/[youraccount]/public_html/wp-content/uploads/vw_videoshare/uploads/ (ending in /)
-
-<h4>Import Clean</h4>
-<p>Delete videos older than:</p>
-<input name="importClean" type="text" id="importClean" size="5" maxlength="8" value="<?php echo esc_attr( $options['importClean'] ); ?>"/>days
-<br>Set 0 to disable automated cleanup on imports folder (not recommended as an active site can fill up server disks with broadcast archives). Cleanup does not occur more often than 10h to prevent high load.
 
 <h4>RTMP Address</h4>
 <p>Optional: Only needed for RTMP playback via native mobile/desktop apps (browsers no longer support RTMP). Recommended hosting: <a href="https://webrtchost.com/hosting-plans/" target="_blank">Wowza RTMP Hosting</a>.
@@ -2899,6 +2900,23 @@ List videos on channel page.
   <option value="video-js" <?php echo $options['html5_player'] == 'video-js' ? 'selected' : ''; ?>><?php esc_html_e( 'Video.js', 'video-share-vod' ); ?></option>
  </select>
 
+<h3><?php esc_html_e( 'Video credits', 'video-share-vod' ); ?></h3>
+<p><label for="videoLicenseDisplay"><?php esc_html_e( 'Display license and attribution', 'video-share-vod' ); ?></label>
+<select name="videoLicenseDisplay" id="videoLicenseDisplay" aria-describedby="vwvs-license-display-help">
+	<?php foreach ( Video_License::policies() as $policy => $label ) : ?>
+		<option value="<?php echo esc_attr( $policy ); ?>" <?php selected( Video_License::policy( $options['videoLicenseDisplay'] ), $policy ); ?>><?php echo esc_html( $label ); ?></option>
+	<?php endforeach; ?>
+</select></p>
+<p id="vwvs-license-display-help" class="description"><?php esc_html_e( 'When required shows credits only for videos marked Attribution required in the video editor. If you choose Never, provide any legally required credits elsewhere.', 'video-share-vod' ); ?></p>
+<h3><?php esc_html_e( 'Short Drama series page', 'video-share-vod' ); ?></h3>
+<p><label for="shortDramaPage"><?php esc_html_e( 'Catalog for readable series URLs', 'video-share-vod' ); ?></label>
+<?php
+echo wp_kses(
+	wp_dropdown_pages( array( 'name' => 'shortDramaPage', 'selected' => (int) $options['shortDramaPage'], 'show_option_none' => __( 'Use the recipe catalog or the /series/ page', 'video-share-vod' ), 'option_none_value' => '0', 'echo' => false ) ),
+	array( 'select' => array( 'name' => true, 'id' => true ), 'option' => array( 'value' => true, 'selected' => true ) )
+);
+?>
+</p><p class="description"><?php esc_html_e( 'Use a published page with the [videowhisper_short_drama] shortcode and enable pretty permalinks. Series links use playlist slugs below this page.', 'video-share-vod' ); ?></p>
 <h3><?php esc_html_e( 'Player Compatibility', 'video-share-vod' ); ?></h3>
 							<?php esc_html_e( 'Setup appropriate player type and video source depending on OS and browser.', 'video-share-vod' ); ?>
 <h4><?php esc_html_e( 'Default Player Type', 'video-share-vod' ); ?></h4>

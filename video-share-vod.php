@@ -3,7 +3,7 @@
 Plugin Name: Video Share VOD - Turnkey Video Site Builder Script
 Plugin URI: https://videosharevod.com
 Description: Build a complete video sharing site for one creator or many contributors, with uploads, playlists, review, discovery and native playback.
-Version: 3.15.8
+Version: 3.15.9
 Requires at least: 6.9
 Author: VideoWhisper.com
 Author URI: https://videowhisper.com/
@@ -47,9 +47,11 @@ require_once __DIR__ . '/inc/class-agent-assistance-v1.php';
 require_once __DIR__ . '/inc/class-editorial-review-v1.php';
 require_once plugin_dir_path( __FILE__ ) . '/inc/class-private-delivery.php';
 require_once __DIR__ . '/inc/class-workflow-ui.php';
+require_once __DIR__ . '/inc/class-video-license.php';
 require_once __DIR__ . '/inc/class-site-setup.php';
 require_once __DIR__ . '/inc/class-short-drama-catalog.php';
 require_once __DIR__ . '/inc/class-short-drama.php';
+require_once __DIR__ . '/inc/class-short-drama-routes.php';
 require_once __DIR__ . '/inc/class-short-drama-picker.php';
 require_once __DIR__ . '/inc/class-short-drama-progress.php';
 require_once __DIR__ . '/inc/class-short-drama-pricing.php';
@@ -1558,6 +1560,7 @@ if ( ! class_exists( 'VWvideoShare' ) ) {
 			}
 
 			$addCode = '<div class="videowhisperPlayerContainer"><!--video_page:' . $postID . $wCode . '-->[videowhisper_player video="' . $postID . '" embed="1" ' . $wCode . ']</div>';
+			$addCode .= VideoShareVOD\Video_License::render( get_post( $postID ), $options );
 
 			// playlist
 			global $wpdb;
@@ -2914,8 +2917,34 @@ if ( ! class_exists( 'VWvideoShare' ) ) {
 				return false;
 			}
 
-			$directory = realpath( $path );
+			// phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged -- The host may block a configured path with open_basedir.
+			$directory = @realpath( $path );
 			return $directory && is_dir( $directory ) ? trailingslashit( wp_normalize_path( $directory ) ) : false;
+		}
+
+		private static function readable_import_directory( $path ) {
+			$folder = self::import_directory( $path );
+			// phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged,WordPress.WP.AlternativeFunctions.file_system_operations_opendir -- Test the current PHP worker's access to this local folder, which can disappear or deny access.
+			$handle = $folder ? @opendir( $folder ) : false;
+			if ( ! $handle ) {
+				return false;
+			}
+			// phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_closedir -- Close the probe without reading directory entries.
+			closedir( $handle );
+			return $folder;
+		}
+
+		private static function import_directory_web_mapped( $folder ) {
+			require_once ABSPATH . 'wp-admin/includes/file.php';
+			$uploads = wp_get_upload_dir();
+			$document_root = isset( $_SERVER['DOCUMENT_ROOT'] ) && is_string( $_SERVER['DOCUMENT_ROOT'] ) ? sanitize_text_field( wp_unslash( $_SERVER['DOCUMENT_ROOT'] ) ) : '';
+			foreach ( array( $uploads['basedir'] ?? '', get_home_path(), $document_root ) as $web_path ) {
+				$web_root = self::import_directory( $web_path );
+				if ( $web_root && str_starts_with( $folder, $web_root ) ) {
+					return true;
+				}
+			}
+			return false;
 		}
 
 		static function importFilesClean() {
@@ -2976,7 +3005,7 @@ if ( ! class_exists( 'VWvideoShare' ) ) {
 				return '';
 			}
 
-			$folder = self::import_directory( $folder );
+			$folder = self::readable_import_directory( $folder );
 			$archive_root = self::import_directory( $options['vwls_archive_path'] ?? '' );
 			$import_root = self::import_directory( $options['importPath'] ?? '' );
 			if ( ! $folder || ( $channel ? $folder !== $archive_root : (
@@ -3090,17 +3119,7 @@ if ( ! class_exists( 'VWvideoShare' ) ) {
 			}
 
 			// Preview only entries from the same allowlisted file set.
-			require_once ABSPATH . 'wp-admin/includes/file.php';
-			$upload_dir = wp_upload_dir();
-			$document_root = isset( $_SERVER['DOCUMENT_ROOT'] ) ? sanitize_text_field( wp_unslash( $_SERVER['DOCUMENT_ROOT'] ) ) : '';
-			$folderAccessible = false;
-			foreach ( array( $upload_dir['basedir'], get_home_path(), $document_root ) as $web_path ) {
-				$web_root = self::import_directory( $web_path );
-				if ( $web_root && str_starts_with( $folder, $web_root ) ) {
-					$folderAccessible = true;
-					break;
-				}
-			}
+			$folderAccessible = self::import_directory_web_mapped( $folder );
 
 			// phpcs:ignore WordPress.Security.NonceVerification.Recommended,WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Read-only preview requires an exact eligible filename below.
 			$preview_name = isset( $_GET['import_preview'] ) && is_string( $_GET['import_preview'] ) ? wp_unslash( $_GET['import_preview'] ) : '';
@@ -3108,7 +3127,7 @@ if ( ! class_exists( 'VWvideoShare' ) ) {
 				$htmlCode .= '<h4>' . esc_html( $preview_name ) . '</h4>';
 				$ext = strtolower( pathinfo( $preview_name, PATHINFO_EXTENSION ) );
 				if ( ! $folderAccessible || ! in_array( $ext, array( 'mp4', 'webm', 'ogg' ), true ) ) {
-					$htmlCode .= '<p>' . esc_html__( 'Preview is unavailable for this file.', 'video-share-vod' ) . '</p>';
+					$htmlCode .= '<p>' . esc_html__( 'Direct preview is unavailable for this source file.', 'video-share-vod' ) . '</p>';
 				} else {
 					$preview_url = self::path2url( $folder . rawurlencode( $preview_name ) );
 					$htmlCode .= '<video src="' . esc_url( $preview_url ) . '" controls></video>';
@@ -3182,9 +3201,9 @@ function vwImportDuplicateCheck(cb) {
 					);
 
 					if ( $folderAccessible ) {
-						$htmlCode .= " <a class='ui small button' href='" . esc_url( $link ) . "'>Play</a> ";
+						$htmlCode .= " <a class='ui small button' href='" . esc_url( $link ) . "'>" . esc_html__( 'Preview', 'video-share-vod' ) . '</a> ';
 					} else {
-						$htmlCode .= " <span class='ui small button disabled' title='Preview not available: folder is outside web-accessible directory'>Play</span> ";
+						$htmlCode .= '<span class="description">' . esc_html__( 'No direct preview', 'video-share-vod' ) . '</span>';
 					}
 					$htmlCode .= '</td>';
 					$htmlCode .= '<td>' . esc_html( self::humanFilesize( $fsize ) ) . '</td>';

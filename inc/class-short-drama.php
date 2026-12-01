@@ -19,6 +19,10 @@ final class Short_Drama {
 	public static function taxonomy() { return self::options()['custom_taxonomy'] ?? 'playlist'; }
 	public static function id( $value ) { return ( is_int( $value ) || is_string( $value ) ) && preg_match( '/^[1-9][0-9]{0,9}$/D', (string) $value ) ? (int) $value : 0; }
 	private static function query( $key, $default = '' ) {
+		if ( null === self::$instance && Short_Drama_Routes::current( 'series' ) ) {
+			if ( 'vwvs_series' === $key ) { return (string) Short_Drama_Routes::current( 'series' ); }
+			if ( 'vwvs_episode' === $key ) { return Short_Drama_Routes::current( 'episode' ) ? (string) Short_Drama_Routes::current( 'episode' ) : $default; }
+		}
 		if ( null !== self::$instance && self::raw_query( 'vwvs_drama_block' ) !== self::$instance ) { return $default; }
 		return self::raw_query( $key, $default );
 	}
@@ -63,8 +67,8 @@ final class Short_Drama {
 	private static function assets() {
 		Workflow_UI::icons();
 		$file = dirname( __DIR__ ) . '/video-share-vod.php';
-		wp_enqueue_style( 'vwvs-short-drama', plugins_url( 'interface/short-drama.css', $file ), array(), '3.13.0' );
-		wp_enqueue_script( 'vwvs-short-drama', plugins_url( 'interface/short-drama.js', $file ), array(), '3.13.0', true );
+		wp_enqueue_style( 'vwvs-short-drama', plugins_url( 'interface/short-drama.css', $file ), array(), '3.15.9' );
+		wp_enqueue_script( 'vwvs-short-drama', plugins_url( 'interface/short-drama.js', $file ), array(), '3.15.9', true );
 		wp_localize_script( 'vwvs-short-drama', 'vwvsDramaLabels', array(
 			'failed' => __( 'Progress could not be saved. Reload the page to check your sign-in and access.', 'video-share-vod' ),
 			'remembered' => __( 'Watch progress is remembered on your account.', 'video-share-vod' ),
@@ -75,6 +79,9 @@ final class Short_Drama {
 			'saved' => __( 'Your place is saved.', 'video-share-vod' ),
 			'enable' => __( 'Remember my watch progress', 'video-share-vod' ),
 			'disable' => __( 'Stop remembering and clear progress', 'video-share-vod' ),
+			'showEpisodes' => __( 'Show episodes', 'video-share-vod' ),
+			'hideEpisodes' => __( 'Hide episodes', 'video-share-vod' ),
+			'autoplayBlocked' => __( 'Press play to continue watching.', 'video-share-vod' ),
 		) );
 	}
 	public static function revision( $id ) {
@@ -122,6 +129,11 @@ final class Short_Drama {
 		$p = get_post( $id );
 		return $p instanceof \WP_Post && $p->post_type === ( self::options()['custom_post'] ?? 'video' ) && 'publish' === $p->post_status && '' === $p->post_password && has_term( $series, self::taxonomy(), $id ) ? $p : null;
 	}
+	/** For route matching only. The player independently checks viewer access. */
+	public static function public_episode( $series, $id ) {
+		$record = self::record( $series );
+		return ! empty( $record['public'] ) && in_array( (int) $id, $record['episodes'], true ) ? self::episode( $id, $series ) : null;
+	}
 	/** Shared Free viewing/progress gate; progress is never an access credential. */
 	public static function allowed_episode( $series, $id ) {
 		$r = self::record( $series );
@@ -130,6 +142,10 @@ final class Short_Drama {
 		return $p && '' === \VWvideoShare::video_access_error( $p, self::options() ) ? $p : null;
 	}
 	public static function link( $series, $episode = 0 ) {
+		if ( null === self::$instance ) {
+			$url = Short_Drama_Routes::url( $series, $episode, get_the_ID() );
+			if ( $url ) { return $url; }
+		}
 		return add_query_arg( array( 'vwvs_series' => $series, 'vwvs_episode' => $episode ?: false, 'vwvs_drama_block' => self::$instance ?: false ), remove_query_arg( array( 'vwvs_series', 'vwvs_episode', 'vwvs_series_page', 'vwvs_drama_block' ), get_permalink() ?: home_url( '/' ) ) );
 	}
 	public static function shortcode( $atts = array() ) {
@@ -147,26 +163,42 @@ final class Short_Drama {
 		$index = array_search( $current, $r['episodes'], true );
 		if ( false === $index ) { return '<p>' . esc_html__( 'This episode is unavailable.', 'video-share-vod' ) . '</p>'; }
 		$post = self::episode( $current, $id ); $allowed = $post && ! \VWvideoShare::video_access_error( $post, self::options() );
-		$html = '<section class="vwvs-drama" data-vwvs-series="' . esc_attr( $id ) . '" data-vwvs-episode="' . esc_attr( $current ) . '"><header>' . ( '' === $atts['series'] ? '<p><a href="' . esc_url( remove_query_arg( array( 'vwvs_series', 'vwvs_episode' ), self::link( $id ) ) ) . '">' . Workflow_UI::icon( 'previous' ) . esc_html__( 'Browse series', 'video-share-vod' ) . '</a></p>' : '' ) . '<h2>' . esc_html( $term->name ) . '</h2>' . Short_Drama_Catalog::labels( $r ) . '<p>' . esc_html( wp_strip_all_tags( $term->description ) ) . '</p></header><div class="vwvs-drama-layout"><div><div class="vwvs-drama-stage">';
+		$panel_id = wp_unique_id( 'vwvs-episodes-' );
+		$html = '<section class="vwvs-drama" data-vwvs-series="' . esc_attr( $id ) . '" data-vwvs-episode="' . esc_attr( $current ) . '"><header>' . ( '' === $atts['series'] ? '<p><a href="' . esc_url( self::link( 0 ) ) . '">' . Workflow_UI::icon( 'previous' ) . esc_html__( 'Browse series', 'video-share-vod' ) . '</a></p>' : '' ) . '<h2>' . esc_html( $term->name ) . '</h2>' . Short_Drama_Catalog::labels( $r ) . '<p>' . esc_html( wp_strip_all_tags( $term->description ) ) . '</p></header><div class="vwvs-drama-layout"><div class="vwvs-drama-main"><div class="vwvs-drama-stage">';
 		if ( OTT_Catalog::features()['watchlist'] ) { $html .= OTT_Library::button( 'series:' . $id ); }
 		/* translators: %1$d: Current episode position; %2$d: Total episodes in the series. */
 		$position_label = sprintf( __( 'Episode %1$d of %2$d', 'video-share-vod' ), $index + 1, count( $r['episodes'] ) );
-		$html .= '<p class="vwvs-drama-current">' . esc_html( $position_label ) . ( $allowed ? ' · ' . esc_html( get_the_title( $post ) ) : '' ) . '</p><div class="vwvs-drama-player">';
-		if ( $allowed ) { $html .= \VWvideoShare::videowhisper_player( array( 'video' => (string) $current, 'embed' => '0' ) ); }
+		$width = $allowed ? (int) get_post_meta( $current, 'video-width', true ) : 0;
+		$height = $allowed ? (int) get_post_meta( $current, 'video-height', true ) : 0;
+		$ratio = $width > 0 && $height > 0 ? round( min( 5, max( 0.2, $width / $height ) ), 4 ) : 16 / 9;
+		$html .= '<p class="vwvs-drama-current">' . esc_html( $position_label ) . ( $allowed ? ' · ' . esc_html( get_the_title( $post ) ) : '' ) . '</p><div class="vwvs-drama-player"' . ( $allowed ? ' data-vwvs-playable style="--vwvs-video-ratio:' . esc_attr( (string) $ratio ) . '"' : '' ) . '>';
+		if ( $allowed ) {
+			$html .= \VWvideoShare::videowhisper_player( array( 'video' => (string) $current, 'embed' => '0' ) );
+		}
 		else {
 			$html .= '<p>' . Workflow_UI::icon( 'locked' ) . esc_html__( 'This episode needs access or is not available yet.', 'video-share-vod' ) . '</p>';
 			if ( $post ) { $html .= '<p><a href="' . esc_url( add_query_arg( array( 'post_type' => $post->post_type, 'p' => $post->ID ), home_url( '/' ) ) ) . '">' . esc_html__( 'Review episode access and any purchase options', 'video-share-vod' ) . '</a></p>'; }
 		}
-		$html .= '</div><p class="vwvs-drama-swipe" tabindex="0">' . esc_html__( 'Swipe left for the next episode or right for the previous episode. You can also use the arrow keys here or the links below.', 'video-share-vod' ) . '</p></div><nav class="vwvs-drama-navigation" aria-label="' . esc_attr__( 'Episode navigation', 'video-share-vod' ) . '">';
+		$html .= '</div><div class="vwvs-drama-controls" data-vwvs-playback-controls hidden><button type="button" data-vwvs-episodes-toggle aria-expanded="true" aria-controls="' . esc_attr( $panel_id ) . '">' . esc_html__( 'Hide episodes', 'video-share-vod' ) . '</button>';
+		if ( $allowed ) {
+			$html .= '<label><input type="checkbox" data-vwvs-autoplay> ' . esc_html__( 'Autoplay next episode', 'video-share-vod' ) . '</label><span data-vwvs-autoplay-feedback role="status"></span>';
+		}
+		$html .= '</div><p class="vwvs-drama-swipe" tabindex="0">' . esc_html__( 'Swipe or use the arrow keys here to move between episodes.', 'video-share-vod' ) . '</p></div><nav class="vwvs-drama-navigation" aria-label="' . esc_attr__( 'Episode navigation', 'video-share-vod' ) . '">';
 		foreach ( array( -1, 1 ) as $direction ) {
 			$next = $r['episodes'][ $index + $direction ] ?? 0;
-			if ( $next ) { $html .= '<a class="vwvs-drama-step"' . ( 1 === $direction ? ' data-vwvs-next' : ' data-vwvs-previous' ) . ' href="' . esc_url( self::link( $id, $next ) ) . '">' . Workflow_UI::icon( -1 === $direction ? 'previous' : 'next' ) . esc_html( -1 === $direction ? __( 'Previous episode', 'video-share-vod' ) : __( 'Next episode', 'video-share-vod' ) ) . '</a>'; }
+			if ( $next ) {
+				$attrs = -1 === $direction ? ' data-vwvs-previous' : ' data-vwvs-next';
+				if ( 1 === $direction && $allowed && self::allowed_episode( $id, $next ) ) { $attrs .= ' data-vwvs-next-playable'; }
+				$html .= '<a class="vwvs-drama-step"' . $attrs . ' href="' . esc_url( self::link( $id, $next ) ) . '">' . Workflow_UI::icon( -1 === $direction ? 'previous' : 'next' ) . esc_html( -1 === $direction ? __( 'Previous episode', 'video-share-vod' ) : __( 'Next episode', 'video-share-vod' ) ) . '</a>';
+			}
 		}
-		$html .= '</nav>';
+		$html .= '</nav></div>';
+		$extras = $allowed ? Video_License::render( $post, self::options() ) : '';
 		if ( $allowed && ! empty( self::options()['rateStarReview'] ) && is_callable( array( '\VWrateStarReview', 'listing_summary' ) ) ) {
-			$html .= '<div class="vwvs-drama-rating">' . \VWrateStarReview::listing_summary( $current, array( 'stars' => true, 'likes' => false ) ) . '<p><a href="' . esc_url( get_permalink( $current ) ) . '">' . esc_html__( 'Rate or review this episode', 'video-share-vod' ) . '</a></p></div>';
+			$extras .= '<div class="vwvs-drama-rating">' . \VWrateStarReview::listing_summary( $current, array( 'stars' => true, 'likes' => false ) ) . '<p><a href="' . esc_url( get_permalink( $current ) ) . '">' . esc_html__( 'Rate or review this episode', 'video-share-vod' ) . '</a></p></div>';
 		}
-		$html .= Short_Drama_Progress::controls( $id, $current ) . '</div><aside><h3>' . esc_html__( 'Episodes', 'video-share-vod' ) . '</h3>';
+		$extras .= Short_Drama_Progress::controls( $id, $current );
+		$html .= '<aside id="' . esc_attr( $panel_id ) . '" data-vwvs-episodes><h3>' . esc_html__( 'Episodes', 'video-share-vod' ) . '</h3>';
 		$number = 0;
 		foreach ( Short_Drama_Catalog::groups( $r ) as $start => $group ) {
 			$html .= '<details class="vwvs-drama-season"' . ( in_array( $current, $group['episodes'], true ) ? ' open' : '' ) . '><summary>' . esc_html( $group['title'] ) . '</summary><ol class="vwvs-drama-episodes" start="' . esc_attr( $number + 1 ) . '">';
@@ -178,7 +210,7 @@ final class Short_Drama {
 		}
 		$html .= '</ol></details>';
 		}
-		return $html . '</aside></div></section>';
+		return $html . '</aside><div class="vwvs-drama-extra">' . $extras . '</div></div></section>';
 	}
 	/** One query contract for frontend discovery and read-only editor data. Includes one lookahead term. */
 	public static function catalog_terms( $genre, $search, $page, $per_page ) {

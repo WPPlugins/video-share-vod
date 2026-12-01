@@ -1,38 +1,81 @@
 .vwvs-drama {
   color:inherit;
-  max-width:1200px;
-  margin-inline:auto;
-  padding:1rem;
-}
-.vwvs-drama-layout {
-  display:grid;
-  grid-template-columns:minmax(0,2fr) minmax(220px,1fr);
-  gap:1.5rem;
-}
-.vwvs-drama-player {
-  aspect-ratio:9/16;
-  max-width:420px;
   width:100%;
   margin-inline:auto;
-  background:#111;
+  padding:clamp(.5rem,1.3vw,1.25rem);
+}
+.vwvs-drama>header { margin-block-end:1rem; }
+.vwvs-drama-layout {
+  display:grid;
+  grid-template-columns:minmax(0,1fr) clamp(220px,24%,330px);
+  grid-template-areas:"player episodes" "extra episodes";
+  align-items:start;
+  gap:clamp(1rem,2vw,2rem);
+}
+.vwvs-drama-main { grid-area:player; }
+.vwvs-drama-extra { grid-area:extra; }
+.vwvs-drama-layout>[data-vwvs-episodes] { grid-area:episodes; }
+.vwvs-episodes-hidden .vwvs-drama-layout { grid-template-columns:minmax(0,1fr); grid-template-areas:"player" "extra"; }
+.vwvs-drama [hidden] { display:none !important; }
+.vwvs-drama-player {
+  --vwvs-video-ratio:1.7778;
+  margin-inline:auto;
+  background:#101317;
   color:#fff;
-  display:flex;
-  flex-direction:column;
-  justify-content:center;
+  overflow:hidden;
   border-radius:.75rem;
 }
-.vwvs-drama-player video,.vwvs-drama-player .video-js,.vwvs-drama-player .wp-video {
-  width:100%!important;
-  height:100%!important;
-  max-height:75svh;
+.vwvs-drama-player[data-vwvs-playable] {
+  width:min(100%,calc(76svh * var(--vwvs-video-ratio)));
+}
+.vwvs-drama-player:not([data-vwvs-playable]) { padding:1.25rem; }
+.vwvs-drama-player .vwvs-private-player.ui.segment {
+  margin:0;
+  padding:0;
+  background:none;
+  border:0;
+  box-shadow:none;
+}
+.vwvs-drama-player .vwvs-private-player>h3 { display:none; }
+.vwvs-drama-player video {
+  display:block;
+  width:100% !important;
+  height:auto !important;
+  max-height:76svh;
+  aspect-ratio:var(--vwvs-video-ratio);
   object-fit:contain;
 }
-.vwvs-drama-player p {
-  padding-inline:1rem;
+.vwvs-drama-player .wp-video,
+.vwvs-drama-player .mejs-container,
+.vwvs-drama-player .video-js {
+  width:100% !important;
+  height:auto !important;
+  aspect-ratio:var(--vwvs-video-ratio);
 }
-.vwvs-drama-player a {
-  color:#9ad7ff;
+.vwvs-drama-player .video-js .vjs-tech,
+.vwvs-drama-player .mejs-container video { height:100% !important; }
+.vwvs-drama-player p { padding-inline:1rem; }
+.vwvs-drama-player a { color:#9ad7ff; }
+.vwvs-drama-controls {
+  display:flex;
+  align-items:center;
+  gap:.65rem 1rem;
+  flex-wrap:wrap;
+  margin-block:.75rem .4rem;
 }
+.vwvs-drama-controls button {
+  font:inherit;
+  color:inherit;
+  background:transparent;
+  border:1px solid currentColor;
+  border-radius:.4rem;
+  padding:.42rem .75rem;
+  cursor:pointer;
+}
+.vwvs-drama-controls label { display:inline-flex; align-items:center; gap:.4rem; cursor:pointer; }
+.vwvs-drama-controls [role=status] { font-size:.9em; }
+.vwvs-drama [data-vwvs-episodes] { animation:vwvs-episodes-in .16s ease-out; }
+@keyframes vwvs-episodes-in { from { opacity:.6; } to { opacity:1; } }
 .vwvs-drama-navigation {
   display:flex;
   justify-content:space-between;
@@ -69,7 +112,7 @@
   outline-offset:4px;
 }
 .vwvs-drama-stage { touch-action: pan-y pinch-zoom; }
-.vwvs-drama-swipe { padding: .6rem; border: 1px solid currentColor; border-radius: .35rem; font-size: .9em; }
+.vwvs-drama-swipe { margin-block:.45rem; font-size:.84em; }
 .vwvs-drama-swipe:focus-visible, .vwvs-drama button:focus-visible { outline: 3px solid currentColor; outline-offset: 3px; }
 .vwvs-drama-progress { margin-block: 1rem; padding: 1rem; border: 1px solid currentColor; border-radius: .5rem; }
 .vwvs-drama-progress form { display: inline-block; margin-block: .25rem; margin-inline-end: .5rem; }
@@ -82,18 +125,15 @@
   }
   .vwvs-drama-layout {
     grid-template-columns:minmax(0,1fr);
-  }
-  .vwvs-drama-player {
-    max-height:75svh;
+    grid-template-areas:"player" "episodes" "extra";
   }
   .vwvs-drama-episodes {
     max-height:none;
   }
 }
 @media(prefers-reduced-motion:reduce) {
-  .vwvs-drama * {
-    scroll-behavior:auto;
-  }
+  .vwvs-drama * { scroll-behavior:auto; }
+  .vwvs-drama [data-vwvs-episodes] { animation:none; }
 }
 
 .vwvs-drama-catalog-search { display:flex; flex-wrap:wrap; align-items:end; gap:1rem; margin-block:1rem; }
@@ -105,12 +145,12 @@
 .vwvs-drama-rating { margin-block:1rem; }
 .vwvs-drama-catalog { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr)); gap:1rem; list-style:none; padding-inline-start:0; }
 .vwvs-drama-catalog>li { padding:1rem; border:1px solid currentColor; border-radius:.6rem; }
-.vwvs-drama-thumb { display:inline-flex; align-items:center; justify-content:center; overflow:hidden; background:rgba(127,127,127,.12); border-radius:.35rem; width:80px; aspect-ratio:16/9; flex-shrink:0; }
+.vwvs-drama-thumb { display:inline-flex; align-items:center; justify-content:center; overflow:hidden; background:rgba(127,127,127,.12); border-radius:.35rem; width:clamp(72px,8vw,112px); aspect-ratio:16/9; flex-shrink:0; }
 .vwvs-drama-thumb img { width:100%; height:100%; object-fit:cover; }
 .vwvs-drama-cover { display:flex; flex-direction:column; gap:.75rem; }
 .vwvs-drama-cover .vwvs-drama-thumb { width:100%; aspect-ratio:16/9; }
 .vwvs-drama-cover .icon { font-size:2rem; }
 .vwvs-drama-episodes a { display:flex; align-items:center; gap:.65rem; padding:.5rem; border-radius:.35rem; }
 .vwvs-drama-episodes [aria-current] { background:rgba(127,127,127,.12); }
-.vwvs-drama-current { font-size:.9rem; line-height:1.5; text-align:center; }
+.vwvs-drama-current { font-size:1rem; font-weight:600; line-height:1.45; margin-block:0 .6rem; }
 .vwvs-drama-catalog-search button { cursor:pointer; padding:.6rem .8rem; border-radius:.3rem; }

@@ -2642,6 +2642,9 @@ HTMLCODE;
 				$atts,
 				'videowhisper_import'
 			);
+			// Keep the path intact for filesystem resolution. The selector checks its configured roots.
+			$path = $atts['path'];
+			unset( $atts['path'] );
 			$atts = array_map( 'esc_attr', $atts );
 			$categories = '';
 			$playlists = '';
@@ -2652,8 +2655,8 @@ HTMLCODE;
 			// message: info/result messages; button/icon: submit/delete; header: section titles; segment: result wrapper; form: import form.
 			self::enqueueUI( [ 'message', 'button', 'icon', 'header', 'segment', 'form' ] );
 
-			if ( ! $atts['path'] ) {
-				return 'videowhisper_import: Path required!';
+			if ( ! is_string( $path ) || '' === $path ) {
+				return esc_html__( 'Video Share VOD requires a configured import or archive folder.', 'video-share-vod' );
 			}
 
 			if ( $atts['category'] ) {
@@ -2704,7 +2707,7 @@ HTMLCODE;
 			$htmlCode .= $descriptions;
 			$htmlCode .= $owners;
 
-			$htmlCode .= '<br>' . self::importFilesSelect( $atts['prefix'], self::extensions_video(), $atts['path'] ? $atts['path'] : $options['vwls_archive_path'] );
+			$htmlCode .= '<br>' . self::importFilesSelect( $atts['prefix'], self::extensions_video(), $path );
 
 			$htmlCode .= '<INPUT class="button button-primary" TYPE="submit" name="import" id="import" value="Import">';
 

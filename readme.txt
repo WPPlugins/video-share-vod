@@ -10,7 +10,7 @@ License URI: https://www.gnu.org/licenses/gpl-2.0.html
 Requires at least: 6.9
 Requires PHP: 8.2
 Tested up to: 7.2
-Stable tag: 3.15.8
+Stable tag: 3.15.9
 Build your own video sharing site with uploads, playlists, responsive discovery, playback and optional membership integrations.
 
 == Description ==
@@ -137,12 +137,12 @@ Mixed video/series discovery uses the five native layouts, optional accessible r
 
 == Screenshots ==
 
-Screenshots show authentic plugin interfaces with fictional demo content. Generated artwork is used for demo media; optional integrations and the FansPaysite theme are shown where noted.
+Screenshots show authentic plugin interfaces with demo content. Short Drama viewing uses credited footage from Tears of Steel by the Blender Foundation (CC BY 3.0). Other screens use fictional samples. Optional integrations and the FansPaysite theme are shown where noted.
 
 1. Video Cards with labelled Fomantic controls, native editing links and optional membership/rating integrations.
 2. The video library and sidebar labels respond to FansPaysite dark mode.
 3. Justified video presentation with compact layout choices, star ratings and likes.
-4. Short Drama portrait viewing, seasons, episode navigation and optional native ratings, using an owned generated demonstration clip.
+4. Short Drama viewing with a wide player, episode thumbnails, a collapsible list and optional autoplay.
 5. An unentitled visitor sees an access notice and an explicitly public promotional poster.
 6. Find a Short Drama series in the native editor and preview its seasons without loading media or changing purchases.
 7. Private poster and trailer review requires explicit, separate public-use approval.
@@ -150,6 +150,7 @@ Screenshots show authentic plugin interfaces with fictional demo content. Genera
 9. Guided site setup with twelve visual recipes including OTT, reviewed starter drafts, page editing and a launch checklist.
 10. Private movie/series watchlists and explicitly enabled watch history, with clear controls to stop remembering or clear history. Fictional demo content.
 11. Streaming catalog editor block with reusable presets, layout, page-size and visitor controls. Structural previews load no media or private viewer data.
+12. The mobile Short Drama player fits the original aspect ratio and keeps the episode list available below.
 
 == Documentation ==
 * [Video Site Plugin Homepage](https://videosharevod.com)
@@ -306,6 +307,11 @@ With MicroPayments' matching reader-state integration, ordinary full HTML5 playe
 This adapter marks only the current video's full HTML5 player. Public samples, hover clips, embeds, arbitrary embedded media and ads/Video.js timelines are not registered for automatic position tracking. A server-generated marker binds the player to the matching private controls; it is not an access grant. Position data contains an opaque identity and seconds, not a media URL or path. Native playback/access and conversion jobs are unchanged; no recording or processing starts from this integration. VOD remains standalone when MicroPayments is absent or older.
 
 == Changelog ==
+
+= 3.15.9 =
+* Use readable playlist and episode URLs on a designated Short Drama catalog page with pretty permalinks. Existing viewing links remain supported.
+* Fit the Short Drama player to the footage, add a collapsible episode list, and let viewers opt into playing the next available episode.
+* Review server folder access and source retention in Import and Server settings. Editors can save per-video license and attribution details and choose their display policy in Players settings.
 
 = 3.15.8 =
 * Security: protect internal video paths and confine original, converted and HLS file cleanup to verified media. Older originals without a verified ownership record are retained when their posts are permanently deleted.
